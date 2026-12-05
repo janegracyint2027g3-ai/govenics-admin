@@ -1,0 +1,244 @@
+{
+  "documents": [
+    {
+      "document_id": "ACT-IND-LABOUR-1948",
+      "title": "The Factories Act, 1948",
+      "document_type": "Acts",
+      "category_slug": "acts",
+      "issuing_authority": "Ministry of Labour & Employment",
+      "government_level": "Central",
+      "jurisdiction": "India",
+      "source_url": "https://labour.gov.in/acts/factories-act-1948",
+      "publication_date": "1948-09-23",
+      "effective_date": "1949-04-01",
+      "extracted_text": "An Act to consolidate and amend the law regulating labour in factories. Contains provisions regarding health, safety, welfare, working hours of adults, employment of young persons, and annual leave with wages in manufacturing facilities.",
+      "extracted_summary": "Comprehensive legislation governing health, safety, working conditions, overtime regulations, and welfare amenities for industrial workers across Indian manufacturing premises.",
+      "key_sections": [
+        {
+          "section": "Section 7A",
+          "title": "General duties of the occupier",
+          "obligation": "Ensure health, safety, and welfare of all workers in factory"
+        },
+        {
+          "section": "Section 11",
+          "title": "Cleanliness",
+          "obligation": "Maintain cleanliness and disposal of industrial wastes"
+        },
+        {
+          "section": "Section 21",
+          "title": "Fencing of machinery",
+          "obligation": "Secure fencing of dangerous transmission machinery"
+        }
+      ]
+    },
+    {
+      "document_id": "ACT-IND-ENV-1986",
+      "title": "The Environment (Protection) Act, 1986",
+      "document_type": "Acts",
+      "category_slug": "acts",
+      "issuing_authority": "Ministry of Environment, Forest and Climate Change (CPCB)",
+      "government_level": "Central",
+      "jurisdiction": "India",
+      "source_url": "https://cpcb.nic.in/rules-regulations/",
+      "publication_date": "1986-05-23",
+      "effective_date": "1986-11-19",
+      "extracted_text": "An Act to provide for the protection and improvement of environment and for matters connected therewith. Formulates environmental quality standards, emission thresholds, hazardous substance handling restrictions, and environmental clearance mandates.",
+      "extracted_summary": "Umbrella environmental protection legislation setting emissions limits, effluent discharge guidelines, mandatory Environmental Clearances (EC), and hazardous waste oversight.",
+      "key_sections": [
+        {
+          "section": "Section 7",
+          "title": "Persons carrying on industry not to allow emission in excess of standards",
+          "obligation": "Discharge emissions strictly within CPCB permissible limits"
+        },
+        {
+          "section": "Section 9",
+          "title": "Furnishing of information to authorities",
+          "obligation": "Immediate notification in event of environmental accidents"
+        }
+      ]
+    },
+    {
+      "document_id": "ACT-IND-DPDP-2023",
+      "title": "Digital Personal Data Protection Act, 2023 (DPDP)",
+      "document_type": "Acts",
+      "category_slug": "acts",
+      "issuing_authority": "Ministry of Electronics and Information Technology (MeitY)",
+      "government_level": "Central",
+      "jurisdiction": "India",
+      "source_url": "https://www.meity.gov.in/cyber-security-and-data-protection",
+      "publication_date": "2023-08-11",
+      "effective_date": "2023-08-11",
+      "extracted_text": "An Act to provide for the processing of digital personal data in a manner that recognises both the right of individuals to protect their personal data and the need to process such personal data for lawful purposes.",
+      "extracted_summary": "National data privacy governance act mandating consent architectures, data fiduciary duties, security safeguards, breach reporting to the Data Protection Board, and cross-border transfer parameters.",
+      "key_sections": [
+        {
+          "section": "Section 6",
+          "title": "Consent and Notice Requirements",
+          "obligation": "Obtain unambiguous, freely given, specific consent with clear purpose notice"
+        },
+        {
+          "section": "Section 8",
+          "title": "General obligations of Data Fiduciary",
+          "obligation": "Implement reasonable security safeguards to prevent personal data breach"
+        }
+      ]
+    },
+    {
+      "document_id": "REG-IND-MCA-CSR-2021",
+      "title": "Companies (Corporate Social Responsibility Policy) Amendment Rules, 2021",
+      "document_type": "Rules",
+      "category_slug": "regulations",
+      "issuing_authority": "Ministry of Corporate Affairs (MCA)",
+      "government_level": "Central",
+      "jurisdiction": "India",
+      "source_url": "https://www.mca.gov.in/content/mca/global/en/acts-rules.html",
+      "publication_date": "2021-01-22",
+      "effective_date": "2021-01-22",
+      "extracted_text": "Rules governing CSR expenditure, impact assessment requirements for projects over 1 Crore, registration of implementing agencies (Form CSR-1), and unspent CSR account treatment.",
+      "extracted_summary": "Corporate governance statutory rules detailing mandatory CSR expenditure schedules, impact assessment guidelines, board disclosures, and unspent CSR transfers.",
+      "key_sections": [
+        {
+          "section": "Rule 4",
+          "title": "CSR Implementation",
+          "obligation": "Mandatory Form CSR-1 registration with MCA for implementing agencies"
+        },
+        {
+          "section": "Rule 8",
+          "title": "CSR Reporting",
+          "obligation": "Annual board report on CSR activities with detailed Annexure disclosures"
+        }
+      ]
+    },
+    {
+      "document_id": "REG-SEBI-LODR-BRSR-2023",
+      "title": "SEBI Business Responsibility and Sustainability Reporting (BRSR Core) Framework",
+      "document_type": "Regulations",
+      "category_slug": "regulations",
+      "issuing_authority": "Securities and Exchange Board of India (SEBI)",
+      "government_level": "Central",
+      "jurisdiction": "India",
+      "source_url": "https://www.sebi.gov.in/legal/circulars/jul-2023/brsr-core-framework",
+      "publication_date": "2023-07-12",
+      "effective_date": "2023-10-01",
+      "extracted_text": "Framework mandating ESG disclosures and reasonable assurance for the top 1000 listed entities by market capitalization. Enforces KPI metrics across GHG emissions, water consumption, circular economy, employee gender diversity, and supply chain ESG due diligence.",
+      "extracted_summary": "SEBI's statutory ESG disclosure regulation introducing the BRSR Core metrics and mandatory third-party reasonable assurance for listed corporations.",
+      "key_sections": [
+        {
+          "section": "Regulation 34(2)(f)",
+          "title": "Annual Report BRSR Disclosures",
+          "obligation": "Top 1000 listed companies must file annual BRSR report alongside financial results"
+        },
+        {
+          "section": "Circular Clause 3",
+          "title": "Value Chain Due Diligence",
+          "obligation": "Disclose Scope 3 emissions and supplier ESG compliance assessments"
+        }
+      ]
+    },
+    {
+      "document_id": "DIR-RBI-CYBER-2023",
+      "title": "RBI Master Direction on Information Technology Governance, Risk, Controls and Assurance Practices",
+      "document_type": "Guidelines",
+      "category_slug": "guides",
+      "issuing_authority": "Reserve Bank of India (RBI)",
+      "government_level": "Central",
+      "jurisdiction": "India",
+      "source_url": "https://www.rbi.org.in/Scripts/BS_ViewMasterDirections.aspx",
+      "publication_date": "2023-11-07",
+      "effective_date": "2024-04-01",
+      "extracted_text": "Regulatory directions for regulated entities regarding IT governance structure, cybersecurity risk management, digital payment security, vendor third-party risk assessment, operational resilience, and mandatory 6-hour cyber incident notification.",
+      "extracted_summary": "Mandatory RBI framework establishing enterprise IT architecture governance, board oversight, continuous VAPT audits, and business continuity protocols for financial institutions.",
+      "key_sections": [
+        {
+          "section": "Chapter III",
+          "title": "IT Risk & Cyber Security Management",
+          "obligation": "Establish dedicated IT Strategy Committee of the Board and conduct annual cyber audits"
+        },
+        {
+          "section": "Chapter V",
+          "title": "Third-Party Vendor Risk",
+          "obligation": "Implement continuous security monitoring for outsourced technology service providers"
+        }
+      ]
+    },
+    {
+      "document_id": "REG-FSSAI-LIC-2022",
+      "title": "Food Safety and Standards (Licensing and Registration of Food Businesses) Amendment Regulations",
+      "document_type": "Regulations",
+      "category_slug": "regulations",
+      "issuing_authority": "Food Safety and Standards Authority of India (FSSAI)",
+      "government_level": "Central",
+      "jurisdiction": "India",
+      "source_url": "https://www.fssai.gov.in/cms/food-safety-and-standards-act-2006.php",
+      "publication_date": "2022-06-20",
+      "effective_date": "2022-10-01",
+      "extracted_text": "Comprehensive guidelines governing mandatory food business operator (FBO) registration, state and central licensing criteria, hygiene audit ratings, traceability compliance, and food laboratory test certifications.",
+      "extracted_summary": "Statutory food licensing regulations specifying threshold requirements, sanitary operating protocols, annual return submittals, and FoSCoS portal compliance procedures.",
+      "key_sections": [
+        {
+          "section": "Regulation 2.1",
+          "title": "Licensing Thresholds",
+          "obligation": "FBOs with turnover above \u20b912 Lakhs must secure mandatory state or central FSSAI license"
+        },
+        {
+          "section": "Regulation 2.2",
+          "title": "Food Recall & Traceability",
+          "obligation": "Maintain verifiable forward and backward ingredient tracking registers"
+        }
+      ]
+    },
+    {
+      "document_id": "ACT-MH-SHOPS-2017",
+      "title": "Maharashtra Shops and Establishments (Regulation of Employment and Conditions of Service) Act",
+      "document_type": "Acts",
+      "category_slug": "acts",
+      "issuing_authority": "Government of Maharashtra (Labour Department)",
+      "government_level": "State",
+      "jurisdiction": "Maharashtra",
+      "source_url": "https://mahakamgar.maharashtra.gov.in/acts-rules",
+      "publication_date": "2017-09-07",
+      "effective_date": "2017-12-19",
+      "extracted_text": "An Act to regulate the conditions of work and employment in shops, commercial establishments, IT/ITeS parks, and residential hotels in Maharashtra. Covers working hours, spread-over, mandatory overtime wages at double rates, and women shift safety.",
+      "extracted_summary": "State legislation replacing the Bombay Shops Act, introducing Aadhaar-linked online intimation for units under 10 workers and 24/7 operating exemptions with transport safeguards.",
+      "key_sections": [
+        {
+          "section": "Section 6",
+          "title": "Intimation of commencement of business",
+          "obligation": "Submit online Form F intimation within 60 days of business launch"
+        },
+        {
+          "section": "Section 13",
+          "title": "Working hours and overtime",
+          "obligation": "Maximum 9 hours/day, 48 hours/week with statutory overtime compensation at double rate"
+        }
+      ]
+    },
+    {
+      "document_id": "NOTIF-DGFT-FTP-2023",
+      "title": "Foreign Trade Policy (FTP 2023) Export Authorization & SCOMET Compliance Guidelines",
+      "document_type": "Guidelines",
+      "category_slug": "guides",
+      "issuing_authority": "Directorate General of Foreign Trade (DGFT)",
+      "government_level": "Central",
+      "jurisdiction": "India",
+      "source_url": "https://www.dgft.gov.in/CP/?opt=regulatory-updates",
+      "publication_date": "2023-03-31",
+      "effective_date": "2023-04-01",
+      "extracted_text": "Strategic guidelines under FTP 2023 regulating SCOMET (Special Chemicals, Organisms, Materials, Equipment and Technologies) dual-use export authorizations, internal compliance programmes (ICP), and paperless customs clearance.",
+      "extracted_summary": "Official DGFT trade regulatory circular introducing electronic authorization procedures, advance export licenses, and end-user verification protocols for exporters.",
+      "key_sections": [
+        {
+          "section": "Paragraph 10.05",
+          "title": "SCOMET Authorization Protocol",
+          "obligation": "Mandatory licensing and end-user certificate filing for dual-use tech export shipments"
+        },
+        {
+          "section": "Paragraph 10.06",
+          "title": "Internal Compliance Programme (ICP)",
+          "obligation": "Establish internal audit and compliance teams to monitor export control adherence"
+        }
+      ]
+    }
+  ],
+  "count": 9
+}

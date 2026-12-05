@@ -1,0 +1,177 @@
+{
+  "sources": [
+    {
+      "source_id": "SRC-MOL-001",
+      "name": "Ministry of Labour & Employment (MoLE)",
+      "jurisdiction": "Central",
+      "category": "Labour & Employment",
+      "portal_url": "https://labour.gov.in",
+      "acts_endpoint": "https://labour.gov.in/acts",
+      "offerings": [
+        "Labour & Employment",
+        "Regulatory Compliance"
+      ],
+      "industries": [
+        "Manufacturing & Industrial",
+        "IT & Technology",
+        "BFSI & Fintech",
+        "Healthcare"
+      ],
+      "status": "active",
+      "update_frequency": "daily"
+    },
+    {
+      "source_id": "SRC-CPCB-002",
+      "name": "Central Pollution Control Board (CPCB)",
+      "jurisdiction": "Central",
+      "category": "Environmental & EHS",
+      "portal_url": "https://cpcb.nic.in",
+      "acts_endpoint": "https://cpcb.nic.in/rules-regulations/",
+      "offerings": [
+        "Environmental & EHS",
+        "ESG & Sustainability"
+      ],
+      "industries": [
+        "Chemicals & Petrochemicals",
+        "Manufacturing & Industrial",
+        "Pharmaceuticals & Medical Devices"
+      ],
+      "status": "active",
+      "update_frequency": "daily"
+    },
+    {
+      "source_id": "SRC-MCA-003",
+      "name": "Ministry of Corporate Affairs (MCA)",
+      "jurisdiction": "Central",
+      "category": "Enterprise Governance",
+      "portal_url": "https://www.mca.gov.in",
+      "acts_endpoint": "https://www.mca.gov.in/content/mca/global/en/acts-rules.html",
+      "offerings": [
+        "Enterprise Governance",
+        "Risk Management"
+      ],
+      "industries": [
+        "BFSI & Fintech",
+        "IT & Technology",
+        "Retail & Consumer Goods"
+      ],
+      "status": "active",
+      "update_frequency": "daily"
+    },
+    {
+      "source_id": "SRC-MEITY-004",
+      "name": "Ministry of Electronics and Information Technology (MeitY / DPDP)",
+      "jurisdiction": "Central",
+      "category": "Cybersecurity & Privacy",
+      "portal_url": "https://www.meity.gov.in",
+      "acts_endpoint": "https://www.meity.gov.in/cyber-security-and-data-protection",
+      "offerings": [
+        "Cybersecurity & Privacy",
+        "Enterprise Governance"
+      ],
+      "industries": [
+        "IT & Technology",
+        "BFSI & Fintech",
+        "Healthcare"
+      ],
+      "status": "active",
+      "update_frequency": "weekly"
+    },
+    {
+      "source_id": "SRC-DGFT-005",
+      "name": "Directorate General of Foreign Trade (DGFT)",
+      "jurisdiction": "Central",
+      "category": "Taxation & Trade",
+      "portal_url": "https://www.dgft.gov.in",
+      "acts_endpoint": "https://www.dgft.gov.in/CP/?opt=regulatory-updates",
+      "offerings": [
+        "Taxation & Trade",
+        "Export & Trade Services",
+        "Supply Chain Compliance"
+      ],
+      "industries": [
+        "Logistics & Supply Chain",
+        "Automotive & Auto Components",
+        "Textiles"
+      ],
+      "status": "active",
+      "update_frequency": "weekly"
+    },
+    {
+      "source_id": "SRC-SEBI-006",
+      "name": "Securities and Exchange Board of India (SEBI)",
+      "jurisdiction": "Central",
+      "category": "Enterprise Governance",
+      "portal_url": "https://www.sebi.gov.in",
+      "acts_endpoint": "https://www.sebi.gov.in/legal/regulations.html",
+      "offerings": [
+        "Enterprise Governance",
+        "ESG & Sustainability"
+      ],
+      "industries": [
+        "BFSI & Fintech",
+        "IT & Technology",
+        "Manufacturing & Industrial"
+      ],
+      "status": "active",
+      "update_frequency": "daily"
+    },
+    {
+      "source_id": "SRC-RBI-007",
+      "name": "Reserve Bank of India (RBI)",
+      "jurisdiction": "Central",
+      "category": "Risk Management",
+      "portal_url": "https://www.rbi.org.in",
+      "acts_endpoint": "https://www.rbi.org.in/Scripts/BS_ViewMasterDirections.aspx",
+      "offerings": [
+        "Risk Management",
+        "Cybersecurity & Privacy"
+      ],
+      "industries": [
+        "BFSI & Fintech",
+        "IT & Technology"
+      ],
+      "status": "active",
+      "update_frequency": "daily"
+    },
+    {
+      "source_id": "SRC-FSSAI-008",
+      "name": "Food Safety and Standards Authority of India (FSSAI)",
+      "jurisdiction": "Central",
+      "category": "Licensing & Permits",
+      "portal_url": "https://www.fssai.gov.in",
+      "acts_endpoint": "https://www.fssai.gov.in/cms/food-safety-and-standards-act-2006.php",
+      "offerings": [
+        "Licensing & Permits",
+        "Supply Chain Compliance"
+      ],
+      "industries": [
+        "Food Processing",
+        "Agriculture",
+        "Retail & Consumer Goods"
+      ],
+      "status": "active",
+      "update_frequency": "weekly"
+    },
+    {
+      "source_id": "SRC-MH-LABOUR-009",
+      "name": "Maharashtra Labour Department (State)",
+      "jurisdiction": "State - Maharashtra",
+      "category": "Labour & Employment",
+      "portal_url": "https://mahakamgar.maharashtra.gov.in",
+      "acts_endpoint": "https://mahakamgar.maharashtra.gov.in/acts-rules",
+      "offerings": [
+        "Labour & Employment",
+        "Regulatory Compliance"
+      ],
+      "industries": [
+        "Manufacturing & Industrial",
+        "IT & Technology",
+        "Retail & Consumer Goods"
+      ],
+      "status": "active",
+      "update_frequency": "weekly"
+    }
+  ],
+  "total": 9
+}

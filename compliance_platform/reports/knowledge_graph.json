@@ -1,0 +1,3023 @@
+{
+  "version": "3.5.0-criticality-exhaustive",
+  "generated_at": "2026-11-07T09:14:15.155Z",
+  "nodes_count": 134,
+  "edges_count": 258,
+  "classification_breakdown": {
+    "ExtremelyCritical": 15,
+    "Critical": 12,
+    "MediumCritical": 12,
+    "ComplianceInformational": 5
+  },
+  "nodes": [
+    {
+      "id": "ACT_ACT-IND-LABOUR-1948",
+      "label": "The Factories Act, 1948",
+      "type": "Regulatory_Act",
+      "properties": {
+        "year": "1948",
+        "level": "Central"
+      }
+    },
+    {
+      "id": "AUTH_ministry_of_labour_and_employment",
+      "label": "Ministry of Labour & Employment",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "India"
+      }
+    },
+    {
+      "id": "OFFERING_labour_and_employment",
+      "label": "Labour & Employment",
+      "type": "Govenics_Offering",
+      "properties": {}
+    },
+    {
+      "id": "IND_manufacturing_and_industrial",
+      "label": "Manufacturing & Industrial",
+      "type": "Applicable_Industry",
+      "properties": {}
+    },
+    {
+      "id": "SEC_ACT-IND-LABOUR-1948_Section_7A",
+      "label": "Section 7A: General duties of the occupier",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 7A",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Fine up to ₹2 Lakhs under Section 92; repeat contravention up to ₹3 Lakhs + ₹1,000/day continuing default.",
+        "criminalProceedings": "Mandatory prosecution of Occupier & Factory Manager; imprisonment for a term up to 2 years (up to 3 years for repeat offences).",
+        "operationsStoppageRisk": "Immediate stop-work orders under Section 40; prohibition of operating hazardous processes; revocation of factory license.",
+        "directorLiability": "Occupier (deemed Director under Sec 2(n)) is personally named as criminal accused in Magistrate court."
+      }
+    },
+    {
+      "id": "OB_ACT-IND-LABOUR-1948_Section_7A",
+      "label": "Ensure health, safety, and welfare of all workers in factory",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "SEC_ACT-IND-LABOUR-1948_Section_11",
+      "label": "Section 11: Cleanliness",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 11",
+        "criticalityTier": "Compliance & Informational",
+        "severityScore": 25,
+        "financialPenalties": "Inspector observation notice; fine up to ₹10,000 upon failure to rectify within 30 days.",
+        "criminalProceedings": "None (procedural compoundable improvement notice).",
+        "operationsStoppageRisk": "None.",
+        "directorLiability": "Factory Manager procedural maintenance."
+      }
+    },
+    {
+      "id": "OB_ACT-IND-LABOUR-1948_Section_11",
+      "label": "Maintain cleanliness and disposal of industrial wastes",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "SEC_ACT-IND-LABOUR-1948_Section_21",
+      "label": "Section 21: Fencing of machinery",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 21",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Fine up to ₹2 Lakhs; mandatory minimum ₹25,000 fine in case of fatal or serious bodily injury.",
+        "criminalProceedings": "Rigorous prosecution under Section 92; imprisonment up to 2 years.",
+        "operationsStoppageRisk": "Factory Inspector issues immediate order under Section 40(1) prohibiting use of dangerous transmission machinery or whole plant until safety guards certified.",
+        "directorLiability": "Designated Director / Occupier bears strict criminal vicarious liability."
+      }
+    },
+    {
+      "id": "OB_ACT-IND-LABOUR-1948_Section_21",
+      "label": "Secure fencing of dangerous transmission machinery",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "ACT_ACT-IND-ENV-1986",
+      "label": "The Environment (Protection) Act, 1986",
+      "type": "Regulatory_Act",
+      "properties": {
+        "year": "1986",
+        "level": "Central"
+      }
+    },
+    {
+      "id": "AUTH_ministry_of_environment,_forest_and_climate_change_(cpcb)",
+      "label": "Ministry of Environment, Forest and Climate Change (CPCB)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "India"
+      }
+    },
+    {
+      "id": "OFFERING_environmental_and_ehs",
+      "label": "Environmental & EHS",
+      "type": "Govenics_Offering",
+      "properties": {}
+    },
+    {
+      "id": "IND_chemicals_and_petrochemicals",
+      "label": "Chemicals & Petrochemicals",
+      "type": "Applicable_Industry",
+      "properties": {}
+    },
+    {
+      "id": "SEC_ACT-IND-ENV-1986_Section_7",
+      "label": "Section 7: Persons carrying on industry not to allow emission in excess of standards",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 7",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Fine up to ₹1 Lakh under Sec 15 + ₹5,000/day; National Green Tribunal (NGT) environmental damage compensation running into Crores.",
+        "criminalProceedings": "Cognizable non-bailable prosecution; imprisonment up to 5 years (up to 7 years if default exceeds 1 year).",
+        "operationsStoppageRisk": "Immediate Section 5 closure order: Sealing of factory gates, total shutdown of manufacturing plant, and disconnection of electricity and industrial water supply.",
+        "directorLiability": "Company Directors, Partners, and Unit In-charge deemed criminally guilty under Section 16."
+      }
+    },
+    {
+      "id": "OB_ACT-IND-ENV-1986_Section_7",
+      "label": "Discharge emissions strictly within CPCB permissible limits",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "SEC_ACT-IND-ENV-1986_Section_9",
+      "label": "Section 9: Furnishing of information to authorities",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 9",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "Remediation cost recoverable as arrears of land revenue; fine up to ₹1 Lakh.",
+        "criminalProceedings": "Prosecution under Section 15 for failure to report; imprisonment up to 5 years.",
+        "operationsStoppageRisk": "SPCB inspection summons and emergency remediation orders.",
+        "directorLiability": "Occupier and Unit In-charge."
+      }
+    },
+    {
+      "id": "OB_ACT-IND-ENV-1986_Section_9",
+      "label": "Immediate notification in event of environmental accidents",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "ACT_ACT-IND-DPDP-2023",
+      "label": "Digital Personal Data Protection Act, 2023 (DPDP)",
+      "type": "Regulatory_Act",
+      "properties": {
+        "year": "2023",
+        "level": "Central"
+      }
+    },
+    {
+      "id": "AUTH_ministry_of_electronics_and_information_technology_(meity)",
+      "label": "Ministry of Electronics and Information Technology (MeitY)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "India"
+      }
+    },
+    {
+      "id": "OFFERING_cybersecurity_and_privacy",
+      "label": "Cybersecurity & Privacy",
+      "type": "Govenics_Offering",
+      "properties": {}
+    },
+    {
+      "id": "IND_it_and_technology",
+      "label": "IT & Technology",
+      "type": "Applicable_Industry",
+      "properties": {}
+    },
+    {
+      "id": "SEC_ACT-IND-DPDP-2023_Section_6",
+      "label": "Section 6: Consent and Notice Requirements",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 6",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "Adjudication by Data Protection Board imposing penalties up to ₹50 Crores for non-compliant consent mechanisms.",
+        "criminalProceedings": "Civil adjudication under DPDP Act; enforceable as civil court decree.",
+        "operationsStoppageRisk": "DPBI can direct Data Fiduciary to suspend or cease processing specific personal data categories.",
+        "directorLiability": "Data Protection Officer (DPO) and Senior Leadership accountability."
+      }
+    },
+    {
+      "id": "OB_ACT-IND-DPDP-2023_Section_6",
+      "label": "Obtain unambiguous, freely given, specific consent with clear purpose notice",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "SEC_ACT-IND-DPDP-2023_Section_8",
+      "label": "Section 8: General obligations of Data Fiduciary",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 8(6)",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Statutory adjudication penalty up to ₹250 Crores for failure to take reasonable security safeguards; penalty up to ₹200 Crores for failure to report breach.",
+        "criminalProceedings": "Civil adjudication under DPDP Act; CERT-In prosecution under Section 70B(7) IT Act (1 year imprisonment for failure to report cybersecurity incident within 6 hours).",
+        "operationsStoppageRisk": "Data Protection Board of India (DPBI) and Central Government can order total blocking of online service or mobile application under Section 37.",
+        "directorLiability": "CISO, General Counsel, and Board of Directors personal oversight failure liabilities."
+      }
+    },
+    {
+      "id": "OB_ACT-IND-DPDP-2023_Section_8",
+      "label": "Implement reasonable security safeguards to prevent personal data breach",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "ACT_REG-IND-MCA-CSR-2021",
+      "label": "Companies (Corporate Social Responsibility Policy) Amendment Rules, 2021",
+      "type": "Regulatory_Act",
+      "properties": {
+        "year": "2021",
+        "level": "Central"
+      }
+    },
+    {
+      "id": "AUTH_ministry_of_corporate_affairs_(mca)",
+      "label": "Ministry of Corporate Affairs (MCA)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "India"
+      }
+    },
+    {
+      "id": "OFFERING_enterprise_governance",
+      "label": "Enterprise Governance",
+      "type": "Govenics_Offering",
+      "properties": {}
+    },
+    {
+      "id": "IND_bfsi_and_fintech",
+      "label": "BFSI & Fintech",
+      "type": "Applicable_Industry",
+      "properties": {}
+    },
+    {
+      "id": "SEC_REG-IND-MCA-CSR-2021_Rule_4",
+      "label": "Rule 4: CSR Implementation",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Rule 4 & Section 135(7)",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Section 135(7): Penalty up to twice the unspent amount or ₹1 Crore (whichever is less); officer in default fine up to ₹2 Lakhs.",
+        "criminalProceedings": "Decriminalized to civil monetary penalty under Companies Amendment Act 2020.",
+        "operationsStoppageRisk": "No physical stoppage, but triggers MCA scrutiny notice and loss of good standing status.",
+        "directorLiability": "CSR Committee members and CFO penalty."
+      }
+    },
+    {
+      "id": "OB_REG-IND-MCA-CSR-2021_Rule_4",
+      "label": "Mandatory Form CSR-1 registration with MCA for implementing agencies",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "SEC_REG-IND-MCA-CSR-2021_Rule_8",
+      "label": "Rule 8: CSR Reporting",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Rule 8",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Penalties for defective Board's Report under Section 134(8): Company fine ₹3 Lakhs, every officer fine ₹50,000.",
+        "criminalProceedings": "Civil adjudication by ROC Adjudicating Officer.",
+        "operationsStoppageRisk": "None.",
+        "directorLiability": "Board of Directors signing the annual report."
+      }
+    },
+    {
+      "id": "OB_REG-IND-MCA-CSR-2021_Rule_8",
+      "label": "Annual board report on CSR activities with detailed Annexure disclosures",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "ACT_REG-SEBI-LODR-BRSR-2023",
+      "label": "SEBI Business Responsibility and Sustainability Reporting (BRSR Core) Framework",
+      "type": "Regulatory_Act",
+      "properties": {
+        "year": "2023",
+        "level": "Central"
+      }
+    },
+    {
+      "id": "AUTH_securities_and_exchange_board_of_india_(sebi)",
+      "label": "Securities and Exchange Board of India (SEBI)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "India"
+      }
+    },
+    {
+      "id": "OFFERING_esg_and_sustainability",
+      "label": "ESG & Sustainability",
+      "type": "Govenics_Offering",
+      "properties": {}
+    },
+    {
+      "id": "SEC_REG-SEBI-LODR-BRSR-2023_Regulation_34(2)(f)",
+      "label": "Regulation 34(2)(f): Annual Report BRSR Disclosures",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Regulation 34(2)(f)",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "SEBI Section 15A penalty up to ₹1 Lakh per day of failure up to a maximum of ₹1 Crore.",
+        "criminalProceedings": "Section 24 SEBI Act prosecution for repeated willful deception.",
+        "operationsStoppageRisk": "Freezing of promoter shareholding; suspension of securities trading on Stock Exchanges (BSE/NSE).",
+        "directorLiability": "Managing Director and CFO regulatory reprimand and fine."
+      }
+    },
+    {
+      "id": "OB_REG-SEBI-LODR-BRSR-2023_Regulation_34(2)(f)",
+      "label": "Top 1000 listed companies must file annual BRSR report alongside financial results",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "SEC_REG-SEBI-LODR-BRSR-2023_Circular_Clause_3",
+      "label": "Circular Clause 3: Value Chain Due Diligence",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Circular Clause 3",
+        "criticalityTier": "Compliance & Informational",
+        "severityScore": 25,
+        "financialPenalties": "Disclosure observations by Stock Exchange compliance desk.",
+        "criminalProceedings": "None.",
+        "operationsStoppageRisk": "None.",
+        "directorLiability": "ESG Committee oversight."
+      }
+    },
+    {
+      "id": "OB_REG-SEBI-LODR-BRSR-2023_Circular_Clause_3",
+      "label": "Disclose Scope 3 emissions and supplier ESG compliance assessments",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "ACT_DIR-RBI-CYBER-2023",
+      "label": "RBI Master Direction on Information Technology Governance, Risk, Controls and Assurance Practices",
+      "type": "Regulatory_Act",
+      "properties": {
+        "year": "2023",
+        "level": "Central"
+      }
+    },
+    {
+      "id": "AUTH_reserve_bank_of_india_(rbi)",
+      "label": "Reserve Bank of India (RBI)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "India"
+      }
+    },
+    {
+      "id": "SEC_DIR-RBI-CYBER-2023_Chapter_III",
+      "label": "Chapter III: IT Risk & Cyber Security Management",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Chapter III",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "Monetary penalty under Banking Regulation Act ranging from ₹50 Lakhs to ₹5 Crores for major IT resilience breakdowns.",
+        "criminalProceedings": "Regulatory inquiry; removal of key management personnel under Section 36AA Banking Regulation Act.",
+        "operationsStoppageRisk": "RBI regulatory embargo on onboarding new digital banking customers or issuing new credit cards.",
+        "directorLiability": "Board IT Strategy Committee and CISO direct regulatory accountability."
+      }
+    },
+    {
+      "id": "OB_DIR-RBI-CYBER-2023_Chapter_III",
+      "label": "Establish dedicated IT Strategy Committee of the Board and conduct annual cyber audits",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "SEC_DIR-RBI-CYBER-2023_Chapter_V",
+      "label": "Chapter V: Third-Party Vendor Risk",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Chapter V",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Regulatory supervisory reprimand and directive to terminate non-compliant vendor contracts.",
+        "criminalProceedings": "None.",
+        "operationsStoppageRisk": "Mandatory termination of outsourced technology service provider.",
+        "directorLiability": "Chief Information Officer / Head of Procurement."
+      }
+    },
+    {
+      "id": "OB_DIR-RBI-CYBER-2023_Chapter_V",
+      "label": "Implement continuous security monitoring for outsourced technology service providers",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "ACT_REG-FSSAI-LIC-2022",
+      "label": "Food Safety and Standards (Licensing and Registration of Food Businesses) Amendment Regulations",
+      "type": "Regulatory_Act",
+      "properties": {
+        "year": "2022",
+        "level": "Central"
+      }
+    },
+    {
+      "id": "AUTH_food_safety_and_standards_authority_of_india_(fssai)",
+      "label": "Food Safety and Standards Authority of India (FSSAI)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "India"
+      }
+    },
+    {
+      "id": "OFFERING_licensing_and_permits",
+      "label": "Licensing & Permits",
+      "type": "Govenics_Offering",
+      "properties": {}
+    },
+    {
+      "id": "IND_food_processing",
+      "label": "Food Processing",
+      "type": "Applicable_Industry",
+      "properties": {}
+    },
+    {
+      "id": "SEC_REG-FSSAI-LIC-2022_Regulation_2.1",
+      "label": "Regulation 2.1: Licensing Thresholds",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Regulation 2.1 & Section 63",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Fine up to ₹5 Lakhs for operating without valid license under Section 63; fine up to ₹10 Lakhs for substandard/unsafe food under Section 59.",
+        "criminalProceedings": "Imprisonment up to 6 months for unlicensed operations; imprisonment for 7 years to Life Imprisonment in case of adulteration causing grievous hurt or death.",
+        "operationsStoppageRisk": "Immediate seizure of food stocks, sealing of food processing unit, and immediate revocation of FSSAI License.",
+        "directorLiability": "Nominated Director / Food Safety Officer criminally liable under Section 66."
+      }
+    },
+    {
+      "id": "OB_REG-FSSAI-LIC-2022_Regulation_2.1",
+      "label": "FBOs with turnover above ₹12 Lakhs must secure mandatory state or central FSSAI license",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "SEC_REG-FSSAI-LIC-2022_Regulation_2.2",
+      "label": "Regulation 2.2: Food Recall & Traceability",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Regulation 2.2",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Failure to maintain records fine up to ₹2 Lakhs under Section 58 FSSAI Act.",
+        "criminalProceedings": "None if recall voluntarily executed within statutory timeframe.",
+        "operationsStoppageRisk": "Recall notice for affected batch.",
+        "directorLiability": "Quality Assurance Lead."
+      }
+    },
+    {
+      "id": "OB_REG-FSSAI-LIC-2022_Regulation_2.2",
+      "label": "Maintain verifiable forward and backward ingredient tracking registers",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "ACT_ACT-MH-SHOPS-2017",
+      "label": "Maharashtra Shops and Establishments (Regulation of Employment and Conditions of Service) Act",
+      "type": "Regulatory_Act",
+      "properties": {
+        "year": "2017",
+        "level": "State"
+      }
+    },
+    {
+      "id": "AUTH_government_of_maharashtra_(labour_department)",
+      "label": "Government of Maharashtra (Labour Department)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "Maharashtra"
+      }
+    },
+    {
+      "id": "SEC_ACT-MH-SHOPS-2017_Section_6",
+      "label": "Section 6: Intimation of commencement of business",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 6",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Section 29: Fine up to ₹1 Lakh; continuing contravention daily fine up to ₹1,000/day.",
+        "criminalProceedings": "Prosecution before Judicial Magistrate First Class in case of uncompounded default.",
+        "operationsStoppageRisk": "Notice to suspend commercial operations if establishment fails to register after inspection notice.",
+        "directorLiability": "Employer / Managing Director financial liability."
+      }
+    },
+    {
+      "id": "OB_ACT-MH-SHOPS-2017_Section_6",
+      "label": "Submit online Form F intimation within 60 days of business launch",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "SEC_ACT-MH-SHOPS-2017_Section_13",
+      "label": "Section 13: Working hours and overtime",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 13",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Double normal wages payable for overtime; Section 29 penalty up to ₹1 Lakh.",
+        "criminalProceedings": "Compounded fine by Labour Officer; repeat default referred to Magistrate.",
+        "operationsStoppageRisk": "None.",
+        "directorLiability": "Unit HR & Payroll Manager accountability."
+      }
+    },
+    {
+      "id": "OB_ACT-MH-SHOPS-2017_Section_13",
+      "label": "Maximum 9 hours/day, 48 hours/week with statutory overtime compensation at double rate",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "ACT_NOTIF-DGFT-FTP-2023",
+      "label": "Foreign Trade Policy (FTP 2023) Export Authorization & SCOMET Compliance Guidelines",
+      "type": "Regulatory_Act",
+      "properties": {
+        "year": "2023",
+        "level": "Central"
+      }
+    },
+    {
+      "id": "AUTH_directorate_general_of_foreign_trade_(dgft)",
+      "label": "Directorate General of Foreign Trade (DGFT)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "India"
+      }
+    },
+    {
+      "id": "OFFERING_export_and_trade_services",
+      "label": "Export & Trade Services",
+      "type": "Govenics_Offering",
+      "properties": {}
+    },
+    {
+      "id": "IND_logistics_and_supply_chain",
+      "label": "Logistics & Supply Chain",
+      "type": "Applicable_Industry",
+      "properties": {}
+    },
+    {
+      "id": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.05",
+      "label": "Paragraph 10.05: SCOMET Authorization Protocol",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Paragraph 10.05",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Penalty up to 5 times the value of export goods or services under FTDR Act Sec 11; multi-crore asset forfeiture under WMD Act.",
+        "criminalProceedings": "Prosecution under Weapons of Mass Destruction (WMD) Act 2005 Section 14: Rigorous imprisonment from 5 years up to Life Imprisonment.",
+        "operationsStoppageRisk": "Cancellation of Importer-Exporter Code (IEC), total freezing of customs clearance, and global trade embargo/blacklisting.",
+        "directorLiability": "Managing Director, Export Manager, and Signatory personal criminal liability."
+      }
+    },
+    {
+      "id": "OB_NOTIF-DGFT-FTP-2023_Paragraph_10.05",
+      "label": "Mandatory licensing and end-user certificate filing for dual-use tech export shipments",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.06",
+      "label": "Paragraph 10.06: Internal Compliance Programme (ICP)",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Paragraph 10.06",
+        "criticalityTier": "Compliance & Informational",
+        "severityScore": 25,
+        "financialPenalties": "Procedural requirement to qualify for bulk export licensing (GAEC).",
+        "criminalProceedings": "None.",
+        "operationsStoppageRisk": "None.",
+        "directorLiability": "Export Compliance Lead."
+      }
+    },
+    {
+      "id": "OB_NOTIF-DGFT-FTP-2023_Paragraph_10.06",
+      "label": "Establish internal audit and compliance teams to monitor export control adherence",
+      "type": "Compliance_Obligation",
+      "properties": {}
+    },
+    {
+      "id": "TIER_EXTREMELY_CRITICAL",
+      "label": "Extremely Critical",
+      "type": "Criticality_Tier",
+      "properties": {
+        "severityScore": 100,
+        "colorCode": "#dc2626",
+        "description": "Triggers immediate factory closure, power/water disconnection, criminal arrest/imprisonment of Directors, or multi-crore statutory penalties (>₹1 Crore)."
+      }
+    },
+    {
+      "id": "TIER_CRITICAL",
+      "label": "Critical",
+      "type": "Criticality_Tier",
+      "properties": {
+        "severityScore": 75,
+        "colorCode": "#ea580c",
+        "description": "Triggers 5-year Director disqualification, operating license revocation (FSSAI, IEC, SEBI), freezing of corporate bank accounts, or substantial penalties (₹1L-₹1Cr)."
+      }
+    },
+    {
+      "id": "TIER_MEDIUM_CRITICAL",
+      "label": "Medium Critical",
+      "type": "Criticality_Tier",
+      "properties": {
+        "severityScore": 50,
+        "colorCode": "#ca8a04",
+        "description": "Incurs daily compounding late fees (e.g. ₹100/day MCA), statutory interest (12-18% p.a.), fines (₹5,000-₹100,000), or statutory rectification notices."
+      }
+    },
+    {
+      "id": "TIER_COMPLIANCE_INFORMATIONAL",
+      "label": "Compliance & Informational",
+      "type": "Criticality_Tier",
+      "properties": {
+        "severityScore": 25,
+        "colorCode": "#2563eb",
+        "description": "Procedural register maintenance, routine return filings, statutory notice board displays, and transparency disclosures with zero criminal liability."
+      }
+    },
+    {
+      "id": "RISK_OPERATIONS_STOPPAGE",
+      "label": "Company Operations Stoppage / Factory Closure",
+      "type": "Enforcement_Risk",
+      "properties": {
+        "description": "Immediate cessation of operations, sealing of industrial plants, or disconnection of electricity and water utilities under statutory order."
+      }
+    },
+    {
+      "id": "RISK_CRIMINAL_IMPRISONMENT",
+      "label": "Criminal Proceedings & Director Imprisonment",
+      "type": "Enforcement_Risk",
+      "properties": {
+        "description": "Prosecution in criminal courts leading to non-bailable arrest warrants and imprisonment of Occupier, Managing Director, or Principal Officers."
+      }
+    },
+    {
+      "id": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "label": "Astronomical / Heavy Financial Penalties",
+      "type": "Enforcement_Risk",
+      "properties": {
+        "description": "Direct statutory adjudication imposing financial penalties ranging from ₹1 Lakh up to ₹250 Crores."
+      }
+    },
+    {
+      "id": "RISK_DIRECTOR_DISQUALIFICATION",
+      "label": "Director Disqualification & Personal Liability",
+      "type": "Enforcement_Risk",
+      "properties": {
+        "description": "Statutory disqualification from holding any corporate directorship for 5 years, personal asset attachment, and DIN deactivation."
+      }
+    },
+    {
+      "id": "RISK_DAILY_COMPOUNDING",
+      "label": "Daily Compounding Surcharges & Slabs",
+      "type": "Enforcement_Risk",
+      "properties": {
+        "description": "Cumulative non-compliance late fees compounding each day until formal defect rectification."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-WATER-1974_Section_33A",
+      "label": "Section 33A: Pollution Board closure orders and utility cutoff directions",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 33A",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "CPCB Environmental Damage Compensation (EDC) computed on daily formula running into ₹50 Lakhs to ₹5 Crores.",
+        "criminalProceedings": "Imprisonment for not less than 18 months, extendable to 6 years with fine under Section 41.",
+        "operationsStoppageRisk": "Direct statutory order to close, prohibit or regulate any industry, and direct electricity board/water board to immediately cut off supply.",
+        "directorLiability": "Managing Director and Factory In-Charge personally prosecuted under Section 47."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-COMP-2013_Section_137_AOC4",
+      "label": "Section 137 / 92: Filing of Financial Statements (AOC-4) and Annual Return (MGT-7)",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 137 & Section 164(2)",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "Company fine up to ₹2 Lakhs; officer in default fine up to ₹50,000; late fee slab of ₹100 per day of delay per form without ceiling.",
+        "criminalProceedings": "Prosecution under Section 448 for misstatement / willful evasion; summons from Special Court.",
+        "operationsStoppageRisk": "Strike-off of company name from Register of Companies under Section 248; freezing of corporate bank accounts.",
+        "directorLiability": "Disqualification of Directors for 5 continuous years under Section 164(2)(a); debarment from board memberships across all Indian companies."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-TAX-1961_Section_276B",
+      "label": "Section 276B / 201(1A): TDS Deduction and Government Deposit Compliance",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 276B & Section 201(1A)",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "1.5% interest per month of delay under Sec 201(1A); 100% penalty equal to tax unpaid under Sec 221; late filing fee ₹200/day.",
+        "criminalProceedings": "Mandatory rigorous imprisonment for not less than 3 months, extendable to 7 years with fine under Section 276B for failure to deposit deducted TDS.",
+        "operationsStoppageRisk": "Income Tax recovery notice under Section 226; attachment of company bank accounts and customer receivables by Tax Recovery Officer (TRO).",
+        "directorLiability": "Managing Director and Principal Officer personally prosecuted in Special Economic Offences Court."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-EPF-1952_Section_14",
+      "label": "Section 14 & 14B: Employees' Provident Fund remittance and wage deductions",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 14 & Section 14B",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "Damages under Section 14B up to 25% of arrears + penal interest at 12% p.a. under Section 7Q.",
+        "criminalProceedings": "Non-deposit of employee share deducted from wages constitutes Criminal Breach of Trust under IPC Sec 406/409 (imprisonment up to 3 years); Sec 14 prosecution.",
+        "operationsStoppageRisk": "EPFO Recovery Officer attaches company bank accounts; issuance of civil prison detention warrants against directors.",
+        "directorLiability": "All Directors prosecuted as statutory employers under Section 14A."
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-COMP-2013",
+      "label": "The Companies Act, 2013",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2013,
+        "governingBody": "Ministry of Corporate Affairs (MCA)",
+        "category": "Corporate & Secretarial Governance"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-TAX-1961",
+      "label": "The Income-tax Act, 1961",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 1961,
+        "governingBody": "Central Board of Direct Taxes (CBDT)",
+        "category": "Direct Taxation"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-EPF-1952",
+      "label": "The Employees' Provident Funds and Miscellaneous Provisions Act, 1952",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 1952,
+        "governingBody": "Employees' Provident Fund Organisation (EPFO)",
+        "category": "Social Security & Retirement Benefits"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-CGST-2017",
+      "label": "Central Goods and Services Tax (CGST) Act, 2017",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2017,
+        "governingBody": "Central Board of Indirect Taxes and Customs (CBIC)",
+        "category": "Indirect Taxation & GST"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-PMLA-2002",
+      "label": "The Prevention of Money Laundering Act, 2002 (PMLA)",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2002,
+        "governingBody": "Directorate of Enforcement (ED) & FIU-IND",
+        "category": "Financial Crime & Anti-Money Laundering"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-DRUGS-1940",
+      "label": "The Drugs and Cosmetics Act, 1940 & Revised Schedule M",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 1940,
+        "governingBody": "Central Drugs Standard Control Organisation (CDSCO)",
+        "category": "Pharmaceutical & Life Sciences Compliance"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-WATER-1974",
+      "label": "The Water (Prevention and Control of Pollution) Act, 1974",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 1974,
+        "governingBody": "Central & State Pollution Control Boards (CPCB/SPCB)",
+        "category": "Water Pollution & Effluent Discharge"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-AIR-1981",
+      "label": "The Air (Prevention and Control of Pollution) Act, 1981",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 1981,
+        "governingBody": "Central & State Pollution Control Boards (CPCB/SPCB)",
+        "category": "Air Emissions & Industrial Stack Compliance"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-HAZWASTE-2016",
+      "label": "Hazardous and Other Wastes (Management & Transboundary Movement) Rules, 2016",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2016,
+        "governingBody": "Ministry of Environment, Forest and Climate Change (MoEFCC)",
+        "category": "Hazardous Waste Management"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-FIRE-SAFETY",
+      "label": "State Fire Prevention and Life Safety Measures Acts",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "State",
+        "enactedYear": 2006,
+        "governingBody": "Directorate of Fire Services & Municipal Authorities",
+        "category": "Occupational Fire Safety & Facility Licensing"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-POSH-2013",
+      "label": "Sexual Harassment of Women at Workplace (Prevention, Prohibition and Redressal) Act, 2013",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2013,
+        "governingBody": "Ministry of Women and Child Development",
+        "category": "Workplace Gender Equality & POSH"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-FEMA-1999",
+      "label": "Foreign Exchange Management Act, 1999 (FEMA)",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 1999,
+        "governingBody": "Reserve Bank of India (RBI) & Enforcement Directorate",
+        "category": "Cross-Border Trade & Foreign Exchange"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-RERA-2016",
+      "label": "Real Estate (Regulation and Development) Act, 2016 (RERA)",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2016,
+        "governingBody": "State Real Estate Regulatory Authorities (RERA)",
+        "category": "Real Estate & Infrastructure Consumer Protection"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-MSMED-2006",
+      "label": "Micro, Small and Medium Enterprises Development Act, 2006 (MSMED)",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2006,
+        "governingBody": "Ministry of Micro, Small and Medium Enterprises",
+        "category": "Supply Chain & MSME Payment Protection"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-WAGES-2019",
+      "label": "The Code on Wages, 2019 / Minimum Wages Act",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2019,
+        "governingBody": "Ministry of Labour and Employment",
+        "category": "Wage Floor & Remuneration Standards"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-ESIC-1948",
+      "label": "The Employees' State Insurance Act, 1948 (ESI Act)",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 1948,
+        "governingBody": "Employees' State Insurance Corporation (ESIC)",
+        "category": "Employee Medical & Sickness Benefits"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-CLINICAL-2010",
+      "label": "The Clinical Establishments (Registration and Regulation) Act, 2010",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2010,
+        "governingBody": "National Council for Clinical Establishments",
+        "category": "Healthcare Infrastructure Standards"
+      }
+    },
+    {
+      "id": "ACT_ACT-DL-SHOPS-1954",
+      "label": "The Delhi Shops and Establishments Act, 1954",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "State",
+        "enactedYear": 1954,
+        "governingBody": "Labour Department, Government of NCT of Delhi",
+        "category": "Commercial Establishment Licensing"
+      }
+    },
+    {
+      "id": "ACT_ACT-IND-SSCODE-2020",
+      "label": "The Code on Social Security, 2020",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2020,
+        "governingBody": "Ministry of Labour and Employment",
+        "category": "Consolidated Social Security & Gratuity"
+      }
+    },
+    {
+      "id": "ACT_NOTIF-CERT-IN-2022",
+      "label": "CERT-In Cyber Security Directions 2022 (IT Act Section 70B)",
+      "type": "Regulatory_Act",
+      "properties": {
+        "jurisdiction": "Central",
+        "enactedYear": 2022,
+        "governingBody": "Indian Computer Emergency Response Team (CERT-In)",
+        "category": "Cybersecurity & Incident Reporting"
+      }
+    },
+    {
+      "id": "AUTH_ministry_of_corporate_affairs_mca",
+      "label": "Ministry of Corporate Affairs (MCA) & RoC",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "National",
+        "tier": "Union Ministry"
+      }
+    },
+    {
+      "id": "AUTH_income_tax_department",
+      "label": "Income Tax Department (CBDT)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "National",
+        "tier": "Direct Tax Authority"
+      }
+    },
+    {
+      "id": "AUTH_epfo",
+      "label": "Employees' Provident Fund Organisation (EPFO)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "National",
+        "tier": "Statutory Social Security Body"
+      }
+    },
+    {
+      "id": "AUTH_cbic_dggi",
+      "label": "Central Board of Indirect Taxes and Customs (CBIC) & DGGI",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "National",
+        "tier": "Indirect Tax & Anti-Evasion"
+      }
+    },
+    {
+      "id": "AUTH_enforcement_directorate_ed",
+      "label": "Directorate of Enforcement (ED) & FIU-IND",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "National",
+        "tier": "Financial Intelligence & Investigation"
+      }
+    },
+    {
+      "id": "AUTH_cdsco",
+      "label": "Central Drugs Standard Control Organisation (CDSCO)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "National",
+        "tier": "National Regulatory Body for Pharmaceuticals"
+      }
+    },
+    {
+      "id": "AUTH_cert_in",
+      "label": "Indian Computer Emergency Response Team (CERT-In)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "National",
+        "tier": "National Cybersecurity Agency"
+      }
+    },
+    {
+      "id": "AUTH_esic",
+      "label": "Employees' State Insurance Corporation (ESIC)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "National",
+        "tier": "Social Security & Medical Insurance"
+      }
+    },
+    {
+      "id": "AUTH_rera",
+      "label": "Real Estate Regulatory Authority (RERA)",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "State/UT",
+        "tier": "Real Estate Supervisory Body"
+      }
+    },
+    {
+      "id": "AUTH_fire_services",
+      "label": "Directorate of Fire and Emergency Services",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "State/Municipal",
+        "tier": "Life Safety & Hazard Enforcement"
+      }
+    },
+    {
+      "id": "AUTH_delhi_labour_department",
+      "label": "Labour Department, Government of NCT of Delhi",
+      "type": "Government_Authority",
+      "properties": {
+        "jurisdiction": "Union Territory",
+        "tier": "State Labour Authority"
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-AIR-1981_Section_31A",
+      "label": "Section 31A & Section 21: Air pollution closure orders and industrial emission prohibitions",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 31A & Section 21",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Compounding environmental damages levied by NGT; fine up to ₹10,000 + ₹5,000 per day under Section 37.",
+        "criminalProceedings": "Imprisonment for not less than 1 year and 6 months, extendable to 6 years with fine under Section 37; up to 7 years for repeat default.",
+        "operationsStoppageRisk": "Immediate closure, prohibition or regulation of any industrial operation; immediate cutoff of industrial electricity grid and water supply.",
+        "directorLiability": "Managing Director, Factory In-Charge, and Environmental Head held vicariously guilty under Section 40."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-HAZWASTE-2016_Rule_4",
+      "label": "Rule 4 & Rule 20: Safe handling, barcoded manifests & containment of hazardous wastes",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Rule 4 & Rule 20",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Environmental compensation running into ₹1 Crore+ determined by CPCB formula; remediation costs charged as arrears of land revenue.",
+        "criminalProceedings": "Prosecution under Section 15 Environment Protection Act 1986; imprisonment up to 5 years (extendable to 7 years).",
+        "operationsStoppageRisk": "Immediate revocation of authorization; physical sealing of hazardous waste storage yard; order to cease plant operations.",
+        "directorLiability": "Occupier and Unit Head personally prosecuted for illegal dumping or unauthorized transfer."
+      }
+    },
+    {
+      "id": "SEC_NOTIF-CERT-IN-2022_Section_70B",
+      "label": "Directions under Sec 70B(7): Mandatory 6-Hour Cyber Incident Reporting & 180-Day Log Retention",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Directions under Sec 70B(7)",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Fine up to ₹1 Lakh per default plus civil damages for IT security failure under Section 43A running into Crores.",
+        "criminalProceedings": "Criminal complaint under Section 70B(7) IT Act; imprisonment for a term up to 1 year or fine up to ₹1 Lakh or both for non-compliance with CERT-In directions.",
+        "operationsStoppageRisk": "DoT/CERT-In directive to ISPs for IP/Domain blacklisting and suspension of enterprise gateway peering.",
+        "directorLiability": "CISO, Head of Infrastructure, and Managing Director named in criminal prosecution."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-DRUGS-1940_Section_27",
+      "label": "Section 27 & Revised Schedule M: Manufacturing of adulterated/spurious drugs & GMP compliance",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 27 & Revised Schedule M",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Fine not less than ₹10 Lakhs or 3 times the value of drugs confiscated, whichever is greater, under Section 27(a).",
+        "criminalProceedings": "Cognizable, non-bailable prosecution; rigorous imprisonment for not less than 10 years extendable to Life Imprisonment under Section 27.",
+        "operationsStoppageRisk": "Immediate Stop-Production order issued by CDSCO/State Licensing Authority; cancellation of manufacturing license; national product recall.",
+        "directorLiability": "Manufacturing Chemist, Quality Assurance Head, and Managing Director strictly prosecuted under Section 34."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-CGST-2017_Section_132",
+      "label": "Section 132 & Rule 21A: Fraudulent Input Tax Credit (ITC), Fake Invoicing & GSTIN Cancellation",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 132 & Rule 21A",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Penalty equal to 100% of tax evaded or fraudulent ITC availed under Section 122; 18% statutory interest per annum under Section 50.",
+        "criminalProceedings": "Cognizable and non-bailable arrest under Section 132(1)(i) where tax evasion/bogus ITC exceeds ₹500 Lakhs (₹5 Crores); rigorous imprisonment up to 5 years with fine.",
+        "operationsStoppageRisk": "Immediate suspension of GSTIN under Rule 21A without prior notice; automatic blocking of E-Way Bill portal generation under Rule 138E, completely halting all interstate logistics.",
+        "directorLiability": "Managing Director, CFO, and Authorized Tax Signatories personally arrested by DGGI."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-PMLA-2002_Section_3",
+      "label": "Section 3 & Section 4: Offence of Money-Laundering, Provisional Attachment & Confiscation",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 3 & Section 4",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Unlimited statutory monetary fine; mandatory confiscation of all proceeds of crime and attached corporate properties under Section 8.",
+        "criminalProceedings": "Non-bailable, cognizable prosecution by Enforcement Directorate; rigorous imprisonment for not less than 3 years extendable to 7 years (up to 10 years under scheduled offences).",
+        "operationsStoppageRisk": "Provisional attachment under Section 5; total freezing of corporate bank accounts, demat accounts, and physical seizure of business premises by ED.",
+        "directorLiability": "Directors, Promoters, and Key Management Personnel personally charged under Section 70; reverse burden of proof on accused under Section 24."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-COMP-2013_Section_447",
+      "label": "Section 447 & Section 448: Punishment for Corporate Fraud & Wilful Misrepresentation",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 447 & Section 448",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Fine not less than the amount involved in the fraud, but extendable up to 3 times the fraud amount.",
+        "criminalProceedings": "Non-bailable, cognizable prosecution investigated by Serious Fraud Investigation Office (SFIO); imprisonment for not less than 6 months extendable to 10 years (minimum 3 years if public interest affected).",
+        "operationsStoppageRisk": "Appointment of government administrator under Section 241/242; freezing of corporate assets by National Company Law Tribunal (NCLT).",
+        "directorLiability": "Lifetime or multi-year disqualification from holding directorships; personal asset disgorgement under Section 212."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-FIRE-SAFETY_Section_6",
+      "label": "Section 6 & Section 8: Mandatory Fire Safety Certificate (Fire NOC) & Emergency Preparedness",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 6 & Section 8",
+        "criticalityTier": "Extremely Critical",
+        "severityScore": 100,
+        "financialPenalties": "Penalty up to ₹50,000 plus ₹3,000 per day for continuing non-compliance; property tax attachment.",
+        "criminalProceedings": "Cognizable prosecution under municipal fire acts and Section 304A IPC (culpable homicide by negligence); imprisonment up to 3 years.",
+        "operationsStoppageRisk": "Chief Fire Officer issues immediate sealing notice; cancellation of Occupancy Certificate; evacuation and closure of building/factory premises.",
+        "directorLiability": "Building Occupier, Facility Director, and Managing Director held strictly liable for casualties."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-ESIC-1948_Section_85",
+      "label": "Section 85 & Section 85A: Employees' State Insurance contribution remittance and wage recovery",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 85 & Section 85A",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "Interest at 12% p.a. under Section 39(5)(a); statutory damages under Section 85B up to 25% of total contribution arrears.",
+        "criminalProceedings": "Mandatory rigorous imprisonment for not less than 1 year up to 3 years and fine of ₹10,000 under Section 85(i) for failure to pay employee contribution deducted from wages.",
+        "operationsStoppageRisk": "ESIC Authorized Recovery Officer issues Form 56 attaching corporate bank accounts and seizing factory machinery.",
+        "directorLiability": "Directors and designated Principal Officers prosecuted as statutory employers under Section 86."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-FEMA-1999_Section_13",
+      "label": "Section 13 & Regulation 9: Export Realization Monitoring (EDPMS) & Authorized Dealer Compliance",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 13 & Regulation 9",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "Penalty up to 3 times the sum involved in contravention; or up to ₹2 Lakhs where unquantifiable, plus ₹5,000 per day continuing penalty.",
+        "criminalProceedings": "Civil arrest and detention in prison under Section 14 for non-payment of penalty within 90 days of adjudication order.",
+        "operationsStoppageRisk": "Caution-listing of exporter on RBI EDPMS system, preventing commercial banks from handling export bills; freezing of AD bank foreign exchange accounts.",
+        "directorLiability": "Managing Director, CFO, and Partners personally liable under Section 42."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-POSH-2013_Section_26",
+      "label": "Section 4 & Section 26: Mandatory Internal Complaints Committee (ICC) & Annual POSH Reporting",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 4 & Section 26",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "Fine of ₹50,000 for non-constitution of ICC; double penalty and enhanced punishment for subsequent convictions.",
+        "criminalProceedings": "Prosecution before Metropolitan Magistrate upon failure to rectify following statutory notice.",
+        "operationsStoppageRisk": "Cancellation of business license, revocation of Shops and Establishments registration, or withdrawal of government operating permissions under Section 26(2).",
+        "directorLiability": "Board of Directors and Employer personally liable for statutory default."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-RERA-2016_Section_59",
+      "label": "Section 4(2)(l)(D) & Section 59: 70% Project Escrow Compliance & Mandatory Project Registration",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 4(2)(l)(D) & Section 59",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "Penalty up to 10% of estimated cost of the real estate project under Section 59(1); up to 5% for false disclosures under Section 60.",
+        "criminalProceedings": "Imprisonment for a term up to 3 years or fine up to 10% of estimated project cost or both under Section 59(2) for operating without RERA registration.",
+        "operationsStoppageRisk": "Immediate revocation of project registration under Section 7; freezing of 70% statutory escrow bank account; total ban on marketing, selling, or booking units.",
+        "directorLiability": "Promoters, Managing Director, and Designated Partners personal criminal liability."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-CLINICAL-2010_Section_41",
+      "label": "Section 11 & Section 41: Clinical Establishment Registration & Minimum Infrastructure Standards",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 11 & Section 41",
+        "criticalityTier": "Critical",
+        "severityScore": 75,
+        "financialPenalties": "Fine up to ₹50,000 for first offence, ₹2 Lakhs for second, and up to ₹5 Lakhs for subsequent contraventions under Section 41.",
+        "criminalProceedings": "Criminal complaint for operating unregistered clinical facility or employing non-registered medical practitioners.",
+        "operationsStoppageRisk": "Immediate sealing of hospital/clinic premises; cancellation of operating license; impounding of clinical and diagnostic machinery.",
+        "directorLiability": "Medical Superintendent, Managing Trustee, and Hospital Directors personally liable."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-COMP-2013_Section_173",
+      "label": "Section 173 & Section 118: Board Meetings, 120-Day Maximum Interval & Minutes Maintenance",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 173 & Section 118",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Penalty of ₹25,000 on every officer of the company who is in default under Section 173(4); company fine ₹25,000 for minutes default.",
+        "criminalProceedings": "Civil adjudication by ROC Adjudicating Officer.",
+        "operationsStoppageRisk": "Invalidation of Board resolutions passed without valid notice or quorum; shareholder injunction.",
+        "directorLiability": "Company Secretary and Directors participating in default."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-MSMED-2006_Section_15",
+      "label": "Section 15 & Section 16: 45-Day MSME Payment Timeline & Form MSME-1 Bi-Annual Return",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 15 & Section 16",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Mandatory compound interest with monthly rests at 3 times the Bank Rate notified by RBI; Section 405 Companies Act fine ₹20,000 + ₹1,000/day for failure to file MSME-1.",
+        "criminalProceedings": "Decriminalized civil adjudication by Registrar of Companies.",
+        "operationsStoppageRisk": "MSME Facilitation Council (MSEFC) award enforceable as civil court decree against corporate bank accounts.",
+        "directorLiability": "Officer in default fine up to ₹3 Lakhs under Companies Act Section 405."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-WAGES-2019_Section_54",
+      "label": "Section 6 & Section 54: Statutory Minimum Wage Payment & Timely Wage Disbursement",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 6 & Section 54",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Fine up to ₹50,000 under Section 54(1); repeat offence within 5 years attracts fine up to ₹1 Lakh.",
+        "criminalProceedings": "Imprisonment for a term up to 3 months for repeat conviction under Section 54(2).",
+        "operationsStoppageRisk": "Recovery citation issued by Labour Commissioner to District Collector as arrears of land revenue.",
+        "directorLiability": "Occupier, HR Head, and Payroll Manager named in complaint."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-SSCODE-2020_Section_53",
+      "label": "Section 53 & Section 133: Pro-Rata Gratuity for Fixed-Term Employees & Payment Within 30 Days",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 53 & Section 133",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Compound interest at 10% p.a. for delayed disbursement; fine up to ₹20,000 under Section 133.",
+        "criminalProceedings": "Prosecution before Magistrate for wilful default; imprisonment up to 1 year.",
+        "operationsStoppageRisk": "Controlling Authority issues certificate for recovery as arrears of land revenue.",
+        "directorLiability": "Employer and Unit HR Head accountability."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-CGST-2017_Section_9_3",
+      "label": "Section 9(3): Reverse Charge Mechanism (RCM) Mandatory Cash Ledger Payment",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 9(3)",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Interest at 18% p.a. under Section 50; Section 73 demand plus penalty up to 10% of tax or ₹10,000.",
+        "criminalProceedings": "None if tax and interest discharged upon discovery.",
+        "operationsStoppageRisk": "None unless tax demand exceeds statutory threshold.",
+        "directorLiability": "CFO and Finance Manager reconciliation accountability."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-LABOUR-1948_Section_40B",
+      "label": "Section 40-B & MH Rule 68: Mandatory Appointment of Certified Safety Officers (Threshold ≥500/1,000)",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 40-B & MH Rule 68",
+        "criticalityTier": "Medium Critical",
+        "severityScore": 50,
+        "financialPenalties": "Fine up to ₹2 Lakhs under Section 92; recurring daily penalty for failure to rectify within 30 days.",
+        "criminalProceedings": "Complaint before Chief Judicial Magistrate by State Factory Inspector.",
+        "operationsStoppageRisk": "Inspector issues improvement notice requiring compliance within 30 days prior to work stoppage.",
+        "directorLiability": "Occupier and Factory Manager administrative liability."
+      }
+    },
+    {
+      "id": "SEC_ACT-IND-COMP-2013_Section_88",
+      "label": "Section 88 & Secretarial Standards: Maintenance of Statutory Registers (Members MGT-1, Debentures MGT-2)",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 88 & Secretarial Standards",
+        "criticalityTier": "Compliance & Informational",
+        "severityScore": 25,
+        "financialPenalties": "Company fine ₹3 Lakhs; officer fine ₹50,000 + ₹1,000/day under Section 88(5).",
+        "criminalProceedings": "Compoundable civil penalty by ROC Adjudicating Officer.",
+        "operationsStoppageRisk": "None.",
+        "directorLiability": "Company Secretary / Compliance Officer."
+      }
+    },
+    {
+      "id": "SEC_ACT-DL-SHOPS-1954_Section_15",
+      "label": "Section 15: Mandatory Registration of Commercial Establishment in Delhi",
+      "type": "Section_Provision",
+      "properties": {
+        "sectionNumber": "Section 15",
+        "criticalityTier": "Compliance & Informational",
+        "severityScore": 25,
+        "financialPenalties": "Fine up to ₹5,000 per default; continuing default ₹500 per day.",
+        "criminalProceedings": "None for timely rectified procedural filing.",
+        "operationsStoppageRisk": "None.",
+        "directorLiability": "Employer / Business Owner procedural registration."
+      }
+    }
+  ],
+  "edges": [
+    {
+      "source": "AUTH_ministry_of_labour_and_employment",
+      "target": "ACT_ACT-IND-LABOUR-1948",
+      "relation": "ENACTS_AND_ENFORCES"
+    },
+    {
+      "source": "ACT_ACT-IND-LABOUR-1948",
+      "target": "OFFERING_labour_and_employment",
+      "relation": "ALIGNED_WITH_OFFERING"
+    },
+    {
+      "source": "ACT_ACT-IND-LABOUR-1948",
+      "target": "IND_manufacturing_and_industrial",
+      "relation": "MANDATED_FOR_INDUSTRY"
+    },
+    {
+      "source": "ACT_ACT-IND-LABOUR-1948",
+      "target": "SEC_ACT-IND-LABOUR-1948_Section_7A",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_7A",
+      "target": "OB_ACT-IND-LABOUR-1948_Section_7A",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_ACT-IND-LABOUR-1948_Section_7A",
+      "target": "OFFERING_labour_and_employment",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "ACT_ACT-IND-LABOUR-1948",
+      "target": "SEC_ACT-IND-LABOUR-1948_Section_11",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_11",
+      "target": "OB_ACT-IND-LABOUR-1948_Section_11",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_ACT-IND-LABOUR-1948_Section_11",
+      "target": "OFFERING_labour_and_employment",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "ACT_ACT-IND-LABOUR-1948",
+      "target": "SEC_ACT-IND-LABOUR-1948_Section_21",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_21",
+      "target": "OB_ACT-IND-LABOUR-1948_Section_21",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_ACT-IND-LABOUR-1948_Section_21",
+      "target": "OFFERING_labour_and_employment",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "AUTH_ministry_of_environment,_forest_and_climate_change_(cpcb)",
+      "target": "ACT_ACT-IND-ENV-1986",
+      "relation": "ENACTS_AND_ENFORCES"
+    },
+    {
+      "source": "ACT_ACT-IND-ENV-1986",
+      "target": "OFFERING_environmental_and_ehs",
+      "relation": "ALIGNED_WITH_OFFERING"
+    },
+    {
+      "source": "ACT_ACT-IND-ENV-1986",
+      "target": "IND_chemicals_and_petrochemicals",
+      "relation": "MANDATED_FOR_INDUSTRY"
+    },
+    {
+      "source": "ACT_ACT-IND-ENV-1986",
+      "target": "SEC_ACT-IND-ENV-1986_Section_7",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-ENV-1986_Section_7",
+      "target": "OB_ACT-IND-ENV-1986_Section_7",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_ACT-IND-ENV-1986_Section_7",
+      "target": "OFFERING_environmental_and_ehs",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "ACT_ACT-IND-ENV-1986",
+      "target": "SEC_ACT-IND-ENV-1986_Section_9",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-ENV-1986_Section_9",
+      "target": "OB_ACT-IND-ENV-1986_Section_9",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_ACT-IND-ENV-1986_Section_9",
+      "target": "OFFERING_environmental_and_ehs",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "AUTH_ministry_of_electronics_and_information_technology_(meity)",
+      "target": "ACT_ACT-IND-DPDP-2023",
+      "relation": "ENACTS_AND_ENFORCES"
+    },
+    {
+      "source": "ACT_ACT-IND-DPDP-2023",
+      "target": "OFFERING_cybersecurity_and_privacy",
+      "relation": "ALIGNED_WITH_OFFERING"
+    },
+    {
+      "source": "ACT_ACT-IND-DPDP-2023",
+      "target": "IND_it_and_technology",
+      "relation": "MANDATED_FOR_INDUSTRY"
+    },
+    {
+      "source": "ACT_ACT-IND-DPDP-2023",
+      "target": "SEC_ACT-IND-DPDP-2023_Section_6",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-DPDP-2023_Section_6",
+      "target": "OB_ACT-IND-DPDP-2023_Section_6",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_ACT-IND-DPDP-2023_Section_6",
+      "target": "OFFERING_cybersecurity_and_privacy",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "ACT_ACT-IND-DPDP-2023",
+      "target": "SEC_ACT-IND-DPDP-2023_Section_8",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-DPDP-2023_Section_8",
+      "target": "OB_ACT-IND-DPDP-2023_Section_8",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_ACT-IND-DPDP-2023_Section_8",
+      "target": "OFFERING_cybersecurity_and_privacy",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "AUTH_ministry_of_corporate_affairs_(mca)",
+      "target": "ACT_REG-IND-MCA-CSR-2021",
+      "relation": "ENACTS_AND_ENFORCES"
+    },
+    {
+      "source": "ACT_REG-IND-MCA-CSR-2021",
+      "target": "OFFERING_enterprise_governance",
+      "relation": "ALIGNED_WITH_OFFERING"
+    },
+    {
+      "source": "ACT_REG-IND-MCA-CSR-2021",
+      "target": "IND_bfsi_and_fintech",
+      "relation": "MANDATED_FOR_INDUSTRY"
+    },
+    {
+      "source": "ACT_REG-IND-MCA-CSR-2021",
+      "target": "SEC_REG-IND-MCA-CSR-2021_Rule_4",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_REG-IND-MCA-CSR-2021_Rule_4",
+      "target": "OB_REG-IND-MCA-CSR-2021_Rule_4",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_REG-IND-MCA-CSR-2021_Rule_4",
+      "target": "OFFERING_enterprise_governance",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "ACT_REG-IND-MCA-CSR-2021",
+      "target": "SEC_REG-IND-MCA-CSR-2021_Rule_8",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_REG-IND-MCA-CSR-2021_Rule_8",
+      "target": "OB_REG-IND-MCA-CSR-2021_Rule_8",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_REG-IND-MCA-CSR-2021_Rule_8",
+      "target": "OFFERING_enterprise_governance",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "AUTH_securities_and_exchange_board_of_india_(sebi)",
+      "target": "ACT_REG-SEBI-LODR-BRSR-2023",
+      "relation": "ENACTS_AND_ENFORCES"
+    },
+    {
+      "source": "ACT_REG-SEBI-LODR-BRSR-2023",
+      "target": "OFFERING_esg_and_sustainability",
+      "relation": "ALIGNED_WITH_OFFERING"
+    },
+    {
+      "source": "ACT_REG-SEBI-LODR-BRSR-2023",
+      "target": "IND_bfsi_and_fintech",
+      "relation": "MANDATED_FOR_INDUSTRY"
+    },
+    {
+      "source": "ACT_REG-SEBI-LODR-BRSR-2023",
+      "target": "SEC_REG-SEBI-LODR-BRSR-2023_Regulation_34(2)(f)",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_REG-SEBI-LODR-BRSR-2023_Regulation_34(2)(f)",
+      "target": "OB_REG-SEBI-LODR-BRSR-2023_Regulation_34(2)(f)",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_REG-SEBI-LODR-BRSR-2023_Regulation_34(2)(f)",
+      "target": "OFFERING_esg_and_sustainability",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "ACT_REG-SEBI-LODR-BRSR-2023",
+      "target": "SEC_REG-SEBI-LODR-BRSR-2023_Circular_Clause_3",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_REG-SEBI-LODR-BRSR-2023_Circular_Clause_3",
+      "target": "OB_REG-SEBI-LODR-BRSR-2023_Circular_Clause_3",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_REG-SEBI-LODR-BRSR-2023_Circular_Clause_3",
+      "target": "OFFERING_esg_and_sustainability",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "AUTH_reserve_bank_of_india_(rbi)",
+      "target": "ACT_DIR-RBI-CYBER-2023",
+      "relation": "ENACTS_AND_ENFORCES"
+    },
+    {
+      "source": "ACT_DIR-RBI-CYBER-2023",
+      "target": "OFFERING_cybersecurity_and_privacy",
+      "relation": "ALIGNED_WITH_OFFERING"
+    },
+    {
+      "source": "ACT_DIR-RBI-CYBER-2023",
+      "target": "IND_it_and_technology",
+      "relation": "MANDATED_FOR_INDUSTRY"
+    },
+    {
+      "source": "ACT_DIR-RBI-CYBER-2023",
+      "target": "SEC_DIR-RBI-CYBER-2023_Chapter_III",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_DIR-RBI-CYBER-2023_Chapter_III",
+      "target": "OB_DIR-RBI-CYBER-2023_Chapter_III",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_DIR-RBI-CYBER-2023_Chapter_III",
+      "target": "OFFERING_cybersecurity_and_privacy",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "ACT_DIR-RBI-CYBER-2023",
+      "target": "SEC_DIR-RBI-CYBER-2023_Chapter_V",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_DIR-RBI-CYBER-2023_Chapter_V",
+      "target": "OB_DIR-RBI-CYBER-2023_Chapter_V",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_DIR-RBI-CYBER-2023_Chapter_V",
+      "target": "OFFERING_cybersecurity_and_privacy",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "AUTH_food_safety_and_standards_authority_of_india_(fssai)",
+      "target": "ACT_REG-FSSAI-LIC-2022",
+      "relation": "ENACTS_AND_ENFORCES"
+    },
+    {
+      "source": "ACT_REG-FSSAI-LIC-2022",
+      "target": "OFFERING_licensing_and_permits",
+      "relation": "ALIGNED_WITH_OFFERING"
+    },
+    {
+      "source": "ACT_REG-FSSAI-LIC-2022",
+      "target": "IND_food_processing",
+      "relation": "MANDATED_FOR_INDUSTRY"
+    },
+    {
+      "source": "ACT_REG-FSSAI-LIC-2022",
+      "target": "SEC_REG-FSSAI-LIC-2022_Regulation_2.1",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_REG-FSSAI-LIC-2022_Regulation_2.1",
+      "target": "OB_REG-FSSAI-LIC-2022_Regulation_2.1",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_REG-FSSAI-LIC-2022_Regulation_2.1",
+      "target": "OFFERING_licensing_and_permits",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "ACT_REG-FSSAI-LIC-2022",
+      "target": "SEC_REG-FSSAI-LIC-2022_Regulation_2.2",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_REG-FSSAI-LIC-2022_Regulation_2.2",
+      "target": "OB_REG-FSSAI-LIC-2022_Regulation_2.2",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_REG-FSSAI-LIC-2022_Regulation_2.2",
+      "target": "OFFERING_licensing_and_permits",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "AUTH_government_of_maharashtra_(labour_department)",
+      "target": "ACT_ACT-MH-SHOPS-2017",
+      "relation": "ENACTS_AND_ENFORCES"
+    },
+    {
+      "source": "ACT_ACT-MH-SHOPS-2017",
+      "target": "OFFERING_labour_and_employment",
+      "relation": "ALIGNED_WITH_OFFERING"
+    },
+    {
+      "source": "ACT_ACT-MH-SHOPS-2017",
+      "target": "IND_manufacturing_and_industrial",
+      "relation": "MANDATED_FOR_INDUSTRY"
+    },
+    {
+      "source": "ACT_ACT-MH-SHOPS-2017",
+      "target": "SEC_ACT-MH-SHOPS-2017_Section_6",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-MH-SHOPS-2017_Section_6",
+      "target": "OB_ACT-MH-SHOPS-2017_Section_6",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_ACT-MH-SHOPS-2017_Section_6",
+      "target": "OFFERING_labour_and_employment",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "ACT_ACT-MH-SHOPS-2017",
+      "target": "SEC_ACT-MH-SHOPS-2017_Section_13",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-MH-SHOPS-2017_Section_13",
+      "target": "OB_ACT-MH-SHOPS-2017_Section_13",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_ACT-MH-SHOPS-2017_Section_13",
+      "target": "OFFERING_labour_and_employment",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "AUTH_directorate_general_of_foreign_trade_(dgft)",
+      "target": "ACT_NOTIF-DGFT-FTP-2023",
+      "relation": "ENACTS_AND_ENFORCES"
+    },
+    {
+      "source": "ACT_NOTIF-DGFT-FTP-2023",
+      "target": "OFFERING_export_and_trade_services",
+      "relation": "ALIGNED_WITH_OFFERING"
+    },
+    {
+      "source": "ACT_NOTIF-DGFT-FTP-2023",
+      "target": "IND_logistics_and_supply_chain",
+      "relation": "MANDATED_FOR_INDUSTRY"
+    },
+    {
+      "source": "ACT_NOTIF-DGFT-FTP-2023",
+      "target": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.05",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.05",
+      "target": "OB_NOTIF-DGFT-FTP-2023_Paragraph_10.05",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_NOTIF-DGFT-FTP-2023_Paragraph_10.05",
+      "target": "OFFERING_export_and_trade_services",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "ACT_NOTIF-DGFT-FTP-2023",
+      "target": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.06",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.06",
+      "target": "OB_NOTIF-DGFT-FTP-2023_Paragraph_10.06",
+      "relation": "IMPOSES_OBLIGATION"
+    },
+    {
+      "source": "OB_NOTIF-DGFT-FTP-2023_Paragraph_10.06",
+      "target": "OFFERING_export_and_trade_services",
+      "relation": "MONITORED_BY_OFFERING"
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_7A",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_7A",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_7A",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_7A",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_21",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_21",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_21",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-ENV-1986_Section_7",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-ENV-1986_Section_7",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-ENV-1986_Section_7",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-ENV-1986_Section_7",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-DPDP-2023_Section_8",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-DPDP-2023_Section_8",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-DPDP-2023_Section_8",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_REG-FSSAI-LIC-2022_Regulation_2.1",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_REG-FSSAI-LIC-2022_Regulation_2.1",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_REG-FSSAI-LIC-2022_Regulation_2.1",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_REG-FSSAI-LIC-2022_Regulation_2.1",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.05",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.05",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.05",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.05",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-WATER-1974_Section_33A",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-WATER-1974_Section_33A",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-WATER-1974_Section_33A",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-ENV-1986",
+      "target": "SEC_ACT-IND-WATER-1974_Section_33A",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-COMP-2013_Section_137_AOC4",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-COMP-2013_Section_137_AOC4",
+      "target": "RISK_DIRECTOR_DISQUALIFICATION",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Director Disqualification & Personal Liability"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-COMP-2013_Section_137_AOC4",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-LABOUR-1948",
+      "target": "SEC_ACT-IND-COMP-2013_Section_137_AOC4",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-TAX-1961_Section_276B",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-TAX-1961_Section_276B",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-TAX-1961_Section_276B",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-LABOUR-1948",
+      "target": "SEC_ACT-IND-TAX-1961_Section_276B",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-EPF-1952_Section_14",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-EPF-1952_Section_14",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-EPF-1952_Section_14",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-LABOUR-1948",
+      "target": "SEC_ACT-IND-EPF-1952_Section_14",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-DPDP-2023_Section_6",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-DPDP-2023_Section_6",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_REG-SEBI-LODR-BRSR-2023_Regulation_34(2)(f)",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_REG-SEBI-LODR-BRSR-2023_Regulation_34(2)(f)",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_REG-SEBI-LODR-BRSR-2023_Regulation_34(2)(f)",
+      "target": "RISK_DIRECTOR_DISQUALIFICATION",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Director Disqualification & Personal Liability"
+      }
+    },
+    {
+      "source": "SEC_DIR-RBI-CYBER-2023_Chapter_III",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_DIR-RBI-CYBER-2023_Chapter_III",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_DIR-RBI-CYBER-2023_Chapter_III",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_REG-IND-MCA-CSR-2021_Rule_4",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_REG-IND-MCA-CSR-2021_Rule_4",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "SEC_REG-IND-MCA-CSR-2021_Rule_8",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_REG-IND-MCA-CSR-2021_Rule_8",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "SEC_ACT-MH-SHOPS-2017_Section_6",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_ACT-MH-SHOPS-2017_Section_6",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "SEC_ACT-MH-SHOPS-2017_Section_13",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_ACT-MH-SHOPS-2017_Section_13",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "SEC_DIR-RBI-CYBER-2023_Chapter_V",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_DIR-RBI-CYBER-2023_Chapter_V",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_11",
+      "target": "TIER_COMPLIANCE_INFORMATIONAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 25
+      }
+    },
+    {
+      "source": "SEC_REG-SEBI-LODR-BRSR-2023_Circular_Clause_3",
+      "target": "TIER_COMPLIANCE_INFORMATIONAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 25
+      }
+    },
+    {
+      "source": "SEC_REG-FSSAI-LIC-2022_Regulation_2.2",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_REG-FSSAI-LIC-2022_Regulation_2.2",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "SEC_NOTIF-DGFT-FTP-2023_Paragraph_10.06",
+      "target": "TIER_COMPLIANCE_INFORMATIONAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 25
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-ENV-1986_Section_9",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-ENV-1986_Section_9",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "AUTH_ministry_of_labour_and_employment",
+      "target": "SEC_ACT-IND-LABOUR-1948_Section_7A",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "AUTH_ministry_of_labour_and_employment",
+      "target": "SEC_ACT-IND-LABOUR-1948_Section_21",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "ACT_ACT-IND-WATER-1974",
+      "target": "SEC_ACT-IND-WATER-1974_Section_33A",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-AIR-1981_Section_31A",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-AIR-1981_Section_31A",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-AIR-1981_Section_31A",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-AIR-1981",
+      "target": "SEC_ACT-IND-AIR-1981_Section_31A",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_ACT-IND-HAZWASTE-2016_Rule_4",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-HAZWASTE-2016_Rule_4",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-HAZWASTE-2016_Rule_4",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-HAZWASTE-2016_Rule_4",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-HAZWASTE-2016",
+      "target": "SEC_ACT-IND-HAZWASTE-2016_Rule_4",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "SEC_NOTIF-CERT-IN-2022_Section_70B",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_NOTIF-CERT-IN-2022_Section_70B",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_NOTIF-CERT-IN-2022_Section_70B",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "ACT_NOTIF-CERT-IN-2022",
+      "target": "SEC_NOTIF-CERT-IN-2022_Section_70B",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_cert_in",
+      "target": "SEC_NOTIF-CERT-IN-2022_Section_70B",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-DRUGS-1940_Section_27",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-DRUGS-1940_Section_27",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-DRUGS-1940_Section_27",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-DRUGS-1940_Section_27",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-DRUGS-1940",
+      "target": "SEC_ACT-IND-DRUGS-1940_Section_27",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_cdsco",
+      "target": "SEC_ACT-IND-DRUGS-1940_Section_27",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-CGST-2017_Section_132",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-CGST-2017_Section_132",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-CGST-2017_Section_132",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-CGST-2017_Section_132",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-CGST-2017",
+      "target": "SEC_ACT-IND-CGST-2017_Section_132",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_cbic_dggi",
+      "target": "SEC_ACT-IND-CGST-2017_Section_132",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-PMLA-2002_Section_3",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-PMLA-2002_Section_3",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-PMLA-2002_Section_3",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-PMLA-2002_Section_3",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-PMLA-2002_Section_3",
+      "target": "RISK_DIRECTOR_DISQUALIFICATION",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Director Disqualification & Personal Liability"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-PMLA-2002",
+      "target": "SEC_ACT-IND-PMLA-2002_Section_3",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_enforcement_directorate_ed",
+      "target": "SEC_ACT-IND-PMLA-2002_Section_3",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-COMP-2013_Section_447",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-COMP-2013_Section_447",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-COMP-2013_Section_447",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-COMP-2013_Section_447",
+      "target": "RISK_DIRECTOR_DISQUALIFICATION",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Director Disqualification & Personal Liability"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-COMP-2013",
+      "target": "SEC_ACT-IND-COMP-2013_Section_447",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_ministry_of_corporate_affairs_mca",
+      "target": "SEC_ACT-IND-COMP-2013_Section_447",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-FIRE-SAFETY_Section_6",
+      "target": "TIER_EXTREMELY_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 100
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-FIRE-SAFETY_Section_6",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-FIRE-SAFETY_Section_6",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-FIRE-SAFETY",
+      "target": "SEC_ACT-IND-FIRE-SAFETY_Section_6",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_fire_services",
+      "target": "SEC_ACT-IND-FIRE-SAFETY_Section_6",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "ACT_ACT-IND-COMP-2013",
+      "target": "SEC_ACT-IND-COMP-2013_Section_137_AOC4",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_ministry_of_corporate_affairs_mca",
+      "target": "SEC_ACT-IND-COMP-2013_Section_137_AOC4",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "ACT_ACT-IND-TAX-1961",
+      "target": "SEC_ACT-IND-TAX-1961_Section_276B",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_income_tax_department",
+      "target": "SEC_ACT-IND-TAX-1961_Section_276B",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "ACT_ACT-IND-EPF-1952",
+      "target": "SEC_ACT-IND-EPF-1952_Section_14",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_epfo",
+      "target": "SEC_ACT-IND-EPF-1952_Section_14",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-ESIC-1948_Section_85",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-ESIC-1948_Section_85",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-ESIC-1948_Section_85",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-ESIC-1948",
+      "target": "SEC_ACT-IND-ESIC-1948_Section_85",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_esic",
+      "target": "SEC_ACT-IND-ESIC-1948_Section_85",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-FEMA-1999_Section_13",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-FEMA-1999_Section_13",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-FEMA-1999_Section_13",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-FEMA-1999",
+      "target": "SEC_ACT-IND-FEMA-1999_Section_13",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_enforcement_directorate_ed",
+      "target": "SEC_ACT-IND-FEMA-1999_Section_13",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-POSH-2013_Section_26",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-POSH-2013_Section_26",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-POSH-2013_Section_26",
+      "target": "RISK_DIRECTOR_DISQUALIFICATION",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Director Disqualification & Personal Liability"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-POSH-2013",
+      "target": "SEC_ACT-IND-POSH-2013_Section_26",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_ministry_of_labour_and_employment",
+      "target": "SEC_ACT-IND-POSH-2013_Section_26",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-RERA-2016_Section_59",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-RERA-2016_Section_59",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-RERA-2016_Section_59",
+      "target": "RISK_CRIMINAL_IMPRISONMENT",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Criminal Proceedings & Director Imprisonment"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-RERA-2016_Section_59",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-RERA-2016",
+      "target": "SEC_ACT-IND-RERA-2016_Section_59",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_rera",
+      "target": "SEC_ACT-IND-RERA-2016_Section_59",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-CLINICAL-2010_Section_41",
+      "target": "TIER_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 75
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-CLINICAL-2010_Section_41",
+      "target": "RISK_OPERATIONS_STOPPAGE",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Company Operations Stoppage / Factory Closure"
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-CLINICAL-2010_Section_41",
+      "target": "RISK_MASSIVE_FINANCIAL_PENALTY",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Astronomical / Heavy Financial Penalties"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-CLINICAL-2010",
+      "target": "SEC_ACT-IND-CLINICAL-2010_Section_41",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_ministry_of_corporate_affairs_mca",
+      "target": "SEC_REG-IND-MCA-CSR-2021_Rule_4",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "AUTH_ministry_of_corporate_affairs_mca",
+      "target": "SEC_REG-IND-MCA-CSR-2021_Rule_8",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-COMP-2013_Section_173",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-COMP-2013_Section_173",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-COMP-2013",
+      "target": "SEC_ACT-IND-COMP-2013_Section_173",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_ministry_of_corporate_affairs_mca",
+      "target": "SEC_ACT-IND-COMP-2013_Section_173",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-MSMED-2006_Section_15",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-MSMED-2006_Section_15",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-MSMED-2006",
+      "target": "SEC_ACT-IND-MSMED-2006_Section_15",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_ministry_of_corporate_affairs_mca",
+      "target": "SEC_ACT-IND-MSMED-2006_Section_15",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-WAGES-2019_Section_54",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-WAGES-2019_Section_54",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-WAGES-2019",
+      "target": "SEC_ACT-IND-WAGES-2019_Section_54",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_ministry_of_labour_and_employment",
+      "target": "SEC_ACT-IND-WAGES-2019_Section_54",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-SSCODE-2020_Section_53",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-SSCODE-2020_Section_53",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-SSCODE-2020",
+      "target": "SEC_ACT-IND-SSCODE-2020_Section_53",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_ministry_of_labour_and_employment",
+      "target": "SEC_ACT-IND-SSCODE-2020_Section_53",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-CGST-2017_Section_9_3",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-CGST-2017_Section_9_3",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-CGST-2017",
+      "target": "SEC_ACT-IND-CGST-2017_Section_9_3",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_cbic_dggi",
+      "target": "SEC_ACT-IND-CGST-2017_Section_9_3",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_40B",
+      "target": "TIER_MEDIUM_CRITICAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 50
+      }
+    },
+    {
+      "source": "SEC_ACT-IND-LABOUR-1948_Section_40B",
+      "target": "RISK_DAILY_COMPOUNDING",
+      "relation": "TRIGGERS_LEGAL_CONSEQUENCE",
+      "properties": {
+        "impactType": "Daily Compounding Surcharges & Slabs"
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-LABOUR-1948",
+      "target": "SEC_ACT-IND-LABOUR-1948_Section_40B",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_ministry_of_labour_and_employment",
+      "target": "SEC_ACT-IND-LABOUR-1948_Section_40B",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "AUTH_ministry_of_labour_and_employment",
+      "target": "SEC_ACT-IND-LABOUR-1948_Section_11",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-IND-COMP-2013_Section_88",
+      "target": "TIER_COMPLIANCE_INFORMATIONAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 25
+      }
+    },
+    {
+      "source": "ACT_ACT-IND-COMP-2013",
+      "target": "SEC_ACT-IND-COMP-2013_Section_88",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_ministry_of_corporate_affairs_mca",
+      "target": "SEC_ACT-IND-COMP-2013_Section_88",
+      "relation": "ENFORCES_PROVISION"
+    },
+    {
+      "source": "SEC_ACT-DL-SHOPS-1954_Section_15",
+      "target": "TIER_COMPLIANCE_INFORMATIONAL",
+      "relation": "HAS_CRITICALITY_TIER",
+      "properties": {
+        "severityScore": 25
+      }
+    },
+    {
+      "source": "ACT_ACT-DL-SHOPS-1954",
+      "target": "SEC_ACT-DL-SHOPS-1954_Section_15",
+      "relation": "CONTAINS_SECTION"
+    },
+    {
+      "source": "AUTH_delhi_labour_department",
+      "target": "SEC_ACT-DL-SHOPS-1954_Section_15",
+      "relation": "ENFORCES_PROVISION"
+    }
+  ]
+}

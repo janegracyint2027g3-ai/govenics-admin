@@ -4,6 +4,7 @@
 
 import fs from "fs";
 import path from "path";
+import { fileURLToPath } from "url";
 import bcrypt from "bcryptjs";
 import { setCorsHeaders, handleOptions, successResponse, errorResponse } from "../../_lib/cors.js";
 import { getSupabaseAdmin, getSupabaseConfig } from "../../_lib/supabase.js";
@@ -20,13 +21,19 @@ import {
   verifyAdminRequest,
 } from "../../_lib/admin/adminAuthService.js";
 
-const REPORTS_DIR = path.resolve(process.cwd(), "compliance_platform", "reports");
+const __dirname = path.dirname(fileURLToPath(import.meta.url));
+const REPORTS_DIRS = [
+  path.resolve(process.cwd(), "compliance_platform", "reports"),
+  path.resolve(__dirname, "..", "..", "..", "compliance_platform", "reports"),
+];
 
 function readJsonReport(filename, fallback = null) {
-  try {
-    const p = path.join(REPORTS_DIR, filename);
-    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, "utf-8"));
-  } catch { /* fallback */ }
+  for (const dir of REPORTS_DIRS) {
+    try {
+      const p = path.join(dir, filename);
+      if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, "utf-8"));
+    } catch { /* try next path */ }
+  }
   return fallback;
 }
 

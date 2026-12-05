@@ -1,0 +1,126 @@
+{
+  "generated_at": "2026-12-03T16:46:02.913980+00:00",
+  "documents": [
+    {
+      "id": "d2c42dfe-4b42-48d5-82cf-ddacadfb90bf",
+      "document_code": "SYNTH-ACT-2020",
+      "document_name": "The Synthetic Industrial Safety Act, 2020",
+      "issuing_authority": "Ministry of Labour & Employment",
+      "jurisdiction": "India",
+      "state": null,
+      "document_type": "Acts",
+      "document_number": "Act No. 12 of 2020",
+      "source_url": "https://labour.gov.in/synthetic-safety-act-2020",
+      "current_version_id": "ef6903e4-2f80-44b6-9fb4-6c13d1b52fd3",
+      "lifecycle_status": "ACTIVE",
+      "metadata_json": "{\"offering\": \"Regulatory Compliance\", \"industry\": \"Cross-Industry\", \"government_level\": \"Central\", \"key_sections\": []}",
+      "created_at": "2026-12-03T16:46:02.818459+00:00",
+      "updated_at": "2026-12-03T16:46:02.874175+00:00"
+    }
+  ],
+  "versions": [
+    {
+      "id": "ef6903e4-2f80-44b6-9fb4-6c13d1b52fd3",
+      "document_id": "d2c42dfe-4b42-48d5-82cf-ddacadfb90bf",
+      "version_number": "V1.0",
+      "official_amendment_number": null,
+      "previous_version_id": null,
+      "content_hash": "95b874dfa3a2ba4116121159de74dc3049ec48d17cd71370b0ff3c470c8c882f",
+      "extracted_text_hash": "34aa9cac481d65e65048fe7bc53438fa0f1e21cb8cabf3d3508a68fe66e202d9",
+      "original_file_hash": null,
+      "original_file_reference": "https://labour.gov.in/synthetic-safety-act-2020",
+      "extracted_content_reference": null,
+      "extracted_content_text": "THE SYNTHETIC INDUSTRIAL SAFETY ACT, 2020\nMinistry of Labour & Employment\n\nSection 4 - Safety Officer Appointment\nEvery factory employing 500 or more workers shall appoint a qualified Safety Officer.\n\nSection 8 - Monetary Penalty for Contravention\nWhoever contravenes Section 4 shall be punishable with fine of \u20b95,000 for each offence.\n\nSection 12 - Annual Compliance Return\nEvery occupier shall submit Form S-1 annually before 31-03-2025.",
+      "publication_date": "2020-05-01",
+      "effective_date": "2020-07-01",
+      "detection_date": "2026-12-03T16:46:02.821631+00:00",
+      "change_type": "INITIAL",
+      "change_summary": "INITIAL: 4 added, 0 modified, 0 deleted",
+      "approval_status": "APPROVED",
+      "is_current": 1,
+      "comparison_json": "{\"document_code\": \"SYNTH-ACT-2020\", \"old_version_number\": null, \"new_version_number\": \"V1.0\", \"summary_counts\": {\"added\": 4, \"deleted\": 0, \"modified\": 0, \"renumbered\": 0, \"unchanged\": 0}, \"section_diffs\": [{\"level\": \"Document\", \"section_reference\": \"Preamble / General\", \"change_type\": \"ADDED\", \"old_content\": \"\", \"new_content\": \"THE SYNTHETIC INDUSTRIAL SAFETY ACT, 2020\\nMinistry of Labour & Employment\", \"old_reference\": null, \"detected_signals\": [\"New provision added\"]}, {\"level\": \"Section\", \"section_reference\": \"Section 4\", \"change_type\": \"ADDED\", \"old_content\": \"\", \"new_content\": \"Section 4 - Safety Officer Appointment\\nEvery factory employing 500 or more workers shall appoint a qualified Safety Officer.\", \"old_reference\": null, \"detected_signals\": [\"Compliance obligation affected\"]}, {\"level\": \"Section\", \"section_reference\": \"Section 8\", \"change_type\": \"ADDED\", \"old_content\": \"\", \"new_content\": \"Section 8 - Monetary Penalty for Contravention\\nWhoever contravenes Section 4 shall be punishable with fine of \\u20b95,000 for each offence.\", \"old_reference\": null, \"detected_signals\": [\"Monetary threshold/amount changed\", \"Penalty provision affected\", \"Compliance obligation affected\"]}, {\"level\": \"Section\", \"section_reference\": \"Section 12\", \"change_type\": \"ADDED\", \"old_content\": \"\", \"new_content\": \"Section 12 - Annual Compliance Return\\nEvery occupier shall submit Form S-1 annually before 31-03-2025.\", \"old_reference\": null, \"detected_signals\": [\"Date modified\", \"Compliance obligation affected\"]}], \"changed_dates\": [{\"section\": \"Section 12\", \"old\": \"\", \"new\": \"31-03-2025\"}], \"changed_effective_dates\": [], \"changed_monetary_thresholds\": [{\"section\": \"Section 8\", \"old\": \"\", \"new\": \"\\u20b95,000\"}], \"changed_definitions\": [], \"changed_obligations\": [{\"section\": \"Section 4\", \"old\": \"\", \"new\": \"Section 4 - Safety Officer Appointment\\nEvery factory employing 500 or more workers shall appoint a qualified Safety Officer.\"}, {\"section\": \"Section 8\", \"old\": \"\", \"new\": \"Section 8 - Monetary Penalty for Contravention\\nWhoever contravenes Section 4 shall be punishable with fine of \\u20b95,000 for each offence.\"}, {\"section\": \"Section 12\", \"old\": \"\", \"new\": \"Section 12 - Annual Compliance Return\\nEvery occupier shall submit Form S-1 annually before 31-03-2025.\"}], \"changed_penalties\": [{\"section\": \"Section 8\", \"old\": \"\", \"new\": \"Section 8 - Monetary Penalty for Contravention\\nWhoever contravenes Section 4 shall be punishable with fine of \\u20b95,000 for each offence.\"}], \"renumbered_provisions\": [], \"line_diff\": [{\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"THE SYNTHETIC INDUSTRIAL SAFETY ACT, 2020\"}, {\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"Ministry of Labour & Employment\"}, {\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"\"}, {\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"Section 4 - Safety Officer Appointment\"}, {\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"Every factory employing 500 or more workers shall appoint a qualified Safety Officer.\"}, {\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"\"}, {\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"Section 8 - Monetary Penalty for Contravention\"}, {\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"Whoever contravenes Section 4 shall be punishable with fine of \\u20b95,000 for each offence.\"}, {\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"\"}, {\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"Section 12 - Annual Compliance Return\"}, {\"type\": \"added\", \"old_line\": \"\", \"new_line\": \"Every occupier shall submit Form S-1 annually before 31-03-2025.\"}]}",
+      "created_at": "2026-12-03T16:46:02.821631+00:00"
+    }
+  ],
+  "changes": [
+    {
+      "id": "8345f853-7177-4ee5-a931-7c6b7f8243de",
+      "document_id": "d2c42dfe-4b42-48d5-82cf-ddacadfb90bf",
+      "old_version_id": null,
+      "new_version_id": "ef6903e4-2f80-44b6-9fb4-6c13d1b52fd3",
+      "section_reference": "Preamble / General",
+      "change_category": "Amendment",
+      "old_content": "",
+      "new_content": "THE SYNTHETIC INDUSTRIAL SAFETY ACT, 2020\nMinistry of Labour & Employment",
+      "impact_description": "New statutory provision added.",
+      "confidence_score": 0.82,
+      "source_evidence": "THE SYNTHETIC INDUSTRIAL SAFETY ACT, 2020 Ministry of Labour & Employment | Source: https://labour.gov.in/synthetic-safety-act-2020",
+      "created_at": "2026-12-03T16:46:02.839082+00:00"
+    },
+    {
+      "id": "772442e5-f474-4ca7-89de-831694f3d206",
+      "document_id": "d2c42dfe-4b42-48d5-82cf-ddacadfb90bf",
+      "old_version_id": null,
+      "new_version_id": "ef6903e4-2f80-44b6-9fb4-6c13d1b52fd3",
+      "section_reference": "Section 4",
+      "change_category": "Substantive",
+      "old_content": "",
+      "new_content": "Section 4 - Safety Officer Appointment\nEvery factory employing 500 or more workers shall appoint a qualified Safety Officer.",
+      "impact_description": "Substantive modification affecting obligations, penalties, or thresholds (Compliance obligation affected).",
+      "confidence_score": 0.84,
+      "source_evidence": "Section 4 - Safety Officer Appointment Every factory employing 500 or more workers shall appoint a qualified Safety Officer. | Source: https://labour.gov.in/synthetic-safety-act-2020",
+      "created_at": "2026-12-03T16:46:02.839082+00:00"
+    },
+    {
+      "id": "5509e460-744d-4227-b1a2-e7fed9da67fc",
+      "document_id": "d2c42dfe-4b42-48d5-82cf-ddacadfb90bf",
+      "old_version_id": null,
+      "new_version_id": "ef6903e4-2f80-44b6-9fb4-6c13d1b52fd3",
+      "section_reference": "Section 8",
+      "change_category": "Substantive",
+      "old_content": "",
+      "new_content": "Section 8 - Monetary Penalty for Contravention\nWhoever contravenes Section 4 shall be punishable with fine of \u20b95,000 for each offence.",
+      "impact_description": "Substantive modification affecting obligations, penalties, or thresholds (Monetary threshold/amount changed; Penalty provision affected; Compliance obligation affected).",
+      "confidence_score": 0.84,
+      "source_evidence": "Section 8 - Monetary Penalty for Contravention Whoever contravenes Section 4 shall be punishable with fine of \u20b95,000 for each offence. | Source: https://labour.gov.in/synthetic-safety-act-2020",
+      "created_at": "2026-12-03T16:46:02.839082+00:00"
+    },
+    {
+      "id": "6bb41bc5-1744-48a7-9273-4c062fcb3b44",
+      "document_id": "d2c42dfe-4b42-48d5-82cf-ddacadfb90bf",
+      "old_version_id": null,
+      "new_version_id": "ef6903e4-2f80-44b6-9fb4-6c13d1b52fd3",
+      "section_reference": "Section 12",
+      "change_category": "Substantive",
+      "old_content": "",
+      "new_content": "Section 12 - Annual Compliance Return\nEvery occupier shall submit Form S-1 annually before 31-03-2025.",
+      "impact_description": "Substantive modification affecting obligations, penalties, or thresholds (Date modified; Compliance obligation affected).",
+      "confidence_score": 0.84,
+      "source_evidence": "Section 12 - Annual Compliance Return Every occupier shall submit Form S-1 annually before 31-03-2025. | Source: https://labour.gov.in/synthetic-safety-act-2020",
+      "created_at": "2026-12-03T16:46:02.839082+00:00"
+    }
+  ],
+  "approvals": [
+    {
+      "id": "d362cd44-8d95-49c5-ae7d-0a2c60886d13",
+      "document_version_id": "ef6903e4-2f80-44b6-9fb4-6c13d1b52fd3",
+      "reviewer": "system-scheduler",
+      "approval_status": "APPROVED",
+      "comments": "Auto-approved during authorized initial/pipeline ingestion.",
+      "reviewed_at": "2026-12-03T16:46:02.874175+00:00"
+    }
+  ],
+  "sync_history": [
+    {
+      "id": "9fb7e177-eebe-461b-9088-73e15d31a4de",
+      "source_id": "MANUAL",
+      "document_id": "d2c42dfe-4b42-48d5-82cf-ddacadfb90bf",
+      "previous_hash": null,
+      "current_hash": "95b874dfa3a2ba4116121159de74dc3049ec48d17cd71370b0ff3c470c8c882f",
+      "sync_status": "SUCCESS",
+      "detected_changes": 4,
+      "processed_at": "2026-12-03T16:46:02.855401+00:00",
+      "error_details": null
+    }
+  ]
+}
