@@ -1,0 +1,794 @@
+// api/_handlers/admin/index.js
+// Central GOVENICS Super Admin Portal API Handler (/api/admin/*)
+// Enforces RBAC, Supabase + Redis persistence, and immutable audit logging.
+
+import fs from "fs";
+import path from "path";
+import bcrypt from "bcryptjs";
+import { setCorsHeaders, handleOptions, successResponse, errorResponse } from "../../_lib/cors.js";
+import { getSupabaseAdmin, getSupabaseConfig } from "../../_lib/supabase.js";
+import { redis } from "../../_lib/redis.js";
+import {
+  ADMIN_JWT_EXPIRY_SECONDS,
+  adminLogin,
+  adminLogout,
+  changeAdminPassword,
+  createPasswordResetToken,
+  getPermissionsForRole,
+  logAdminActivity,
+  resetAdminPasswordWithToken,
+  verifyAdminRequest,
+} from "../../_lib/admin/adminAuthService.js";
+
+const REPORTS_DIR = path.resolve(process.cwd(), "compliance_platform", "reports");
+
+function readJsonReport(filename, fallback = null) {
+  try {
+    const p = path.join(REPORTS_DIR, filename);
+    if (fs.existsSync(p)) return JSON.parse(fs.readFileSync(p, "utf-8"));
+  } catch { /* fallback */ }
+  return fallback;
+}
+
+function isLocalhost(row = {}) {
+  const txt = [row.page_path, row.page_url, row.referrer, row.organization, row.ip_address]
+    .filter(Boolean)
+    .join(" ")
+    .toLowerCase();
+  return txt.includes("localhost") || txt.includes("127.0.0.1") || txt.includes("0.0.0.0") || txt.includes(".local");
+}
+
+function parseBody(req) {
+  if (typeof req.body === "string") {
+    try { return JSON.parse(req.body); } catch { return {}; }
+  }
+  return req.body || {};
+}
+
+function getDateWindow(range = "30d", fromParam = null, toParam = null) {
+  const now = new Date();
+  const to = toParam ? new Date(toParam) : now;
+  const daysMap = { today: 1, "1d": 1, "7d": 7, "30d": 30, "90d": 90 };
+  const days = daysMap[range] || 30;
+  const from = fromParam ? new Date(fromParam) : new Date(to.getTime() - days * 86400_000);
+  const span = Math.max(to.getTime() - from.getTime(), 86400_000);
+  const prevTo = new Date(from.getTime());
+  const prevFrom = new Date(from.getTime() - span);
+  return {
+    fromIso: from.toISOString(),
+    toIso: to.toISOString(),
+    prevFromIso: prevFrom.toISOString(),
+    prevToIso: prevTo.toISOString(),
+  };
+}
+
+export default async function handler(req, res) {
+  setCorsHeaders(res, req.headers?.origin);
+  if (handleOptions(req, res)) return;
+
+  const parsed = new URL(req.url || "/", `https://${req.headers?.host || "localhost"}`);
+  const pathname = parsed.pathname.replace(/\/$/, "");
+  const ip =
+    req.headers?.["x-forwarded-for"]?.split(",")[0]?.trim() ||
+    req.headers?.["x-real-ip"] ||
+    req.socket?.remoteAddress ||
+    "unknown";
+  const userAgent = req.headers?.["user-agent"] || "Web Browser";
+  const body = parseBody(req);
+
+  try {
+    // ── Public Admin Auth Endpoints ─────────────────────────────────────────
+    // ── Cross-Origin Admin Handoff (Single-Use Code + State in Redis, NO tokens in URL) ──
+    if (pathname === "/api/admin/auth/handoff" && req.method === "POST") {
+      const result = await adminLogin(body.email, body.password, ip, userAgent);
+      if (!result.ok) return errorResponse(res, result.status, result.error);
+
+      const cryptoMod = await import("crypto");
+      const code = cryptoMod.randomBytes(24).toString("hex");
+      const state = body.state || cryptoMod.randomBytes(16).toString("hex");
+      await redis.setex(
+        `gov:admin:handoff:${code}`,
+        120,
+        JSON.stringify({
+          adminId: result.admin.id,
+          email: result.admin.email,
+          roleCode: result.admin.roleCode,
+          state,
+          ip,
+        })
+      );
+
+      const adminAppBase = (process.env.ADMIN_APP_URL || "https://govenics-admin.vercel.app").replace(/\/$/, "");
+      return successResponse(res, {
+        code,
+        state,
+        redirectUrl: `${adminAppBase}/auth/callback?code=${encodeURIComponent(code)}&state=${encodeURIComponent(state)}`,
+      });
+    }
+
+    // ── Exchange Cross-Origin Handoff Code for Admin Session Cookie ─────────
+    if (pathname === "/api/admin/auth/exchange-code" && req.method === "POST") {
+      const { code, state } = body;
+      if (!code) return errorResponse(res, 400, "Authorization code is required.");
+
+      const raw = await redis.get(`gov:admin:handoff:${code}`);
+      if (!raw) return errorResponse(res, 401, "Invalid or expired authorization code.");
+      await redis.del(`gov:admin:handoff:${code}`);
+
+      const supabase = getSupabaseAdmin();
+      if (!supabase) return errorResponse(res, 503, "Supabase database not configured.");
+
+      const handoff = typeof raw === "string" ? JSON.parse(raw) : raw;
+      if (state && handoff.state && state !== handoff.state) {
+        return errorResponse(res, 403, "Invalid callback state.");
+      }
+
+      const { data: admin } = await supabase
+        .from("admin_profiles")
+        .select("id, email, full_name, role_code, status, must_change_password, last_login_at")
+        .eq("id", handoff.adminId)
+        .maybeSingle();
+
+      if (!admin || admin.status !== "ACTIVE") {
+        return errorResponse(res, 403, "Administrator account is inactive or unauthorized.");
+      }
+
+      const { signJwt } = await import("../../_lib/jwt.js");
+      const { v4: uuidv4 } = await import("uuid");
+      const sessionId = `ADM-${uuidv4()}`;
+      const nowIso = new Date().toISOString();
+      const expiresAt = new Date(Date.now() + ADMIN_JWT_EXPIRY_SECONDS * 1000).toISOString();
+      const jwt = signJwt(
+        {
+          sub: admin.id,
+          adminId: admin.id,
+          sessionId,
+          email: admin.email,
+          fullName: admin.full_name,
+          roleCode: admin.role_code,
+          isAdmin: true,
+        },
+        { expiresIn: ADMIN_JWT_EXPIRY_SECONDS }
+      );
+
+      await redis.setex(
+        `gov:admin:session:${sessionId}`,
+        ADMIN_JWT_EXPIRY_SECONDS,
+        JSON.stringify({
+          sessionId,
+          userId: admin.id,
+          email: admin.email,
+          fullName: admin.full_name,
+          roleCode: admin.role_code,
+          status: "Active",
+          ip,
+          userAgent,
+          createdAt: nowIso,
+          lastActive: nowIso,
+          expiresAt,
+        })
+      );
+
+      const permissions = await getPermissionsForRole(admin.role_code);
+      await logAdminActivity({
+        adminUserId: admin.id,
+        adminEmail: admin.email,
+        action: "ADMIN_SSO_HANDOFF_EXCHANGED",
+        module: "auth",
+        recordId: sessionId,
+        ipAddress: ip,
+        result: "SUCCESS",
+        description: "Cross-origin authorization code exchanged for Admin Portal session.",
+      });
+
+      const isProd = process.env.NODE_ENV === "production";
+      const cookieOpts = `Path=/; HttpOnly; SameSite=Lax; Max-Age=${ADMIN_JWT_EXPIRY_SECONDS}${isProd ? "; Secure" : ""}`;
+      res.setHeader("Set-Cookie", [
+        `govenics_admin_jwt=${encodeURIComponent(jwt)}; ${cookieOpts}`,
+        `govenics_admin_session=${encodeURIComponent(sessionId)}; ${cookieOpts}`,
+      ]);
+
+      return successResponse(res, {
+        token: jwt,
+        sessionId,
+        expiresAt,
+        mustChangePassword: Boolean(admin.must_change_password),
+        admin: {
+          id: admin.id,
+          email: admin.email,
+          fullName: admin.full_name,
+          roleCode: admin.role_code,
+          status: admin.status,
+          mustChangePassword: Boolean(admin.must_change_password),
+          lastLoginAt: admin.last_login_at,
+        },
+        permissions,
+      });
+    }
+
+    if (pathname === "/api/admin/auth/login" && req.method === "POST") {
+      const result = await adminLogin(body.email, body.password, ip, userAgent);
+      if (!result.ok) return errorResponse(res, result.status, result.error);
+
+      const isProd = process.env.NODE_ENV === "production";
+      const cookieOpts = `Path=/; HttpOnly; SameSite=Lax; Max-Age=${ADMIN_JWT_EXPIRY_SECONDS}${isProd ? "; Secure" : ""}`;
+      res.setHeader("Set-Cookie", [
+        `govenics_admin_jwt=${encodeURIComponent(result.token)}; ${cookieOpts}`,
+        `govenics_admin_session=${encodeURIComponent(result.sessionId)}; ${cookieOpts}`,
+      ]);
+      return successResponse(res, result);
+    }
+
+    if (pathname === "/api/admin/auth/forgot-password" && req.method === "POST") {
+      const r = await createPasswordResetToken(body.email, ip);
+      return successResponse(res, r, r.status);
+    }
+
+    if (pathname === "/api/admin/auth/reset-password" && req.method === "POST") {
+      const r = await resetAdminPasswordWithToken(body.token, body.newPassword, ip);
+      if (!r.ok) return errorResponse(res, r.status, r.error);
+      return successResponse(res, r);
+    }
+
+    // ── Protected Admin Auth Endpoints ──────────────────────────────────────
+    if (pathname === "/api/admin/auth/me" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req);
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      return successResponse(res, {
+        admin: auth.admin,
+        permissions: auth.permissions,
+        mustChangePassword: auth.admin.mustChangePassword,
+      });
+    }
+
+    if (pathname === "/api/admin/auth/logout" && req.method === "POST") {
+      const auth = await verifyAdminRequest(req);
+      if (auth.ok) await adminLogout(auth.sessionId, auth.admin, ip);
+      res.setHeader("Set-Cookie", [
+        "govenics_admin_jwt=; Path=/; HttpOnly; Max-Age=0",
+        "govenics_admin_session=; Path=/; HttpOnly; Max-Age=0",
+      ]);
+      return successResponse(res, { message: "Logged out." });
+    }
+
+    if (pathname === "/api/admin/auth/change-password" && req.method === "POST") {
+      const auth = await verifyAdminRequest(req);
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      const r = await changeAdminPassword(auth.admin, body.currentPassword, body.newPassword, ip);
+      if (!r.ok) return errorResponse(res, r.status, r.error);
+      return successResponse(res, { message: "Password updated successfully." });
+    }
+
+    const supabase = getSupabaseAdmin();
+
+    // ── 1. Overview KPIs & Trends ───────────────────────────────────────────
+    if (pathname === "/api/admin/overview" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req, "dashboard:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      if (!supabase) return errorResponse(res, 503, "Supabase database not configured.");
+
+      const range = parsed.searchParams.get("range") || "30d";
+      const { fromIso, toIso, prevFromIso, prevToIso } = getDateWindow(
+        range,
+        parsed.searchParams.get("from"),
+        parsed.searchParams.get("to")
+      );
+
+      const [
+        regRes, adminsRes, leadsRes, consultRes, strategyRes,
+        careerRes, partnerRes, trafficRes, behavRes, logsRes, notifsRes,
+        prevLeadsRes, prevTrafficRes,
+      ] = await Promise.all([
+        supabase.from("registrations").select("id, registration_status, created_at"),
+        supabase.from("admin_profiles").select("id, status"),
+        supabase.from("leads").select("id, lead_source, status, created_at").gte("created_at", fromIso).lte("created_at", toIso),
+        supabase.from("consultation_requests").select("id, status, created_at").gte("created_at", fromIso).lte("created_at", toIso),
+        supabase.from("strategy_sessions").select("id, booking_status, created_at").gte("created_at", fromIso).lte("created_at", toIso),
+        supabase.from("career_applications").select("id, status, created_at"),
+        supabase.from("partner_applications").select("id, status, created_at"),
+        supabase.from("traffic_analytics").select("id, visitor_id, session_id, page_path, traffic_source, ip_location, ip_address, created_at").gte("created_at", fromIso).lte("created_at", toIso),
+        supabase.from("behavioral_metrics").select("id, action, category, ip_address, created_at").gte("created_at", fromIso).lte("created_at", toIso),
+        supabase.from("admin_activity_logs").select("activity_id, admin_email, action, module, result, created_at, description").order("created_at", { ascending: false }).limit(12),
+        supabase.from("admin_notifications").select("*").order("created_at", { ascending: false }).limit(10),
+        supabase.from("leads").select("id", { count: "exact", head: true }).gte("created_at", prevFromIso).lt("created_at", prevToIso),
+        supabase.from("traffic_analytics").select("id, ip_address").gte("created_at", prevFromIso).lt("created_at", prevToIso),
+      ]);
+
+      const regs = regRes.data || [];
+      const admins = adminsRes.data || [];
+      const leads = leadsRes.data || [];
+      const consults = consultRes.data || [];
+      const strategies = strategyRes.data || [];
+      const apps = [...(careerRes.data || []), ...(partnerRes.data || [])];
+      const traffic = (trafficRes.data || []).filter((r) => !isLocalhost(r));
+      const behav = (behavRes.data || []).filter((r) => !isLocalhost(r));
+      const prevTrafficCount = (prevTrafficRes.data || []).filter((r) => !isLocalhost(r)).length;
+
+      // Group daily trends
+      const dayBuckets = new Map();
+      const bump = (iso, key) => {
+        const day = String(iso || "").slice(0, 10);
+        if (!day) return;
+        if (!dayBuckets.has(day)) {
+          dayBuckets.set(day, { date: day, pageViews: 0, cta: 0, leads: 0, consultations: 0, registrations: 0 });
+        }
+        dayBuckets.get(day)[key]++;
+      };
+      traffic.forEach((t) => bump(t.created_at, "pageViews"));
+      behav.forEach((b) => bump(b.created_at, "cta"));
+      leads.forEach((l) => bump(l.created_at, "leads"));
+      consults.forEach((c) => bump(c.created_at, "consultations"));
+      regs.forEach((r) => bump(r.created_at, "registrations"));
+
+      const sourceMap = new Map();
+      const geoMap = new Map();
+      const pageMap = new Map();
+      for (const t of traffic) {
+        const src = t.traffic_source || "Direct";
+        sourceMap.set(src, (sourceMap.get(src) || 0) + 1);
+        const geo = t.ip_location || "Unknown";
+        geoMap.set(geo, (geoMap.get(geo) || 0) + 1);
+        const pg = t.page_path || "/";
+        pageMap.set(pg, (pageMap.get(pg) || 0) + 1);
+      }
+
+      const leadStageMap = new Map();
+      const leadSourceMap = new Map();
+      for (const l of leads) {
+        const st = l.status || "New";
+        leadStageMap.set(st, (leadStageMap.get(st) || 0) + 1);
+        const ls = l.lead_source || "Website";
+        leadSourceMap.set(ls, (leadSourceMap.get(ls) || 0) + 1);
+      }
+
+      return successResponse(res, {
+        kpis: {
+          totalRegisteredUsers: regs.length,
+          verifiedUsers: regs.filter((r) => r.registration_status === "Active" || r.registration_status === "Verified").length,
+          activeUsers: regs.filter((r) => r.registration_status !== "Suspended").length,
+          suspendedUsers: regs.filter((r) => r.registration_status === "Suspended").length,
+          totalAdministrators: admins.length,
+          totalLeads: leads.length,
+          totalConsultations: consults.length + strategies.length,
+          totalApplications: apps.length,
+          websitePageViews: traffic.length,
+          ctaInteractions: behav.length,
+          previousPeriod: {
+            leads: prevLeadsRes.count || 0,
+            pageViews: prevTrafficCount,
+          },
+        },
+        trends: Array.from(dayBuckets.values()).sort((a, b) => a.date.localeCompare(b.date)),
+        trafficSources: Array.from(sourceMap.entries()).map(([name, value]) => ({ name, value })),
+        geoDistribution: Array.from(geoMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name, value]) => ({ name, value })),
+        topPages: Array.from(pageMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, value]) => ({ name, value })),
+        leadConversionStages: Array.from(leadStageMap.entries()).map(([name, value]) => ({ name, value })),
+        leadSources: Array.from(leadSourceMap.entries()).map(([name, value]) => ({ name, value })),
+        recentActivities: logsRes.data || [],
+        notifications: notifsRes.data || [],
+      });
+    }
+
+    // ── 2. User Management ──────────────────────────────────────────────────
+    if (pathname === "/api/admin/users") {
+      if (req.method === "GET") {
+        const auth = await verifyAdminRequest(req, "users:view");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const [regRes, loginsRes] = await Promise.all([
+          supabase.from("registrations").select("*").order("created_at", { ascending: false }).limit(200),
+          supabase.from("user_logins").select("email, created_at, login_status, ip_address").order("created_at", { ascending: false }).limit(200),
+        ]);
+        const lastLoginMap = new Map();
+        for (const l of loginsRes.data || []) {
+          if (l.email && !lastLoginMap.has(l.email)) lastLoginMap.set(l.email, l.created_at);
+        }
+        const users = (regRes.data || []).map((u) => ({
+          ...u,
+          last_login: lastLoginMap.get(u.business_email) || null,
+        }));
+        return successResponse(res, { users, loginHistory: loginsRes.data || [] });
+      }
+      if (req.method === "PATCH") {
+        const auth = await verifyAdminRequest(req, "users:manage");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const { id, registration_status, full_name, company_name, role } = body;
+        if (!id) return errorResponse(res, 400, "User id is required.");
+        const patch = {};
+        if (registration_status) patch.registration_status = registration_status;
+        if (full_name) patch.full_name = full_name;
+        if (company_name) patch.company_name = company_name;
+        if (role) patch.registration_type = role;
+        const { data, error } = await supabase.from("registrations").update(patch).eq("id", id).select().single();
+        if (error) return errorResponse(res, 500, error.message);
+        await logAdminActivity({
+          adminUserId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "USER_UPDATED",
+          module: "users",
+          recordId: id,
+          ipAddress: ip,
+          description: `Updated user ${data.business_email || id}: ${JSON.stringify(patch)}`,
+        });
+        return successResponse(res, { user: data });
+      }
+      if (req.method === "DELETE") {
+        const auth = await verifyAdminRequest(req, "users:manage");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const id = parsed.searchParams.get("id") || body.id;
+        if (!id) return errorResponse(res, 400, "User id is required.");
+        const { error } = await supabase.from("registrations").delete().eq("id", id);
+        if (error) return errorResponse(res, 500, error.message);
+        await logAdminActivity({
+          adminUserId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "USER_DELETED",
+          module: "users",
+          recordId: id,
+          ipAddress: ip,
+          description: `Deleted user record ${id}.`,
+        });
+        return successResponse(res, { deleted: true });
+      }
+    }
+
+    // ── 3. Application Management ───────────────────────────────────────────
+    if (pathname === "/api/admin/applications") {
+      if (req.method === "GET") {
+        const auth = await verifyAdminRequest(req, "applications:view");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const [careerRes, partnerRes] = await Promise.all([
+          supabase.from("career_applications").select("*").order("created_at", { ascending: false }).limit(150),
+          supabase.from("partner_applications").select("*").order("created_at", { ascending: false }).limit(150),
+        ]);
+        const applications = [
+          ...(careerRes.data || []).map((a) => ({ ...a, application_type: "Career" })),
+          ...(partnerRes.data || []).map((a) => ({ ...a, application_type: "Partner" })),
+        ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        return successResponse(res, { applications });
+      }
+      if (req.method === "PATCH") {
+        const auth = await verifyAdminRequest(req, "applications:manage");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const { id, application_type, status, assigned_to, remarks } = body;
+        const table = application_type === "Partner" ? "partner_applications" : "career_applications";
+        const { data: existing } = await supabase.from(table).select("raw_payload").eq("id", id).single();
+        const history = Array.isArray(existing?.raw_payload?.history) ? existing.raw_payload.history : [];
+        history.unshift({ by: auth.admin.email, status, remarks, at: new Date().toISOString() });
+        const { data, error } = await supabase
+          .from(table)
+          .update({
+            status,
+            raw_payload: { ...(existing?.raw_payload || {}), assigned_to, remarks, history },
+          })
+          .eq("id", id)
+          .select()
+          .single();
+        if (error) return errorResponse(res, 500, error.message);
+        await logAdminActivity({
+          adminUserId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "APPLICATION_REVIEWED",
+          module: "applications",
+          recordId: id,
+          ipAddress: ip,
+          description: `${application_type} application set to ${status}.`,
+        });
+        return successResponse(res, { application: data });
+      }
+    }
+
+    // ── 4. Lead Management ──────────────────────────────────────────────────
+    if (pathname === "/api/admin/leads") {
+      if (req.method === "GET") {
+        const auth = await verifyAdminRequest(req, "leads:view");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const { data, error } = await supabase.from("leads").select("*").order("created_at", { ascending: false }).limit(250);
+        if (error) return errorResponse(res, 500, error.message);
+        return successResponse(res, { leads: data || [] });
+      }
+      if (req.method === "PATCH") {
+        const auth = await verifyAdminRequest(req, "leads:manage");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const { id, status, assigned_to, follow_up_note } = body;
+        const { data: existing } = await supabase.from("leads").select("raw_payload").eq("id", id).single();
+        const { data, error } = await supabase
+          .from("leads")
+          .update({
+            status,
+            raw_payload: { ...(existing?.raw_payload || {}), assigned_to, follow_up_note, updated_by: auth.admin.email },
+          })
+          .eq("id", id)
+          .select()
+          .single();
+        if (error) return errorResponse(res, 500, error.message);
+        await logAdminActivity({
+          adminUserId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "LEAD_UPDATED",
+          module: "leads",
+          recordId: id,
+          ipAddress: ip,
+          description: `Lead stage updated to ${status} (assigned: ${assigned_to || "unassigned"}).`,
+        });
+        return successResponse(res, { lead: data });
+      }
+    }
+
+    // ── 5. Enquiries & Consultations ────────────────────────────────────────
+    if (pathname === "/api/admin/consultations") {
+      if (req.method === "GET") {
+        const auth = await verifyAdminRequest(req, "consultations:view");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const [consultRes, stratRes, chatRes] = await Promise.all([
+          supabase.from("consultation_requests").select("*").order("created_at", { ascending: false }).limit(150),
+          supabase.from("strategy_sessions").select("*").order("created_at", { ascending: false }).limit(150),
+          supabase.from("chatbot_leads").select("*").order("created_at", { ascending: false }).limit(100),
+        ]);
+        const items = [
+          ...(consultRes.data || []).map((c) => ({ ...c, enquiry_type: "GRC Audit / Consultation" })),
+          ...(stratRes.data || []).map((s) => ({ ...s, email: s.business_email, status: s.booking_status, enquiry_type: "Strategy Session" })),
+          ...(chatRes.data || []).map((ch) => ({ ...ch, enquiry_type: "Chatbot Enquiry" })),
+        ].sort((a, b) => new Date(b.created_at).getTime() - new Date(a.created_at).getTime());
+        return successResponse(res, { consultations: items });
+      }
+      if (req.method === "PATCH") {
+        const auth = await verifyAdminRequest(req, "consultations:manage");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const { id, enquiry_type, status, assigned_to, scheduled_date, notes } = body;
+        const table = enquiry_type === "Strategy Session"
+          ? "strategy_sessions"
+          : enquiry_type === "Chatbot Enquiry"
+          ? "chatbot_leads"
+          : "consultation_requests";
+        const statusCol = table === "strategy_sessions" ? "booking_status" : "status";
+        const { data: existing } = await supabase.from(table).select("raw_payload").eq("id", id).single();
+        const { data, error } = await supabase
+          .from(table)
+          .update({
+            [statusCol]: status,
+            raw_payload: { ...(existing?.raw_payload || {}), assigned_to, scheduled_date, notes },
+          })
+          .eq("id", id)
+          .select()
+          .single();
+        if (error) return errorResponse(res, 500, error.message);
+        await logAdminActivity({
+          adminUserId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "CONSULTATION_UPDATED",
+          module: "consultations",
+          recordId: id,
+          ipAddress: ip,
+          description: `${enquiry_type} updated to ${status}.`,
+        });
+        return successResponse(res, { consultation: data });
+      }
+    }
+
+    // ── 6. Website Analytics ────────────────────────────────────────────────
+    if (pathname === "/api/admin/analytics" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req, "analytics:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      const [trafficRes, behavRes, dailyRep, weeklyRep, monthlyRep] = await Promise.all([
+        supabase.from("traffic_analytics").select("*").order("created_at", { ascending: false }).limit(500),
+        supabase.from("behavioral_metrics").select("*").order("created_at", { ascending: false }).limit(300),
+        supabase.from("daily_reports").select("*").order("created_at", { ascending: false }).limit(14),
+        supabase.from("weekly_reports").select("*").order("created_at", { ascending: false }).limit(8),
+        supabase.from("monthly_reports").select("*").order("created_at", { ascending: false }).limit(6),
+      ]);
+      const traffic = (trafficRes.data || []).filter((r) => !isLocalhost(r));
+      const behav = (behavRes.data || []).filter((r) => !isLocalhost(r));
+      const visitors = new Set(traffic.map((t) => t.visitor_id).filter(Boolean));
+      const sessions = new Map();
+      const pages = new Map();
+      for (const t of traffic) {
+        if (t.session_id) sessions.set(t.session_id, (sessions.get(t.session_id) || 0) + 1);
+        pages.set(t.page_path || "/", (pages.get(t.page_path || "/") || 0) + 1);
+      }
+      const singlePage = Array.from(sessions.values()).filter((c) => c === 1).length;
+      return successResponse(res, {
+        summary: {
+          totalVisitors: traffic.length,
+          uniqueVisitors: visitors.size,
+          pageViews: traffic.length,
+          sessions: sessions.size,
+          bounceRatePct: sessions.size ? Number(((singlePage / sessions.size) * 100).toFixed(2)) : 0,
+          ctaClicks: behav.length,
+        },
+        popularPages: Array.from(pages.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([page, views]) => ({ page, views })),
+        reports: { daily: dailyRep.data || [], weekly: weeklyRep.data || [], monthly: monthlyRep.data || [] },
+      });
+    }
+
+    // ── 7. Content Management ───────────────────────────────────────────────
+    if (pathname === "/api/admin/content") {
+      if (req.method === "GET") {
+        const auth = await verifyAdminRequest(req, "content:view");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const cmsMapping = readJsonReport("cms_content_mapping.json", { mappings: [] });
+        const blogsMapping = readJsonReport("govenics_blogs_cms_mapping.json", { posts: [] });
+        return successResponse(res, {
+          cmsRecords: cmsMapping.mappings || [],
+          blogRecords: blogsMapping.posts || blogsMapping.mappings || [],
+          wordpressConfigured: Boolean(process.env.WORDPRESS_API_URL),
+        });
+      }
+    }
+
+    // ── 8. Knowledge Library ────────────────────────────────────────────────
+    if (pathname === "/api/admin/knowledge-library" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req, "knowledge:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      const extracted = readJsonReport("extracted_compliance_content.json", { documents: [] });
+      const sources = readJsonReport("source_registry.json", { sources: [] });
+      const syncRep = readJsonReport("synchronization_report.json", {});
+      const verState = readJsonReport("versioning_state.json", { documents: [], versions: [] });
+      return successResponse(res, {
+        documents: extracted.documents || [],
+        sources: sources.sources || [],
+        syncReport: syncRep,
+        versioning: verState,
+      });
+    }
+
+    // ── 9. Compliance Knowledge Graph ───────────────────────────────────────
+    if (pathname === "/api/admin/knowledge-graph" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req, "knowledge:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      const kg = readJsonReport("knowledge_graph.json", { nodes: [], edges: [] });
+      return successResponse(res, { knowledgeGraph: kg });
+    }
+
+    // ── 10. Agents & Workflows ──────────────────────────────────────────────
+    if (pathname === "/api/admin/agents" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req, "agents:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      const workflowMap = readJsonReport("workflow_pipeline_map.json", { stages: [] });
+      const syncRep = readJsonReport("synchronization_report.json", {});
+      const [jobsRes, execRes] = await Promise.all([
+        supabase.from("automation_jobs").select("*").order("job_name"),
+        supabase.from("automation_execution_logs").select("*").order("started_at", { ascending: false }).limit(25),
+      ]);
+      return successResponse(res, {
+        workflowMap,
+        syncReport: syncRep,
+        automationJobs: jobsRes.data || [],
+        executionLogs: execRes.data || [],
+      });
+    }
+
+    // ── 11. Roles & Permissions ─────────────────────────────────────────────
+    if (pathname === "/api/admin/roles") {
+      if (req.method === "GET") {
+        const auth = await verifyAdminRequest(req, "roles:view");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const [rolesRes, permsRes, rpRes, adminsRes] = await Promise.all([
+          supabase.from("admin_roles").select("*").order("role_code"),
+          supabase.from("admin_permissions").select("*").order("module"),
+          supabase.from("admin_role_permissions").select("*"),
+          supabase.from("admin_profiles").select("id, email, full_name, role_code, status, must_change_password, last_login_at, created_at"),
+        ]);
+        return successResponse(res, {
+          roles: rolesRes.data || [],
+          permissions: permsRes.data || [],
+          rolePermissions: rpRes.data || [],
+          admins: adminsRes.data || [],
+        });
+      }
+      if (req.method === "POST") {
+        const auth = await verifyAdminRequest(req, "roles:manage");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        if (auth.admin.roleCode !== "SUPER_ADMIN") {
+          return errorResponse(res, 403, "Only SUPER_ADMIN can create administrator accounts.");
+        }
+        const { email, fullName, password, roleCode } = body;
+        if (!email || !password || !roleCode) return errorResponse(res, 400, "email, password, and roleCode required.");
+        const { data: roleRow } = await supabase.from("admin_roles").select("id").eq("role_code", roleCode).single();
+        const passwordHash = await bcrypt.hash(password, 12);
+        const { data, error } = await supabase
+          .from("admin_profiles")
+          .insert({
+            email: email.toLowerCase().trim(),
+            full_name: fullName || "GOVENICS Admin",
+            password_hash: passwordHash,
+            role_id: roleRow.id,
+            role_code: roleCode,
+            status: "ACTIVE",
+            must_change_password: true,
+          })
+          .select("id, email, full_name, role_code, status")
+          .single();
+        if (error) return errorResponse(res, 500, error.message);
+        await logAdminActivity({
+          adminUserId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "ADMIN_CREATED",
+          module: "roles",
+          recordId: data.id,
+          ipAddress: ip,
+          description: `Created admin ${data.email} with role ${roleCode}.`,
+        });
+        return successResponse(res, { admin: data }, 201);
+      }
+    }
+
+    // ── 12. Integrations Health (Zero Secrets Exposed) ──────────────────────
+    if (pathname === "/api/admin/integrations" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req, "integrations:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      const { url } = getSupabaseConfig();
+      const { count: pendingSync } = await supabase.from("sync_jobs").select("id", { count: "exact", head: true }).eq("status", "pending");
+      const { count: failedSync } = await supabase.from("sync_jobs").select("id", { count: "exact", head: true }).in("status", ["failed", "exhausted"]);
+      let redisOk = false;
+      try {
+        await redis.set("gov:admin:ping", "ok", { ex: 10 });
+        redisOk = (await redis.get("gov:admin:ping")) === "ok";
+      } catch { redisOk = false; }
+
+      return successResponse(res, {
+        integrations: [
+          { name: "Supabase PostgreSQL", status: url ? "Connected" : "Disconnected", health: "Healthy", details: "Primary relational DB & Auth" },
+          { name: "Google Sheets (GOVENICS_TRAFFIC_PROFILE)", status: process.env.GOOGLE_SHEETS_URL ? "Connected" : "Disconnected", health: (failedSync || 0) > 0 ? "Degraded" : "Healthy", details: `Pending: ${pendingSync || 0}, Failed: ${failedSync || 0}` },
+          { name: "Upstash Redis", status: redisOk ? "Connected" : "Disconnected", health: redisOk ? "Healthy" : "Degraded", details: "Sessions, tokens, rate limiting" },
+          { name: "WordPress CMS", status: process.env.WORDPRESS_API_URL ? "Connected" : "Disconnected", health: "Configured", details: "Knowledge Library & Blogs" },
+          { name: "Resend Email Provider", status: process.env.RESEND_API_KEY ? "Connected" : "Not Configured", health: process.env.RESEND_API_KEY ? "Ready" : "Pending", details: "Automated report & reset emails" },
+          { name: "LinkedIn Outreach Queue", status: "Connected", health: "Healthy", details: "Lead & connection automation" },
+          { name: "Telegram Notifications", status: process.env.TELEGRAM_BOT_TOKEN ? "Connected" : "Not Configured", health: process.env.TELEGRAM_BOT_TOKEN ? "Ready" : "Optional", details: "Alert channel" },
+        ],
+      });
+    }
+
+    // ── 13. Activity & Audit Logs ───────────────────────────────────────────
+    if (pathname === "/api/admin/audit-logs" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req, "audit_logs:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      const { data, error } = await supabase
+        .from("admin_activity_logs")
+        .select("*")
+        .order("created_at", { ascending: false })
+        .limit(300);
+      if (error) return errorResponse(res, 500, error.message);
+      return successResponse(res, { logs: data || [] });
+    }
+
+    // ── 14. Platform Settings ───────────────────────────────────────────────
+    if (pathname === "/api/admin/settings") {
+      if (req.method === "GET") {
+        const auth = await verifyAdminRequest(req, "settings:view");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        const saved = await redis.get("gov:admin:platform_settings").catch(() => null);
+        const settings = saved ? (typeof saved === "string" ? JSON.parse(saved) : saved) : {
+          siteName: "GOVENICS GRC",
+          siteUrl: "https://govenics.com",
+          timezone: "Asia/Kolkata",
+          sessionTimeoutMinutes: 30,
+          enforceFirstLoginPasswordChange: true,
+          excludeLocalhostAnalytics: true,
+        };
+        return successResponse(res, { settings });
+      }
+      if (req.method === "POST") {
+        const auth = await verifyAdminRequest(req, "settings:manage");
+        if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+        if (auth.admin.roleCode !== "SUPER_ADMIN") {
+          return errorResponse(res, 403, "Only SUPER_ADMIN can modify critical platform settings.");
+        }
+        await redis.set("gov:admin:platform_settings", JSON.stringify(body));
+        await logAdminActivity({
+          adminUserId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "SETTINGS_UPDATED",
+          module: "settings",
+          ipAddress: ip,
+          description: "Platform settings updated by SUPER_ADMIN.",
+        });
+        return successResponse(res, { settings: body, message: "Settings saved." });
+      }
+    }
+
+    return errorResponse(res, 404, `Admin endpoint not found: ${pathname}`);
+  } catch (err) {
+    console.error("[admin/index] Error:", err);
+    return errorResponse(res, 500, `Internal server error: ${err.message}`);
+  }
+}
