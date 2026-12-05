@@ -37,6 +37,80 @@ function readJsonReport(filename, fallback = null) {
   return fallback;
 }
 
+function decodeWpText(raw = "") {
+  return String(raw)
+    .replace(/<[^>]+>/g, "")
+    .replace(/&amp;/g, "&")
+    .replace(/&nbsp;/g, " ")
+    .replace(/&#8211;|&ndash;/g, "-")
+    .replace(/&#8212;|&mdash;/g, "—")
+    .replace(/&#8216;|&#8217;|&rsquo;/g, "'")
+    .replace(/&#8220;|&#8221;|&ldquo;|&rdquo;/g, '"')
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
+async function fetchWpEndpoint(baseUrl, endpoint, headers = {}) {
+  const authed = Boolean(headers.Authorization);
+  const query = authed ? "per_page=100&status=publish,draft" : "per_page=100";
+  const url = `${baseUrl}/${endpoint}?${query}`;
+  const res = await fetch(url, {
+    headers: { Accept: "application/json", ...headers },
+    signal: AbortSignal.timeout(7000),
+  });
+  if (!res.ok && authed && (res.status === 401 || res.status === 403)) {
+    const pubRes = await fetch(`${baseUrl}/${endpoint}?per_page=100`, {
+      headers: { Accept: "application/json" },
+      signal: AbortSignal.timeout(7000),
+    });
+    if (!pubRes.ok) return [];
+    const data = await pubRes.json();
+    return Array.isArray(data) ? data : [];
+  }
+  if (!res.ok) return [];
+  const data = await res.json();
+  return Array.isArray(data) ? data : [];
+}
+
+async function fetchLiveWordpressContent() {
+  const baseUrl = (process.env.WORDPRESS_API_URL || "https://cms.govenics.com/wp-json/wp/v2").replace(/\/$/, "");
+  const username = process.env.WORDPRESS_USERNAME || "";
+  const rawPass = process.env.WORDPRESS_APP_PASSWORD || "";
+  const headers = {};
+  if (username && rawPass) {
+    const appPass = rawPass.replace(/\s+/g, "");
+    headers.Authorization = `Basic ${Buffer.from(`${username}:${appPass}`).toString("base64")}`;
+  }
+
+  try {
+    const [rawPosts, rawPages] = await Promise.all([
+      fetchWpEndpoint(baseUrl, "posts", headers),
+      fetchWpEndpoint(baseUrl, "pages", headers),
+    ]);
+    const normalize = (item, kind) => ({
+      id: item.id,
+      wp_id: item.id,
+      slug: item.slug || "",
+      title: decodeWpText(item.title?.rendered || item.slug || `${kind} #${item.id}`),
+      status: item.status || "publish",
+      type: kind,
+      link: item.link || "",
+      date: item.date || "",
+      modified: item.modified || "",
+    });
+    const posts = rawPosts.map((p) => normalize(p, "post"));
+    const pages = rawPages.map((p) => normalize(p, "page"));
+    return {
+      connected: posts.length > 0 || pages.length > 0,
+      baseUrl,
+      posts,
+      pages,
+    };
+  } catch {
+    return { connected: false, baseUrl, posts: [], pages: [] };
+  }
+}
+
 function isLocalhost(row = {}) {
   const txt = [row.page_path, row.page_url, row.referrer, row.organization, row.ip_address]
     .filter(Boolean)
@@ -614,10 +688,48 @@ export default async function handler(req, res) {
         if (!auth.ok) return errorResponse(res, auth.status, auth.error);
         const cmsMapping = readJsonReport("cms_content_mapping.json", { mappings: [] });
         const blogsMapping = readJsonReport("govenics_blogs_cms_mapping.json", { posts: [] });
+        const liveWp = await fetchLiveWordpressContent();
+
+        const staticCms = (cmsMapping.mappings || []).map((r) => ({ ...r, content_type: r.content_type || "Compliance" }));
+        const staticBlogs = (blogsMapping.posts || blogsMapping.mappings || []).map((r) => ({ ...r, content_type: r.content_type || "Blog" }));
+        const seenWpIds = new Set(
+          [...staticCms, ...staticBlogs].map((r) => r.wp_id).filter((id) => id !== undefined && id !== null)
+        );
+
+        const livePages = liveWp.pages
+          .filter((p) => !seenWpIds.has(p.wp_id))
+          .map((p) => ({
+            document_id: `WP-PAGE-${p.wp_id}`,
+            slug: p.slug,
+            title: p.title,
+            wp_id: p.wp_id,
+            offering: "CMS Page",
+            industry: "Website",
+            action: p.status === "publish" ? "published" : p.status,
+            link: p.link,
+            content_type: "WordPress Page",
+          }));
+
+        const livePosts = liveWp.posts
+          .filter((p) => !seenWpIds.has(p.wp_id))
+          .map((p) => ({
+            document_id: `WP-POST-${p.wp_id}`,
+            slug: p.slug,
+            title: p.title,
+            wp_id: p.wp_id,
+            offering: "CMS Post / Blog",
+            industry: "All",
+            action: p.status === "publish" ? "published" : p.status,
+            link: p.link,
+            content_type: "WordPress Post",
+          }));
+
         return successResponse(res, {
-          cmsRecords: cmsMapping.mappings || [],
-          blogRecords: blogsMapping.posts || blogsMapping.mappings || [],
-          wordpressConfigured: Boolean(process.env.WORDPRESS_API_URL),
+          cmsRecords: [...staticCms, ...livePages],
+          blogRecords: [...staticBlogs, ...livePosts],
+          wordpressConfigured: Boolean(process.env.WORDPRESS_API_URL || liveWp.connected),
+          wordpressConnected: liveWp.connected,
+          liveWordpressCount: { posts: liveWp.posts.length, pages: liveWp.pages.length },
         });
       }
     }
@@ -630,11 +742,53 @@ export default async function handler(req, res) {
       const sources = readJsonReport("source_registry.json", { sources: [] });
       const syncRep = readJsonReport("synchronization_report.json", {});
       const verState = readJsonReport("versioning_state.json", { documents: [], versions: [] });
+      const liveWp = await fetchLiveWordpressContent();
+
+      const baseDocs = extracted.documents || [];
+      const seenDocIds = new Set(baseDocs.map((d) => d.document_id).filter(Boolean));
+      const wpDocs = [
+        ...liveWp.pages.map((p) => ({
+          document_id: `WP-PAGE-${p.wp_id}`,
+          title: p.title,
+          document_type: "WordPress Page",
+          issuing_authority: "GOVENICS CMS",
+          jurisdiction: "India",
+          government_level: "Central",
+          verification_status: p.status === "publish" ? "PUBLISHED" : "DRAFT",
+          link: p.link,
+        })),
+        ...liveWp.posts.map((p) => ({
+          document_id: `WP-POST-${p.wp_id}`,
+          title: p.title,
+          document_type: "WordPress Post",
+          issuing_authority: "GOVENICS CMS",
+          jurisdiction: "India",
+          government_level: "Central",
+          verification_status: p.status === "publish" ? "PUBLISHED" : "DRAFT",
+          link: p.link,
+        })),
+      ].filter((d) => !seenDocIds.has(d.document_id));
+
+      const baseSources = sources.sources || [];
+      const hasCmsSource = baseSources.some((s) => String(s.source_url || s.url || "").includes("cms.govenics.com"));
+      const mergedSources = hasCmsSource || !liveWp.connected
+        ? baseSources
+        : [
+            ...baseSources,
+            {
+              source_id: "SRC-GOVENICS-CMS",
+              name: "GOVENICS WordPress CMS",
+              source_url: "https://cms.govenics.com",
+              status: "active",
+            },
+          ];
+
       return successResponse(res, {
-        documents: extracted.documents || [],
-        sources: sources.sources || [],
+        documents: [...baseDocs, ...wpDocs],
+        sources: mergedSources,
         syncReport: syncRep,
         versioning: verState,
+        liveWordpressCount: { posts: liveWp.posts.length, pages: liveWp.pages.length },
       });
     }
 
@@ -643,7 +797,36 @@ export default async function handler(req, res) {
       const auth = await verifyAdminRequest(req, "knowledge:view");
       if (!auth.ok) return errorResponse(res, auth.status, auth.error);
       const kg = readJsonReport("knowledge_graph.json", { nodes: [], edges: [] });
-      return successResponse(res, { knowledgeGraph: kg });
+      const liveWp = await fetchLiveWordpressContent();
+
+      const nodes = [...(kg.nodes || [])];
+      const edges = [...(kg.edges || [])];
+      const nodeIds = new Set(nodes.map((n) => n.id));
+
+      if (liveWp.posts.length > 0 || liveWp.pages.length > 0) {
+        if (!nodeIds.has("CMS_GOVENICS")) {
+          nodes.push({ id: "CMS_GOVENICS", type: "CMS_Platform", label: "GOVENICS WordPress CMS" });
+          nodeIds.add("CMS_GOVENICS");
+        }
+        for (const p of liveWp.pages) {
+          const nid = `WP_PAGE_${p.wp_id}`;
+          if (!nodeIds.has(nid)) {
+            nodes.push({ id: nid, type: "CMS_Page", label: p.title });
+            nodeIds.add(nid);
+            edges.push({ source: nid, target: "CMS_GOVENICS", relation: "PUBLISHED_IN_CMS" });
+          }
+        }
+        for (const p of liveWp.posts) {
+          const nid = `WP_POST_${p.wp_id}`;
+          if (!nodeIds.has(nid)) {
+            nodes.push({ id: nid, type: "CMS_Post", label: p.title });
+            nodeIds.add(nid);
+            edges.push({ source: nid, target: "CMS_GOVENICS", relation: "PUBLISHED_IN_CMS" });
+          }
+        }
+      }
+
+      return successResponse(res, { knowledgeGraph: { ...kg, nodes, edges } });
     }
 
     // ── 10. Agents & Workflows ──────────────────────────────────────────────

@@ -7,6 +7,7 @@ export default function AdminContentPage() {
   const { adminFetch } = useAdminAuth();
   const [cmsRecords, setCmsRecords] = useState<any[]>([]);
   const [wpConfigured, setWpConfigured] = useState(false);
+  const [wpCount, setWpCount] = useState<{ posts: number; pages: number } | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
@@ -15,7 +16,8 @@ export default function AdminContentPage() {
       const r = await adminFetch("/api/admin/content");
       if (r.ok && r.data) {
         setCmsRecords([...(r.data.cmsRecords || []), ...(r.data.blogRecords || [])]);
-        setWpConfigured(Boolean(r.data.wordpressConfigured));
+        setWpConfigured(Boolean(r.data.wordpressConnected || r.data.wordpressConfigured));
+        if (r.data.liveWordpressCount) setWpCount(r.data.liveWordpressCount);
       }
       setLoading(false);
     })();
@@ -24,8 +26,12 @@ export default function AdminContentPage() {
   return (
     <AdminLayout title="Content Management">
       <div className="space-y-4">
-        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 flex items-center justify-between text-xs">
-          <span>WordPress / CMS Integration: <strong className="text-[#0C2D9C]">{wpConfigured ? "Connected" : "Configured via CMSAPIService"}</strong></span>
+        <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 flex flex-wrap items-center justify-between gap-2 text-xs">
+          <span>
+            WordPress / CMS Integration:{" "}
+            <strong className="text-[#0C2D9C]">{wpConfigured ? "Connected (cms.govenics.com)" : "Configured via CMSAPIService"}</strong>
+            {wpCount ? ` • Live: ${wpCount.pages} pages, ${wpCount.posts} posts` : ""}
+          </span>
           <span className="text-slate-500">{cmsRecords.length} mapped CMS records</span>
         </div>
         <AdminDataTable
@@ -35,7 +41,18 @@ export default function AdminContentPage() {
           exportFilename="govenics-cms-content.csv"
           columns={[
             { key: "document_id", label: "Record ID", render: (r) => r.document_id || r.slug || "—" },
-            { key: "title", label: "Title" },
+            {
+              key: "title",
+              label: "Title",
+              render: (r) =>
+                r.link ? (
+                  <a href={r.link} target="_blank" rel="noopener noreferrer" className="text-[#0C2D9C] hover:underline font-medium">
+                    {r.title}
+                  </a>
+                ) : (
+                  r.title
+                ),
+            },
             { key: "wp_id", label: "WordPress ID", render: (r) => r.wp_id ?? "—" },
             { key: "offering", label: "Offering", render: (r) => r.offering || "Blog" },
             { key: "industry", label: "Industry", render: (r) => r.industry || "All" },
