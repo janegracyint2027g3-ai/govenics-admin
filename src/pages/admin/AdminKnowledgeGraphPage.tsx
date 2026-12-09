@@ -1,7 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminAuth } from "@/context/AdminAuthContext";
-import { ZoomIn, ZoomOut, Search } from "lucide-react";
+import { ZoomIn, ZoomOut, Search, Network, GitBranch, Layers } from "lucide-react";
+import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 
 export default function AdminKnowledgeGraphPage() {
   const { adminFetch } = useAdminAuth();
@@ -50,9 +51,51 @@ export default function AdminKnowledgeGraphPage() {
     [kg.edges, selected]
   );
 
+  const nodeTypeChart = useMemo(() => {
+    const map = new Map<string, number>();
+    kg.nodes.forEach((n) => {
+      const t = n.type || "Entity";
+      map.set(t, (map.get(t) || 0) + 1);
+    });
+    return Array.from(map.entries()).map(([name, value]) => ({ name, value }));
+  }, [kg.nodes]);
+
   return (
     <AdminLayout title="Compliance Knowledge Graph">
-      <div className="space-y-4">
+      <div className="space-y-5">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+            <div className="text-xs text-slate-500 flex items-center gap-1.5"><Network size={13} className="text-[#2457D6]" /> Total Graph Nodes</div>
+            <div className="text-2xl font-bold text-[#102D78] mt-1 tabular-nums">{kg.nodes.length}</div>
+          </div>
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+            <div className="text-xs text-slate-500 flex items-center gap-1.5"><GitBranch size={13} className="text-[#2457D6]" /> Total Relationships</div>
+            <div className="text-2xl font-bold text-[#102D78] mt-1 tabular-nums">{kg.edges.length}</div>
+          </div>
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+            <div className="text-xs text-slate-500 flex items-center gap-1.5"><Layers size={13} className="text-[#2457D6]" /> Entity Categories</div>
+            <div className="text-2xl font-bold text-[#102D78] mt-1 tabular-nums">{nodeTypes.length}</div>
+          </div>
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+            <div className="text-xs text-slate-500">Visible Viewport Nodes</div>
+            <div className="text-2xl font-bold text-[#102D78] mt-1 tabular-nums">{visibleNodes.length}</div>
+          </div>
+        </div>
+
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+          <h3 className="text-xs font-bold uppercase tracking-wider text-[#102D78] mb-3">Knowledge Entity Distribution</h3>
+          <div className="h-44">
+            <ResponsiveContainer width="100%" height="100%">
+              <BarChart data={nodeTypeChart}>
+                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                <YAxis tick={{ fontSize: 11 }} />
+                <Tooltip />
+                <Bar dataKey="value" fill="#2457D6" radius={[5, 5, 0, 0]} name="Nodes" />
+              </BarChart>
+            </ResponsiveContainer>
+          </div>
+        </div>
         <div className="bg-white rounded-2xl border border-[#E2E8F0] p-4 flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2">
             <div className="relative">

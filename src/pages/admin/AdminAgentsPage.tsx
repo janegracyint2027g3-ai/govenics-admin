@@ -1,8 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminDataTable } from "@/components/admin/AdminDataTable";
 import { useAdminAuth } from "@/context/AdminAuthContext";
-import { Play } from "lucide-react";
+import { Play, Bot, CheckCircle2, Cpu, Activity } from "lucide-react";
+import { ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+
+const COLORS = ["#102D78", "#2457D6", "#3B82F6", "#60A5FA"];
 
 export default function AdminAgentsPage() {
   const { adminFetch, hasPermission } = useAdminAuth();
@@ -35,23 +38,94 @@ export default function AdminAgentsPage() {
     load();
   };
 
+  const statusChart = useMemo(() => {
+    const map = new Map<string, number>();
+    logs.forEach((l) => {
+      const s = l.execution_status || "Completed";
+      map.set(s, (map.get(s) || 0) + 1);
+    });
+    return Array.from(map.entries()).map(([name, value]) => ({ name, value }));
+  }, [logs]);
+
+  const processedChart = useMemo(
+    () =>
+      logs.slice(0, 10).map((l) => ({
+        name: String(l.job_name || l.execution_id || "Job").slice(0, 16),
+        records: Number(l.records_processed || 0),
+      })),
+    [logs]
+  );
+
+  const stats = [
+    { label: "Automation Jobs", value: jobs.length, icon: Bot },
+    { label: "Active Schedules", value: jobs.filter((j) => j.is_enabled).length, icon: CheckCircle2 },
+    { label: "Pipeline Stages", value: stages.length, icon: Cpu },
+    { label: "Execution Runs", value: logs.length, icon: Activity },
+  ];
+
   return (
     <AdminLayout title="Agents & Workflows">
       <div className="space-y-6">
-        {msg && <div className="text-xs bg-blue-50 border border-blue-200 text-[#0C2D9C] px-4 py-2.5 rounded-xl">{msg}</div>}
+        {msg && <div className="text-xs bg-[#EAF1FF] border border-blue-200 text-[#102D78] font-semibold px-4 py-2.5 rounded-xl">{msg}</div>}
+
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          {stats.map((s) => {
+            const Icon = s.icon;
+            return (
+              <div key={s.label} className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="p-2 rounded-lg bg-[#EAF1FF] text-[#102D78]"><Icon size={15} /></span>
+                </div>
+                <div className="text-2xl font-bold text-[#102D78] dark:text-blue-400 tabular-nums">{loading ? "—" : s.value}</div>
+                <div className="text-xs text-slate-600 mt-0.5">{s.label}</div>
+              </div>
+            );
+          })}
+        </div>
+
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+            <h3 className="text-sm font-bold text-[#102D78] mb-3">Execution Status Distribution</h3>
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={statusChart} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={40} outerRadius={72} label>
+                    {statusChart.map((_, i) => <Cell key={i} fill={COLORS[i % COLORS.length]} />)}
+                  </Pie>
+                  <Tooltip />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+            <h3 className="text-sm font-bold text-[#102D78] mb-3">Records Processed per Run</h3>
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart data={processedChart}>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                  <YAxis tick={{ fontSize: 11 }} />
+                  <Tooltip />
+                  <Bar dataKey="records" fill="#2457D6" radius={[5, 5, 0, 0]} name="Records" />
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+        </div>
 
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
           {jobs.map((j) => (
-            <div key={j.job_name} className="bg-white rounded-2xl border border-[#E2E8F0] p-4 shadow-sm space-y-2">
+            <div key={j.job_name} className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 space-y-2">
               <div className="flex items-center justify-between">
-                <span className="text-xs font-bold">{j.job_name}</span>
-                <span className="px-2 py-0.5 rounded-full bg-blue-50 text-[#0C2D9C] text-[10px] font-semibold">
+                <span className="text-xs font-bold text-[#102D78]">{j.job_name}</span>
+                <span className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] text-[10px] font-semibold">
                   {j.is_enabled ? "ACTIVE" : "PAUSED"}
                 </span>
               </div>
               <div className="text-[11px] text-slate-500">Schedule: {j.cron_expression} ({j.timezone})</div>
               {hasPermission("agents:execute") && (
-                <button onClick={() => triggerJob(j.automation_type)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#2563EB] text-white text-xs">
+                <button onClick={() => triggerJob(j.automation_type)} className="inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-[#2457D6] hover:bg-[#102D78] text-white text-xs font-semibold">
                   <Play size={12} /> Run Workflow
                 </button>
               )}
