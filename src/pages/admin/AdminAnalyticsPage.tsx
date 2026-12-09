@@ -2,68 +2,219 @@ import { useEffect, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminDataTable } from "@/components/admin/AdminDataTable";
 import { useAdminAuth } from "@/context/AdminAuthContext";
-import { ResponsiveContainer, BarChart, Bar, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  AreaChart,
+  Area,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend,
+} from "recharts";
+import { Globe, RefreshCw } from "lucide-react";
+
+const COLORS = ["#102D78", "#2457D6", "#3B82F6", "#60A5FA", "#93C5FD"];
 
 export default function AdminAnalyticsPage() {
   const { adminFetch } = useAdminAuth();
   const [data, setData] = useState<any>(null);
+  const [overview, setOverview] = useState<any>(null);
   const [loading, setLoading] = useState(true);
   const [tab, setTab] = useState<"daily" | "weekly" | "monthly">("daily");
+  const [section, setSection] = useState<"traffic" | "acquisition" | "funnel" | "reports">("traffic");
+
+  const load = async () => {
+    setLoading(true);
+    const [aRes, oRes] = await Promise.all([
+      adminFetch("/api/admin/analytics"),
+      adminFetch("/api/admin/overview?range=30d"),
+    ]);
+    if (aRes.ok && aRes.data) setData(aRes.data);
+    if (oRes.ok && oRes.data) setOverview(oRes.data);
+    setLoading(false);
+  };
 
   useEffect(() => {
-    (async () => {
-      setLoading(true);
-      const r = await adminFetch("/api/admin/analytics");
-      if (r.ok && r.data) setData(r.data);
-      setLoading(false);
-    })();
+    load();
   }, []);
 
   const s = data?.summary || {};
   const pages = data?.popularPages || [];
   const reports = data?.reports?.[tab] || [];
+  const trends = overview?.trends || [];
+  const sources = overview?.trafficSources || [];
+  const geo = overview?.geoDistribution || [];
+  const totalVisitors = s.totalVisitors ?? 0;
+  const totalLeads = overview?.kpis?.totalLeads ?? 0;
+  const totalConsults = overview?.kpis?.totalConsultations ?? 0;
+  const conversionRate = totalVisitors > 0 ? ((totalLeads / totalVisitors) * 100).toFixed(2) : "0.00";
+
+  const funnelData = [
+    { stage: "Website Visitors", count: totalVisitors },
+    { stage: "CTA Interactions", count: s.ctaClicks ?? 0 },
+    { stage: "Captured Leads", count: totalLeads },
+    { stage: "Consultations", count: totalConsults },
+  ];
+
+  const kpis = [
+    { label: "Total Visitors", value: s.totalVisitors ?? 0 },
+    { label: "Unique Visitors", value: s.uniqueVisitors ?? 0 },
+    { label: "Page Views", value: s.pageViews ?? 0 },
+    { label: "Sessions", value: s.sessions ?? 0 },
+    { label: "Bounce Rate", value: `${s.bounceRatePct ?? 0}%` },
+    { label: "Avg Session Duration", value: s.avgSessionDuration || "—" },
+    { label: "CTA Clicks", value: s.ctaClicks ?? 0 },
+    { label: "Lead Conversion Rate", value: `${conversionRate}%` },
+  ];
 
   return (
     <AdminLayout title="Website Analytics">
       <div className="space-y-6">
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-4">
-          {[
-            { label: "Total Visitors", value: s.totalVisitors ?? 0 },
-            { label: "Unique Visitors", value: s.uniqueVisitors ?? 0 },
-            { label: "Page Views", value: s.pageViews ?? 0 },
-            { label: "Sessions", value: s.sessions ?? 0 },
-            { label: "Bounce Rate", value: `${s.bounceRatePct ?? 0}%` },
-            { label: "CTA Clicks", value: s.ctaClicks ?? 0 },
-          ].map((k) => (
-            <div key={k.label} className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] p-4 shadow-sm">
-              <div className="text-2xl font-bold text-[#0C2D9C]">{loading ? "—" : k.value}</div>
+        {/* Header Bar */}
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 flex flex-wrap items-center justify-between gap-3">
+          <div className="flex items-center gap-2 text-xs text-slate-600">
+            <Globe size={15} className="text-[#2457D6]" />
+            <span className="font-semibold text-[#102D78]">Digital Intelligence Center</span>
+            <span>· Production Telemetry (Localhost Excluded)</span>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            {(["traffic", "acquisition", "funnel", "reports"] as const).map((sec) => (
+              <button
+                key={sec}
+                onClick={() => setSection(sec)}
+                className={`px-3 py-1.5 rounded-lg text-xs font-semibold capitalize transition ${
+                  section === sec ? "bg-[#102D78] text-white" : "bg-[#F5F7FB] text-slate-700 hover:bg-[#EAF1FF]"
+                }`}
+              >
+                {sec}
+              </button>
+            ))}
+            <button
+              onClick={load}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-semibold hover:bg-slate-50"
+            >
+              <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Refresh
+            </button>
+          </div>
+        </div>
+
+        {/* 8 KPI Cards */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-4">
+          {kpis.map((k) => (
+            <div key={k.label} className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+              <div className="text-2xl font-bold text-[#102D78] dark:text-blue-400 tabular-nums">
+                {loading ? "—" : k.value}
+              </div>
               <div className="text-xs text-slate-600 mt-1">{k.label}</div>
             </div>
           ))}
         </div>
 
-        <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] p-5 shadow-sm">
-          <h3 className="text-sm font-bold mb-4">Popular Pages (Production Only — Localhost Excluded)</h3>
-          <div className="h-64">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={pages}>
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis dataKey="page" tick={{ fontSize: 10 }} />
-                <YAxis tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="views" fill="#2563EB" radius={[4, 4, 0, 0]} />
-              </BarChart>
-            </ResponsiveContainer>
+        {section === "traffic" && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+              <h3 className="text-sm font-bold text-[#102D78] mb-4">Traffic &amp; Engagement Trends (30d)</h3>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <AreaChart data={trends}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 11 }} />
+                    <Tooltip />
+                    <Legend />
+                    <Area type="monotone" dataKey="pageViews" stroke="#102D78" fill="#2457D6" fillOpacity={0.18} name="Page Views" />
+                    <Area type="monotone" dataKey="cta" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.12} name="CTA Clicks" />
+                  </AreaChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+              <h3 className="text-sm font-bold text-[#102D78] mb-4">Most Visited Pages (Production Only)</h3>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={pages}>
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis dataKey="page" tick={{ fontSize: 10 }} />
+                    <YAxis tick={{ fontSize: 11 }} />
+                    <Tooltip />
+                    <Bar dataKey="views" fill="#2457D6" radius={[4, 4, 0, 0]} />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
           </div>
-        </div>
+        )}
+
+        {section === "acquisition" && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+              <h3 className="text-sm font-bold text-[#102D78] mb-4">Acquisition &amp; Traffic Sources</h3>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <PieChart>
+                    <Pie data={sources} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={85} label>
+                      {sources.map((_: any, idx: number) => (
+                        <Cell key={idx} fill={COLORS[idx % COLORS.length]} />
+                      ))}
+                    </Pie>
+                    <Tooltip />
+                  </PieChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+              <h3 className="text-sm font-bold text-[#102D78] mb-4">Geographic Intelligence</h3>
+              <div className="h-64">
+                <ResponsiveContainer width="100%" height="100%">
+                  <BarChart data={geo} layout="vertical">
+                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                    <XAxis type="number" tick={{ fontSize: 11 }} />
+                    <YAxis dataKey="name" type="category" width={110} tick={{ fontSize: 10 }} />
+                    <Tooltip />
+                    <Bar dataKey="value" fill="#102D78" radius={[0, 4, 4, 0]} name="Visits" />
+                  </BarChart>
+                </ResponsiveContainer>
+              </div>
+            </div>
+          </div>
+        )}
+
+        {section === "funnel" && (
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5 space-y-4">
+            <h3 className="text-sm font-bold text-[#102D78]">Interactive Conversion Funnel</h3>
+            <div className="grid grid-cols-1 sm:grid-cols-4 gap-4">
+              {funnelData.map((step, idx) => {
+                const prev = idx > 0 ? funnelData[idx - 1].count : step.count;
+                const pct = prev > 0 ? Math.round((step.count / prev) * 100) : 0;
+                return (
+                  <div key={step.stage} className="p-4 rounded-xl bg-[#F5F7FB] border border-[#E2E8F0]">
+                    <div className="text-[11px] font-bold uppercase text-slate-500">{step.stage}</div>
+                    <div className="text-2xl font-bold text-[#102D78] mt-1 tabular-nums">{step.count}</div>
+                    <div className="text-[11px] text-[#2457D6] font-semibold mt-1">
+                      {idx === 0 ? "100% Baseline" : `${pct}% from previous stage`}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
+          </div>
+        )}
 
         <div className="flex gap-2">
           {(["daily", "weekly", "monthly"] as const).map((t) => (
             <button
               key={t}
               onClick={() => setTab(t)}
-              className={`px-3 py-1.5 rounded-xl text-xs font-semibold capitalize ${
-                tab === t ? "bg-gradient-to-r from-[#0C2D9C] to-[#4F46E5] text-white" : "bg-white border border-[#E2E8F0]"
+              className={`px-3.5 py-1.5 rounded-lg text-xs font-semibold capitalize ${
+                tab === t ? "bg-[#102D78] text-white" : "bg-white border border-[#E2E8F0] text-slate-700"
               }`}
             >
               {t} Reports

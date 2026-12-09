@@ -72,11 +72,11 @@ export function AdminDataTable<T extends Record<string, any>>({
   };
 
   return (
-    <div className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 shadow-sm overflow-hidden">
-      <div className="px-5 py-4 border-b border-[#E2E8F0] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
+    <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 shadow-xs overflow-hidden">
+      <div className="px-5 py-3.5 border-b border-[#E2E8F0] dark:border-slate-800 flex flex-wrap items-center justify-between gap-3">
         <div>
-          <h2 className="text-sm font-bold">{title}</h2>
-          <p className="text-[11px] text-slate-500">{filtered.length} records</p>
+          <h2 className="text-sm font-bold text-[#102D78] dark:text-white">{title}</h2>
+          <p className="text-[11px] text-slate-500 tabular-nums">{filtered.length} records</p>
         </div>
         <div className="flex items-center gap-2">
           <div className="relative">

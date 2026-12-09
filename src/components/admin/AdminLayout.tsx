@@ -1,17 +1,42 @@
-import React, { useState } from "react";
+import React, { useMemo, useState, useRef, useEffect } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import {
-  LayoutDashboard, Users, FileText, Target, CalendarCheck, BarChart3,
-  BookOpen, Library, Network, Bot, Shield, Plug, ClipboardList, Settings,
-  ChevronLeft, ChevronRight, Bell, Search, Sun, Moon, LogOut, Lock, Menu,
+  LayoutDashboard,
+  Users,
+  FileText,
+  Target,
+  CalendarCheck,
+  BarChart3,
+  BookOpen,
+  Library,
+  Network,
+  Bot,
+  Shield,
+  Plug,
+  ClipboardList,
+  Settings,
+  ChevronLeft,
+  ChevronRight,
+  ChevronDown,
+  Bell,
+  Search,
+  Sun,
+  Moon,
+  LogOut,
+  Lock,
+  Menu,
+  Activity,
+  FileSpreadsheet,
+  ShieldAlert,
 } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 
 const NAV_GROUPS = [
   {
+    id: "core",
     label: "Core",
     items: [
-      { to: "/", label: "Overview", icon: LayoutDashboard, perm: "dashboard:view" },
+      { to: "/", label: "Executive Overview", icon: LayoutDashboard, perm: "dashboard:view" },
       { to: "/users", label: "User Management", icon: Users, perm: "users:view" },
       { to: "/applications", label: "Applications", icon: FileText, perm: "applications:view" },
       { to: "/leads", label: "Lead Management", icon: Target, perm: "leads:view" },
@@ -20,6 +45,7 @@ const NAV_GROUPS = [
     ],
   },
   {
+    id: "intelligence",
     label: "Intelligence & CMS",
     items: [
       { to: "/content", label: "Content Management", icon: BookOpen, perm: "content:view" },
@@ -29,11 +55,21 @@ const NAV_GROUPS = [
     ],
   },
   {
-    label: "Governance",
+    id: "governance",
+    label: "Governance & Security",
     items: [
       { to: "/roles", label: "Roles & Permissions", icon: Shield, perm: "roles:view" },
       { to: "/integrations", label: "Integrations", icon: Plug, perm: "integrations:view" },
       { to: "/audit-logs", label: "Activity & Audit Logs", icon: ClipboardList, perm: "audit_logs:view" },
+      { to: "/security", label: "Security Monitoring", icon: ShieldAlert, perm: "audit_logs:view" },
+    ],
+  },
+  {
+    id: "system",
+    label: "System",
+    items: [
+      { to: "/system-health", label: "System Health", icon: Activity, perm: "integrations:view" },
+      { to: "/reports", label: "Reports & Exports", icon: FileSpreadsheet, perm: "analytics:view" },
       { to: "/settings", label: "Platform Settings", icon: Settings, perm: "settings:view" },
     ],
   },
@@ -54,13 +90,48 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
   const [mobileOpen, setMobileOpen] = useState(false);
   const [darkMode, setDarkMode] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
+  const [searchOpen, setSearchOpen] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
+    core: true,
+    intelligence: true,
+    governance: true,
+    system: true,
+  });
+
+  const searchRef = useRef<HTMLDivElement>(null);
 
   // First-login forced password change state
   const [curPw, setCurPw] = useState("");
   const [newPw, setNewPw] = useState("");
   const [pwErr, setPwErr] = useState<string | null>(null);
   const [pwBusy, setPwBusy] = useState(false);
+
+  useEffect(() => {
+    const onDocClick = (e: MouseEvent) => {
+      if (searchRef.current && !searchRef.current.contains(e.target as Node)) {
+        setSearchOpen(false);
+      }
+    };
+    document.addEventListener("mousedown", onDocClick);
+    return () => document.removeEventListener("mousedown", onDocClick);
+  }, []);
+
+  const permittedItems = useMemo(() => {
+    return NAV_GROUPS.flatMap((g) =>
+      g.items
+        .filter((item) => hasPermission(item.perm))
+        .map((item) => ({ ...item, group: g.label }))
+    );
+  }, [hasPermission]);
+
+  const searchMatches = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return permittedItems.slice(0, 8);
+    return permittedItems.filter(
+      (i) => i.label.toLowerCase().includes(q) || i.group.toLowerCase().includes(q)
+    );
+  }, [permittedItems, searchQuery]);
 
   const handleForcedPasswordChange = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -72,79 +143,98 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
   };
 
   return (
-    <div className={`${darkMode ? "dark bg-slate-950 text-slate-100" : "bg-[#F8FAFC] text-[#111827]"} min-h-screen flex`}>
+    <div className={`${darkMode ? "dark bg-slate-950 text-slate-100" : "bg-[#F5F7FB] text-slate-900"} min-h-screen flex`}>
       {/* Mobile Backdrop */}
       {mobileOpen && (
-        <div onClick={() => setMobileOpen(false)} className="fixed inset-0 bg-slate-900/30 z-40 lg:hidden" />
+        <div onClick={() => setMobileOpen(false)} className="fixed inset-0 bg-slate-900/40 z-40 lg:hidden" />
       )}
 
-      {/* Left Sidebar (GOVENICS White/Cool-Grey Branded) */}
+      {/* Left Deep-Navy Executive Sidebar */}
       <aside
-        className={`fixed lg:sticky top-0 left-0 z-50 h-screen flex flex-col border-r transition-all duration-200 ${
-          darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-[#E2E8F0]"
-        } ${collapsed ? "w-20" : "w-64"} ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
+        className={`admin-sidebar fixed lg:sticky top-0 left-0 z-50 h-screen flex flex-col text-white transition-all duration-200 ${
+          collapsed ? "w-20" : "w-64"
+        } ${mobileOpen ? "translate-x-0" : "-translate-x-full lg:translate-x-0"}`}
       >
-        <div className="h-16 px-4 flex items-center justify-between border-b border-[#E2E8F0] dark:border-slate-800">
+        <div className="h-16 px-4 flex items-center justify-between border-b border-white/10">
           <Link to="/" className="flex items-center gap-2.5 overflow-hidden">
-            <img src="/logo.png" alt="GOVENICS GRC" className="h-8 w-auto flex-shrink-0" />
+            <div className="w-8 h-8 rounded-lg bg-white p-1 flex items-center justify-center shrink-0">
+              <img src="/logo.png" alt="GOVENICS GRC" className="h-full w-auto object-contain" />
+            </div>
             {!collapsed && (
               <div className="leading-tight">
-                <div className="text-sm font-bold text-[#0C2D9C] dark:text-blue-400">GOVENICS</div>
-                <div className="text-[10px] font-semibold uppercase tracking-wider text-slate-500">Super Admin</div>
+                <div className="text-sm font-extrabold tracking-tight text-white">GOVENICS</div>
+                <div className="text-[10px] font-semibold uppercase tracking-widest text-blue-200">
+                  Super Admin
+                </div>
               </div>
             )}
           </Link>
           <button
             onClick={() => setCollapsed(!collapsed)}
-            className="hidden lg:flex p-1.5 rounded-lg text-slate-500 hover:bg-slate-100 dark:hover:bg-slate-800"
+            className="hidden lg:flex p-1.5 rounded-lg text-blue-200 hover:bg-white/10 hover:text-white transition-colors"
             aria-label="Toggle sidebar"
+            title={collapsed ? "Expand sidebar" : "Collapse sidebar"}
           >
             {collapsed ? <ChevronRight size={16} /> : <ChevronLeft size={16} />}
           </button>
         </div>
 
-        <nav className="flex-1 overflow-y-auto px-3 py-4 space-y-5">
-          {NAV_GROUPS.map((group) => (
-            <div key={group.label}>
-              {!collapsed && (
-                <div className="px-3 mb-1.5 text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  {group.label}
-                </div>
-              )}
-              <div className="space-y-1">
-                {group.items
-                  .filter((item) => hasPermission(item.perm))
-                  .map((item) => {
-                    const Icon = item.icon;
-                    const active = location.pathname === item.to;
-                    return (
-                      <Link
-                        key={item.to}
-                        to={item.to}
-                        onClick={() => setMobileOpen(false)}
-                        className={`flex items-center gap-3 px-3 py-2 rounded-xl text-xs font-medium transition-all ${
-                          active
-                            ? "bg-gradient-to-r from-[#0C2D9C] via-[#2563EB] to-[#4F46E5] text-white shadow-sm"
-                            : darkMode
-                            ? "text-slate-300 hover:bg-slate-800"
-                            : "text-[#111827] hover:bg-blue-50/70 hover:text-[#0C2D9C]"
-                        }`}
-                      >
-                        <Icon size={16} className="flex-shrink-0" />
-                        {!collapsed && <span className="truncate">{item.label}</span>}
-                      </Link>
-                    );
-                  })}
+        <nav className="admin-sidebar-scroll flex-1 overflow-y-auto px-3 py-4 space-y-4">
+          {NAV_GROUPS.map((group) => {
+            const visibleItems = group.items.filter((item) => hasPermission(item.perm));
+            if (visibleItems.length === 0) return null;
+            const isOpen = openGroups[group.id] ?? true;
+
+            return (
+              <div key={group.id}>
+                {!collapsed && (
+                  <button
+                    type="button"
+                    onClick={() => setOpenGroups((p) => ({ ...p, [group.id]: !isOpen }))}
+                    className="w-full px-3 mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-blue-200/70 hover:text-white transition-colors"
+                  >
+                    <span>{group.label}</span>
+                    <ChevronDown
+                      size={12}
+                      className={`transition-transform ${isOpen ? "rotate-0" : "-rotate-90"}`}
+                    />
+                  </button>
+                )}
+                {(collapsed || isOpen) && (
+                  <div className="space-y-0.5">
+                    {visibleItems.map((item) => {
+                      const Icon = item.icon;
+                      const active = location.pathname === item.to;
+                      return (
+                        <Link
+                          key={item.to}
+                          to={item.to}
+                          title={collapsed ? item.label : undefined}
+                          onClick={() => setMobileOpen(false)}
+                          className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                            active
+                              ? "bg-[#2457D6] text-white font-semibold shadow-sm"
+                              : "text-blue-100/85 hover:bg-white/10 hover:text-white"
+                          }`}
+                        >
+                          <Icon size={16} className="flex-shrink-0" />
+                          {!collapsed && <span className="truncate">{item.label}</span>}
+                        </Link>
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            </div>
-          ))}
+            );
+          })}
         </nav>
 
-        <div className="p-3 border-t border-[#E2E8F0] dark:border-slate-800">
+        {/* Fixed Admin Profile Footer */}
+        <div className="p-3 border-t border-white/10 space-y-2">
           {!collapsed && admin && (
-            <div className="px-2 py-2 mb-2 rounded-xl bg-slate-50 dark:bg-slate-800/60">
-              <div className="text-xs font-semibold truncate">{admin.fullName}</div>
-              <div className="text-[11px] text-slate-500 truncate">{admin.email}</div>
+            <div className="px-3 py-2 rounded-lg bg-white/10 border border-white/10">
+              <div className="text-xs font-bold text-white truncate">{admin.fullName}</div>
+              <div className="text-[11px] text-blue-200 truncate">{admin.email}</div>
             </div>
           )}
           <button
@@ -153,7 +243,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
               const publicSite = import.meta.env.VITE_PUBLIC_SITE_URL || "https://govnics-murex.vercel.app";
               window.location.href = publicSite;
             }}
-            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl text-xs font-semibold text-rose-600 hover:bg-rose-50 dark:hover:bg-rose-950/30 transition"
+            title={collapsed ? "Sign Out" : undefined}
+            className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-xs font-semibold text-rose-200 bg-rose-500/15 hover:bg-rose-500/25 border border-rose-400/20 transition"
           >
             <LogOut size={15} />
             {!collapsed && <span>Sign Out</span>}
@@ -163,12 +254,8 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
 
       {/* Main Content Shell */}
       <div className="flex-1 flex flex-col min-w-0">
-        {/* Top White Header */}
-        <header
-          className={`sticky top-0 z-30 h-16 px-4 sm:px-6 border-b flex items-center justify-between gap-4 ${
-            darkMode ? "bg-slate-900 border-slate-800" : "bg-white border-[#E2E8F0]"
-          }`}
-        >
+        {/* Sticky Top Header */}
+        <header className="admin-topbar sticky top-0 z-30 h-16 px-4 sm:px-6 flex items-center justify-between gap-4">
           <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={() => setMobileOpen(true)}
@@ -177,62 +264,110 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
             >
               <Menu size={18} />
             </button>
-            <div>
-              <div className="text-[11px] text-slate-400 font-medium">
-                GOVENICS Admin / <span className="text-[#2563EB]">{title}</span>
+            <div className="min-w-0">
+              <div className="text-[11px] text-slate-500 font-medium flex items-center gap-1.5">
+                <span>GOVENICS Admin</span>
+                <span>/</span>
+                <span className="text-[#2457D6] font-semibold">{title}</span>
               </div>
-              <h1 className="text-base sm:text-lg font-bold truncate">{title}</h1>
+              <h1 className="text-base sm:text-lg font-bold text-[#102D78] dark:text-white truncate">
+                {title}
+              </h1>
             </div>
           </div>
 
           <div className="flex items-center gap-2.5">
-            <div className="relative hidden md:block">
+            {/* Global Admin Search & Module Jumper */}
+            <div ref={searchRef} className="relative hidden md:block">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
               <input
                 value={searchQuery}
+                onFocus={() => setSearchOpen(true)}
                 onChange={(e) => {
                   setSearchQuery(e.target.value);
+                  setSearchOpen(true);
                   onGlobalSearch?.(e.target.value);
                 }}
-                placeholder="Search admin records..."
-                className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2563EB] w-56"
+                placeholder="Search modules or records..."
+                className="pl-8 pr-3 py-1.5 text-xs rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-slate-50 dark:bg-slate-800 focus:outline-none focus:ring-2 focus:ring-[#2457D6] w-60"
               />
+              {searchOpen && (
+                <div className="absolute right-0 mt-1.5 w-72 bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 rounded-xl shadow-lg p-1.5 z-50">
+                  <div className="px-2.5 py-1 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                    Permitted Modules
+                  </div>
+                  <div className="max-h-64 overflow-y-auto space-y-0.5">
+                    {searchMatches.map((m) => {
+                      const Icon = m.icon;
+                      return (
+                        <button
+                          key={m.to}
+                          type="button"
+                          onClick={() => {
+                            navigate(m.to);
+                            setSearchOpen(false);
+                          }}
+                          className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs hover:bg-[#EAF1FF] dark:hover:bg-slate-800 transition-colors"
+                        >
+                          <Icon size={14} className="text-[#2457D6] shrink-0" />
+                          <div className="min-w-0">
+                            <div className="font-semibold text-slate-800 dark:text-slate-100 truncate">{m.label}</div>
+                            <div className="text-[10px] text-slate-400">{m.group}</div>
+                          </div>
+                        </button>
+                      );
+                    })}
+                    {searchMatches.length === 0 && (
+                      <div className="py-4 text-center text-xs text-slate-400">No matching modules</div>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="relative">
               <button
                 onClick={() => setShowNotifs(!showNotifs)}
-                className="p-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800 relative"
+                className="p-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 relative"
                 aria-label="Notifications"
               >
                 <Bell size={15} />
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#2563EB]" />
+                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#2457D6]" />
               </button>
               {showNotifs && (
-                <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 rounded-xl shadow-lg p-3 text-xs z-50">
-                  <div className="font-semibold mb-2">Admin Notifications</div>
-                  <div className="text-slate-500">All platform services and audit trails are active.</div>
+                <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 rounded-xl shadow-lg p-3.5 text-xs z-50 space-y-2">
+                  <div className="font-bold text-[#102D78] dark:text-white">System Notifications</div>
+                  <div className="text-slate-500 leading-relaxed">
+                    Platform telemetry, Supabase RLS, and immutable audit logging are active.
+                  </div>
+                  <Link
+                    to="/system-health"
+                    onClick={() => setShowNotifs(false)}
+                    className="inline-block text-[#2457D6] font-semibold hover:underline"
+                  >
+                    Inspect System Health →
+                  </Link>
                 </div>
               )}
             </div>
 
             <button
               onClick={() => setDarkMode(!darkMode)}
-              className="p-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 hover:bg-slate-50 dark:hover:bg-slate-800"
+              className="p-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700"
               aria-label="Toggle theme"
             >
               {darkMode ? <Sun size={15} /> : <Moon size={15} />}
             </button>
 
             {admin && (
-              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-semibold bg-blue-50 text-[#0C2D9C] border border-blue-200">
+              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-full text-[11px] font-bold bg-[#EAF1FF] text-[#102D78] border border-blue-200">
                 {admin.roleCode}
               </span>
             )}
           </div>
         </header>
 
-        <main className="flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
+        <main className="admin-main flex-1 p-4 sm:p-6 max-w-[1440px] w-full mx-auto">
           {children}
         </main>
       </div>
@@ -242,11 +377,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
         <div className="fixed inset-0 z-50 bg-slate-900/60 flex items-center justify-center p-4">
           <form
             onSubmit={handleForcedPasswordChange}
-            className="bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] shadow-xl max-w-md w-full p-6 space-y-4"
+            className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] shadow-xl max-w-md w-full p-6 space-y-4"
           >
-            <div className="flex items-center gap-2.5 text-[#0C2D9C]">
+            <div className="flex items-center gap-2.5 text-[#102D78]">
               <Lock size={20} />
-              <h2 className="text-lg font-bold text-[#111827] dark:text-white">Password Change Required</h2>
+              <h2 className="text-lg font-bold text-slate-900 dark:text-white">Password Change Required</h2>
             </div>
             <p className="text-xs text-slate-600 dark:text-slate-300">
               For security, you must change the initial administrator password before accessing the GOVENICS Super Admin Portal.
@@ -272,7 +407,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
             <button
               type="submit"
               disabled={pwBusy}
-              className="w-full py-2.5 rounded-xl bg-gradient-to-r from-[#0C2D9C] via-[#2563EB] to-[#4F46E5] text-white text-sm font-semibold shadow-sm hover:opacity-95 disabled:opacity-50"
+              className="w-full py-2.5 rounded-lg bg-[#102D78] hover:bg-[#2457D6] text-white text-sm font-semibold shadow-sm disabled:opacity-50"
             >
               {pwBusy ? "Updating Password..." : "Update Password & Continue"}
             </button>

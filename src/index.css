@@ -1,3 +1,85 @@
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --gov-navy: #102D78;
+    --gov-royal: #2457D6;
+    --gov-light-blue: #EAF1FF;
+    --gov-canvas: #F5F7FB;
+    --gov-surface: #FFFFFF;
+    --gov-border: #E2E8F0;
+  }
+
+  body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background-color: #F5F7FB;
+    color: #0F172A;
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* GOVENICS Executive Admin Sidebar */
+.admin-sidebar {
+  background: linear-gradient(180deg, #0B1F54 0%, #102D78 65%, #13358A 100%);
+  border-right: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.admin-sidebar-scroll::-webkit-scrollbar {
+  width: 5px;
+}
+.admin-sidebar-scroll::-webkit-scrollbar-track {
+  background: transparent;
+}
+.admin-sidebar-scroll::-webkit-scrollbar-thumb {
+  background: rgba(255, 255, 255, 0.16);
+  border-radius: 9999px;
+}
+
+/* GOVENICS Frosted Topbar */
+.admin-topbar {
+  background: rgba(255, 255, 255, 0.9);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.dark .admin-topbar {
+  background: rgba(15, 23, 42, 0.9);
+  border-bottom-color: #1E293B;
+}
+
+/* Unified Enterprise Card & Table Refinements */
+.admin-main table thead th {
+  font-size: 11px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  color: #475569;
+  background-color: #F8FAFC;
+  border-bottom: 1px solid #E2E8F0;
+}
+
+.dark .admin-main table thead th {
+  background-color: #1E293B;
+  color: #94A3B8;
+  border-bottom-color: #334155;
+}
+
+.admin-main table tbody td {
+  font-variant-numeric: tabular-nums;
+}
+
+.admin-main input:focus,
+.admin-main select:focus,
+.admin-main textarea:focus {
+  outline: none;
+  border-color: #2457D6;
+  box-shadow: 0 0 0 3px rgba(36, 87, 214, 0.12);
+}

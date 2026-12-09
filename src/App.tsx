@@ -17,6 +17,9 @@ import AdminRolesPage from "@/pages/admin/AdminRolesPage";
 import AdminIntegrationsPage from "@/pages/admin/AdminIntegrationsPage";
 import AdminAuditLogsPage from "@/pages/admin/AdminAuditLogsPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
+import AdminSystemHealthPage from "@/pages/admin/AdminSystemHealthPage";
+import AdminSecurityPage from "@/pages/admin/AdminSecurityPage";
+import AdminReportsPage from "@/pages/admin/AdminReportsPage";
 
 export default function App() {
   return (
@@ -40,6 +43,9 @@ export default function App() {
           <Route path="/roles" element={<AdminProtectedRoute><AdminRolesPage /></AdminProtectedRoute>} />
           <Route path="/integrations" element={<AdminProtectedRoute><AdminIntegrationsPage /></AdminProtectedRoute>} />
           <Route path="/audit-logs" element={<AdminProtectedRoute><AdminAuditLogsPage /></AdminProtectedRoute>} />
+          <Route path="/security" element={<AdminProtectedRoute><AdminSecurityPage /></AdminProtectedRoute>} />
+          <Route path="/system-health" element={<AdminProtectedRoute><AdminSystemHealthPage /></AdminProtectedRoute>} />
+          <Route path="/reports" element={<AdminProtectedRoute><AdminReportsPage /></AdminProtectedRoute>} />
           <Route path="/settings" element={<AdminProtectedRoute><AdminSettingsPage /></AdminProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
