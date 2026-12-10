@@ -51,7 +51,7 @@
 }
 
 .dark .admin-topbar {
-  background: rgba(15, 23, 42, 0.9);
+  background: rgba(15, 23, 42, 0.92);
   border-bottom-color: #1E293B;
 }
 
@@ -68,7 +68,7 @@
 
 .dark .admin-main table thead th {
   background-color: #1E293B;
-  color: #94A3B8;
+  color: #CBD5E1;
   border-bottom-color: #334155;
 }
 
@@ -82,4 +82,88 @@
   outline: none;
   border-color: #2457D6;
   box-shadow: 0 0 0 3px rgba(36, 87, 214, 0.12);
+}
+
+/* ============================================================================
+   COMPREHENSIVE DARK MODE CONTRAST & SURFACE OVERRIDES
+   ============================================================================ */
+
+.dark .admin-main .bg-white {
+  background-color: #0F172A;
+}
+
+.dark .admin-main .bg-\[\#F5F7FB\],
+.dark .admin-main .bg-\[\#F8FAFC\],
+.dark .admin-main .bg-slate-50 {
+  background-color: #1E293B;
+}
+
+.dark .admin-main .bg-\[\#EAF1FF\],
+.dark .admin-main .bg-blue-50 {
+  background-color: rgba(36, 87, 214, 0.22);
+}
+
+.dark .admin-main .border-\[\#E2E8F0\],
+.dark .admin-main .border-slate-100,
+.dark .admin-main .border-slate-200 {
+  border-color: #334155;
+}
+
+/* Readable light sapphire & slate text in dark mode */
+.dark .admin-main .text-\[\#102D78\],
+.dark .admin-main .text-\[\#0C2D9C\] {
+  color: #93C5FD;
+}
+
+.dark .admin-main .text-slate-900,
+.dark .admin-main .text-slate-800 {
+  color: #F8FAFC;
+}
+
+.dark .admin-main .text-slate-700,
+.dark .admin-main .text-slate-600 {
+  color: #CBD5E1;
+}
+
+.dark .admin-main .text-slate-500 {
+  color: #94A3B8;
+}
+
+/* Preserve dark text on solid white CTA buttons inside gradient banners */
+.dark .admin-main .from-\[\#102D78\] .bg-white {
+  background-color: #FFFFFF;
+  color: #102D78;
+}
+
+/* Form controls in dark mode (fixes invisible white-on-white <select>/<input>) */
+.dark .admin-main input:not([type="checkbox"]):not([type="radio"]),
+.dark .admin-main select,
+.dark .admin-main textarea {
+  background-color: #1E293B !important;
+  color: #F1F5F9 !important;
+  border-color: #334155 !important;
+}
+
+.dark .admin-main select option {
+  background-color: #0F172A;
+  color: #F1F5F9;
+}
+
+.dark .admin-main input::placeholder,
+.dark .admin-main textarea::placeholder {
+  color: #94A3B8;
+}
+
+/* Table rows & Recharts in dark mode */
+.dark .admin-main table tbody tr:hover {
+  background-color: rgba(30, 41, 59, 0.75);
+}
+
+.dark .admin-main .recharts-text,
+.dark .admin-main .recharts-cartesian-axis-tick-value {
+  fill: #94A3B8;
+}
+
+.dark .admin-main .recharts-cartesian-grid line {
+  stroke: #334155;
 }

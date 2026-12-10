@@ -88,7 +88,23 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
-  const [darkMode, setDarkMode] = useState(false);
+  const [darkMode, setDarkMode] = useState<boolean>(() => {
+    try {
+      return localStorage.getItem("govenics_admin_dark") === "1";
+    } catch {
+      return false;
+    }
+  });
+
+  const toggleDarkMode = () => {
+    setDarkMode((prev) => {
+      const next = !prev;
+      try {
+        localStorage.setItem("govenics_admin_dark", next ? "1" : "0");
+      } catch { /* ignore */ }
+      return next;
+    });
+  };
   const [searchQuery, setSearchQuery] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
@@ -352,7 +368,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
             </div>
 
             <button
-              onClick={() => setDarkMode(!darkMode)}
+              onClick={toggleDarkMode}
               className="p-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700"
               aria-label="Toggle theme"
             >
