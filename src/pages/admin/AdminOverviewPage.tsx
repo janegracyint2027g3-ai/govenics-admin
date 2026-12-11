@@ -78,11 +78,11 @@ export default function AdminOverviewPage() {
   const activities = data?.recentActivities || [];
 
   const kpiCards = [
-    { label: "Total Registered Users", value: kpis.totalRegisteredUsers ?? 0, icon: Users, to: "/users" },
-    { label: "Verified Users", value: kpis.verifiedUsers ?? 0, icon: ShieldCheck, to: "/users" },
-    { label: "Active Users", value: kpis.activeUsers ?? 0, icon: UserCheck, to: "/users" },
-    { label: "Suspended Users", value: kpis.suspendedUsers ?? 0, icon: UserX, to: "/users" },
-    { label: "Total Administrators", value: kpis.totalAdministrators ?? 0, icon: KeyRound, to: "/roles" },
+    { label: "Total Registered Users", value: kpis.totalRegisteredUsers ?? 0, icon: Users, to: "/users", accent: "bg-[#102D78]", iconBg: "bg-[#EAF1FF] text-[#102D78]", cardTint: "bg-white" },
+    { label: "Verified Users", value: kpis.verifiedUsers ?? 0, icon: ShieldCheck, to: "/users", accent: "bg-teal-600", iconBg: "bg-teal-50 text-teal-700", cardTint: "bg-teal-50/25" },
+    { label: "Active Users", value: kpis.activeUsers ?? 0, icon: UserCheck, to: "/users", accent: "bg-[#2457D6]", iconBg: "bg-blue-50 text-[#2457D6]", cardTint: "bg-blue-50/25" },
+    { label: "Suspended Users", value: kpis.suspendedUsers ?? 0, icon: UserX, to: "/users", accent: "bg-rose-600", iconBg: "bg-rose-50 text-rose-700", cardTint: "bg-rose-50/25" },
+    { label: "Total Administrators", value: kpis.totalAdministrators ?? 0, icon: KeyRound, to: "/roles", accent: "bg-indigo-600", iconBg: "bg-indigo-50 text-indigo-700", cardTint: "bg-indigo-50/25" },
     {
       label: "Total Leads",
       value: kpis.totalLeads ?? 0,
@@ -90,9 +90,12 @@ export default function AdminOverviewPage() {
       sub: `Prev: ${kpis.previousPeriod?.leads ?? 0}`,
       icon: Target,
       to: "/leads",
+      accent: "bg-[#102D78]",
+      iconBg: "bg-[#EAF1FF] text-[#102D78]",
+      cardTint: "bg-blue-50/20",
     },
-    { label: "Total Consultations", value: kpis.totalConsultations ?? 0, icon: CalendarCheck, to: "/consultations" },
-    { label: "Total Applications", value: kpis.totalApplications ?? 0, icon: FileText, to: "/applications" },
+    { label: "Total Consultations", value: kpis.totalConsultations ?? 0, icon: CalendarCheck, to: "/consultations", accent: "bg-sky-600", iconBg: "bg-sky-50 text-sky-700", cardTint: "bg-sky-50/25" },
+    { label: "Total Applications", value: kpis.totalApplications ?? 0, icon: FileText, to: "/applications", accent: "bg-slate-700", iconBg: "bg-slate-100 text-slate-700", cardTint: "bg-slate-50/50" },
     {
       label: "Website Page Views",
       value: kpis.websitePageViews ?? 0,
@@ -100,8 +103,11 @@ export default function AdminOverviewPage() {
       sub: `Prev: ${kpis.previousPeriod?.pageViews ?? 0}`,
       icon: Eye,
       to: "/analytics",
+      accent: "bg-[#2457D6]",
+      iconBg: "bg-[#EAF1FF] text-[#2457D6]",
+      cardTint: "bg-blue-50/25",
     },
-    { label: "CTA Interactions", value: kpis.ctaInteractions ?? 0, icon: MousePointerClick, to: "/analytics" },
+    { label: "CTA Interactions", value: kpis.ctaInteractions ?? 0, icon: MousePointerClick, to: "/analytics", accent: "bg-amber-500", iconBg: "bg-amber-50 text-amber-700", cardTint: "bg-amber-50/25" },
   ];
 
   const topPageName = topPages[0]?.name || "—";
@@ -139,13 +145,49 @@ export default function AdminOverviewPage() {
         </div>
 
         {/* Live Compliance, Upcoming, Missed & Analytics Tabs (Between Welcome & Filter Bar) */}
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-2 space-y-3">
-          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+        <div className="bg-[#EEF3FB] dark:bg-slate-900 rounded-xl border border-blue-200/80 p-2.5 space-y-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
             {[
-              { id: "compliances" as const, label: "Compliances", count: summary.compliances, icon: ShieldCheck },
-              { id: "upcoming" as const, label: "Upcoming", count: summary.upcoming, icon: Clock },
-              { id: "missed" as const, label: "Missed", count: summary.missed, icon: AlertTriangle },
-              { id: "analytics" as const, label: "Analytics", count: summary.analytics, icon: BarChart3 },
+              {
+                id: "compliances" as const,
+                label: "Compliances",
+                count: summary.compliances,
+                icon: ShieldCheck,
+                idle: "bg-white border-slate-200 border-l-4 border-l-[#102D78] text-[#102D78] hover:bg-[#EAF1FF]",
+                activeCls: "bg-[#102D78] text-white border-[#102D78] shadow-sm",
+                iconIdle: "text-[#102D78]",
+                badgeIdle: "bg-[#EAF1FF] text-[#102D78]",
+              },
+              {
+                id: "upcoming" as const,
+                label: "Upcoming",
+                count: summary.upcoming,
+                icon: Clock,
+                idle: "bg-amber-50/70 border-amber-200 border-l-4 border-l-amber-500 text-amber-900 hover:bg-amber-100/70",
+                activeCls: "bg-amber-600 text-white border-amber-600 shadow-sm",
+                iconIdle: "text-amber-600",
+                badgeIdle: "bg-white text-amber-800 border border-amber-200",
+              },
+              {
+                id: "missed" as const,
+                label: "Missed",
+                count: summary.missed,
+                icon: AlertTriangle,
+                idle: "bg-rose-50/70 border-rose-200 border-l-4 border-l-rose-500 text-rose-900 hover:bg-rose-100/70",
+                activeCls: "bg-rose-600 text-white border-rose-600 shadow-sm",
+                iconIdle: "text-rose-600",
+                badgeIdle: "bg-white text-rose-800 border border-rose-200",
+              },
+              {
+                id: "analytics" as const,
+                label: "Analytics",
+                count: summary.analytics,
+                icon: BarChart3,
+                idle: "bg-indigo-50/70 border-indigo-200 border-l-4 border-l-[#2457D6] text-[#102D78] hover:bg-indigo-100/70",
+                activeCls: "bg-[#2457D6] text-white border-[#2457D6] shadow-sm",
+                iconIdle: "text-[#2457D6]",
+                badgeIdle: "bg-white text-[#2457D6] border border-blue-200",
+              },
             ].map((t) => {
               const Icon = t.icon;
               const active = activeSummaryTab === t.id;
@@ -155,18 +197,16 @@ export default function AdminOverviewPage() {
                   type="button"
                   onClick={() => setActiveSummaryTab(active ? null : t.id)}
                   className={`flex items-center justify-between px-4 py-2.5 rounded-lg text-xs font-bold transition-all border ${
-                    active
-                      ? "bg-[#102D78] text-white border-[#102D78] shadow-xs"
-                      : "bg-[#F5F7FB] dark:bg-slate-800 text-[#102D78] dark:text-slate-200 border-[#E2E8F0] hover:bg-[#EAF1FF]"
+                    active ? t.activeCls : t.idle
                   }`}
                 >
                   <span className="inline-flex items-center gap-2">
-                    <Icon size={15} className={active ? "text-blue-200" : "text-[#2457D6]"} />
+                    <Icon size={15} className={active ? "text-white" : t.iconIdle} />
                     <span>{t.label}</span>
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
-                      active ? "bg-white/20 text-white" : "bg-white text-[#102D78] border border-[#E2E8F0]"
+                    className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums font-extrabold ${
+                      active ? "bg-white/20 text-white" : t.badgeIdle
                     }`}
                   >
                     {loading ? "—" : t.count}
@@ -305,10 +345,11 @@ export default function AdminOverviewPage() {
                 key={c.label}
                 type="button"
                 onClick={() => navigate(c.to)}
-                className="text-left bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-4 hover:border-[#2457D6]/50 hover:shadow-md transition-all group"
+                className={`relative overflow-hidden text-left ${c.cardTint} dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-4 hover:border-[#2457D6]/50 hover:shadow-md transition-all group`}
               >
-                <div className="flex items-center justify-between mb-2.5">
-                  <span className="p-2 rounded-lg bg-[#EAF1FF] text-[#102D78]">
+                <div className={`absolute inset-x-0 top-0 h-1 ${c.accent}`} />
+                <div className="flex items-center justify-between mb-2.5 pt-0.5">
+                  <span className={`p-2 rounded-lg ${c.iconBg}`}>
                     <Icon size={15} />
                   </span>
                   {c.trend ? (

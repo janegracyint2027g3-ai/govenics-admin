@@ -143,14 +143,25 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
     });
   };
   const [searchQuery, setSearchQuery] = useState("");
+  const [navFilter, setNavFilter] = useState("");
   const [searchOpen, setSearchOpen] = useState(false);
   const [showNotifs, setShowNotifs] = useState(false);
-  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>({
-    core: true,
-    intelligence: true,
-    governance: true,
-    system: true,
-  });
+
+  const activeGroupId = useMemo(() => {
+    const found = NAV_GROUPS.find((g) => g.items.some((i) => i.to === location.pathname));
+    return found?.id || "core";
+  }, [location.pathname]);
+
+  const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
+    core: activeGroupId === "core",
+    intelligence: activeGroupId === "intelligence",
+    governance: activeGroupId === "governance",
+    system: activeGroupId === "system",
+  }));
+
+  useEffect(() => {
+    setOpenGroups((prev) => ({ ...prev, [activeGroupId]: true }));
+  }, [activeGroupId]);
 
   const searchRef = useRef<HTMLDivElement>(null);
 
@@ -232,29 +243,59 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
           </button>
         </div>
 
-        <nav className="admin-sidebar-scroll flex-1 overflow-y-auto px-3 py-4 space-y-4">
+        {!collapsed && (
+          <div className="px-3 pt-3">
+            <div className="relative">
+              <Search size={13} className="absolute left-2.5 top-1/2 -translate-y-1/2 text-blue-200/70" />
+              <input
+                value={navFilter}
+                onChange={(e) => setNavFilter(e.target.value)}
+                placeholder="Filter menu..."
+                className="w-full pl-8 pr-3 py-1.5 rounded-lg bg-white/10 border border-white/15 text-[11px] text-white placeholder:text-blue-200/60 focus:outline-none focus:border-blue-300"
+              />
+            </div>
+          </div>
+        )}
+
+        <nav className="admin-sidebar-scroll flex-1 overflow-y-auto px-3 py-3 space-y-2">
           {NAV_GROUPS.map((group) => {
-            const visibleItems = group.items.filter((item) => hasPermission(item.perm));
+            const q = navFilter.trim().toLowerCase();
+            const visibleItems = group.items
+              .filter((item) => hasPermission(item.perm))
+              .filter((item) => !q || item.label.toLowerCase().includes(q));
             if (visibleItems.length === 0) return null;
-            const isOpen = openGroups[group.id] ?? true;
+            const isOpen = q ? true : openGroups[group.id] ?? false;
+            const hasActive = visibleItems.some((item) => location.pathname === item.to);
 
             return (
-              <div key={group.id}>
+              <div
+                key={group.id}
+                className={`rounded-xl border transition-colors ${
+                  !collapsed && hasActive
+                    ? "bg-white/[0.06] border-white/15"
+                    : "border-transparent"
+                }`}
+              >
                 {!collapsed && (
                   <button
                     type="button"
                     onClick={() => setOpenGroups((p) => ({ ...p, [group.id]: !isOpen }))}
-                    className="w-full px-3 mb-1.5 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-blue-200/70 hover:text-white transition-colors"
+                    className="w-full px-3 py-2 flex items-center justify-between text-[10px] font-bold uppercase tracking-widest text-blue-200/80 hover:text-white transition-colors"
                   >
                     <span>{group.label}</span>
-                    <ChevronDown
-                      size={12}
-                      className={`transition-transform ${isOpen ? "rotate-0" : "-rotate-90"}`}
-                    />
+                    <span className="flex items-center gap-1.5">
+                      <span className="px-1.5 py-0.5 rounded-full bg-white/10 text-[9px] text-blue-100 tabular-nums">
+                        {visibleItems.length}
+                      </span>
+                      <ChevronDown
+                        size={12}
+                        className={`transition-transform ${isOpen ? "rotate-0" : "-rotate-90"}`}
+                      />
+                    </span>
                   </button>
                 )}
                 {(collapsed || isOpen) && (
-                  <div className="space-y-0.5">
+                  <div className="px-1.5 pb-2 space-y-0.5">
                     {visibleItems.map((item) => {
                       const Icon = item.icon;
                       const active = location.pathname === item.to;
@@ -264,13 +305,13 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
                           to={item.to}
                           title={collapsed ? item.label : undefined}
                           onClick={() => setMobileOpen(false)}
-                          className={`flex items-center gap-3 px-3 py-2 rounded-lg text-xs font-medium transition-all ${
+                          className={`flex items-center gap-3 px-3 py-1.5 rounded-lg text-xs font-medium transition-all ${
                             active
                               ? "bg-[#2457D6] text-white font-semibold shadow-sm"
                               : "text-blue-100/85 hover:bg-white/10 hover:text-white"
                           }`}
                         >
-                          <Icon size={16} className="flex-shrink-0" />
+                          <Icon size={15} className="flex-shrink-0" />
                           {!collapsed && <span className="truncate">{item.label}</span>}
                         </Link>
                       );
