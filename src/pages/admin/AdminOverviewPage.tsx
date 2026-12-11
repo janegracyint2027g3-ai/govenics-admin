@@ -217,9 +217,9 @@ export default function AdminOverviewPage() {
           </div>
 
           {activeSummaryTab && (
-            <div className="border-t border-[#E2E8F0] pt-3 px-2 pb-1">
+            <div className="border-t border-blue-200/70 pt-3 px-2 pb-2 space-y-3">
               {activeSummaryTab === "analytics" ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 text-xs py-2">
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs py-2 bg-white dark:bg-slate-800 rounded-lg px-4 border border-blue-100">
                   <div className="text-slate-600">
                     30-Day Production Page Views: <strong className="text-[#102D78] tabular-nums">{summary.analytics}</strong> ·
                     CTA Interactions: <strong className="text-[#102D78] tabular-nums">{kpis.ctaInteractions ?? 0}</strong> ·
@@ -233,56 +233,144 @@ export default function AdminOverviewPage() {
                     Open Full Analytics →
                   </button>
                 </div>
-              ) : (
-                <div className="overflow-x-auto max-h-64 overflow-y-auto">
-                  <table className="w-full text-left text-xs">
-                    <thead>
-                      <tr>
-                        <th className="p-2.5">Compliance / Cycle</th>
-                        <th className="p-2.5">Organization</th>
-                        <th className="p-2.5">Category</th>
-                        <th className="p-2.5">Due Date</th>
-                        <th className="p-2.5">Status</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {summary.complianceItems
-                        .filter((item) =>
-                          activeSummaryTab === "compliances"
-                            ? true
-                            : activeSummaryTab === "upcoming"
-                            ? item.bucket === "upcoming"
-                            : item.bucket === "missed"
-                        )
-                        .slice(0, 25)
-                        .map((item, idx) => (
+              ) : activeSummaryTab === "compliances" ? (
+                <div className="bg-white dark:bg-slate-800 rounded-lg border border-blue-100 p-3 space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                    <span className="font-bold text-[#102D78]">
+                      All Registered Compliances by Organization &amp; Status ({summary.compliances})
+                    </span>
+                    <div className="flex items-center gap-3 text-[11px] font-semibold">
+                      <span className="text-emerald-700">
+                        Completed: {summary.complianceItems.filter((i) => i.bucket === "completed").length}
+                      </span>
+                      <span className="text-amber-700">Pending: {summary.upcoming}</span>
+                      <span className="text-rose-700">Overdue: {summary.missed}</span>
+                    </div>
+                  </div>
+                  <div className="overflow-x-auto max-h-64 overflow-y-auto">
+                    <table className="w-full text-left text-xs">
+                      <thead>
+                        <tr>
+                          <th className="p-2.5">Organization</th>
+                          <th className="p-2.5">Compliance / Rule</th>
+                          <th className="p-2.5">Category</th>
+                          <th className="p-2.5">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {summary.complianceItems.slice(0, 25).map((item, idx) => (
                           <tr key={item.id || idx}>
-                            <td className="p-2.5 font-semibold text-[#102D78]">{item.title}</td>
-                            <td className="p-2.5 text-slate-600">{item.company}</td>
+                            <td className="p-2.5 font-semibold text-slate-700">{item.company}</td>
+                            <td className="p-2.5 font-bold text-[#102D78]">{item.title}</td>
                             <td className="p-2.5 text-slate-500">{item.category}</td>
-                            <td className="p-2.5 font-medium">{item.dueDate}</td>
                             <td className="p-2.5">
-                              <span className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] text-[10px] font-bold">
+                              <span
+                                className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                  item.bucket === "completed"
+                                    ? "bg-emerald-50 text-emerald-700"
+                                    : item.bucket === "missed"
+                                    ? "bg-rose-50 text-rose-700"
+                                    : "bg-[#EAF1FF] text-[#102D78]"
+                                }`}
+                              >
                                 {item.status}
                               </span>
                             </td>
                           </tr>
                         ))}
-                      {summary.complianceItems.filter((item) =>
-                        activeSummaryTab === "compliances"
-                          ? true
-                          : activeSummaryTab === "upcoming"
-                          ? item.bucket === "upcoming"
-                          : item.bucket === "missed"
-                      ).length === 0 && (
+                      </tbody>
+                    </table>
+                  </div>
+                </div>
+              ) : (
+                <div
+                  className={`rounded-lg border p-3 space-y-2.5 ${
+                    activeSummaryTab === "missed"
+                      ? "bg-rose-50/40 border-rose-200"
+                      : "bg-amber-50/40 border-amber-200"
+                  }`}
+                >
+                  <div className="flex items-center justify-between text-xs">
+                    <span
+                      className={`font-bold ${
+                        activeSummaryTab === "missed" ? "text-rose-800" : "text-amber-800"
+                      }`}
+                    >
+                      {activeSummaryTab === "missed"
+                        ? `Overdue / Missed Deadlines (${summary.missed})`
+                        : `Upcoming Deadline Schedule — Sorted by Nearest Due Date (${summary.upcoming})`}
+                    </span>
+                  </div>
+                  <div className="overflow-x-auto max-h-64 overflow-y-auto bg-white dark:bg-slate-800 rounded-lg border border-slate-200/70">
+                    <table className="w-full text-left text-xs">
+                      <thead>
                         <tr>
-                          <td colSpan={5} className="p-4 text-center text-slate-400">
-                            No {activeSummaryTab} records found.
-                          </td>
+                          <th className="p-2.5">Due Date</th>
+                          <th className="p-2.5">Urgency</th>
+                          <th className="p-2.5">Compliance / Cycle</th>
+                          <th className="p-2.5">Organization</th>
+                          <th className="p-2.5">Status</th>
                         </tr>
-                      )}
-                    </tbody>
-                  </table>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {summary.complianceItems
+                          .filter((item) =>
+                            activeSummaryTab === "upcoming"
+                              ? item.bucket === "upcoming"
+                              : item.bucket === "missed"
+                          )
+                          .sort((a, b) => String(a.dueDate || "").localeCompare(String(b.dueDate || "")))
+                          .slice(0, 25)
+                          .map((item, idx) => {
+                            const dueMs = item.dueDate && item.dueDate !== "—" ? new Date(item.dueDate).getTime() : NaN;
+                            const diffDays = Number.isNaN(dueMs)
+                              ? null
+                              : Math.ceil((dueMs - Date.now()) / (1000 * 60 * 60 * 24));
+                            const urgencyLabel =
+                              diffDays === null
+                                ? "Scheduled"
+                                : diffDays < 0
+                                ? `${Math.abs(diffDays)}d overdue`
+                                : diffDays === 0
+                                ? "Due Today"
+                                : `In ${diffDays}d`;
+
+                            return (
+                              <tr key={item.id || idx}>
+                                <td className="p-2.5 font-bold tabular-nums text-slate-800">{item.dueDate}</td>
+                                <td className="p-2.5">
+                                  <span
+                                    className={`px-2 py-0.5 rounded-full text-[10px] font-bold tabular-nums ${
+                                      activeSummaryTab === "missed"
+                                        ? "bg-rose-100 text-rose-800"
+                                        : diffDays !== null && diffDays <= 7
+                                        ? "bg-amber-100 text-amber-800"
+                                        : "bg-blue-50 text-[#102D78]"
+                                    }`}
+                                  >
+                                    {urgencyLabel}
+                                  </span>
+                                </td>
+                                <td className="p-2.5 font-semibold text-[#102D78]">{item.title}</td>
+                                <td className="p-2.5 text-slate-600">{item.company}</td>
+                                <td className="p-2.5 text-slate-600">{item.status}</td>
+                              </tr>
+                            );
+                          })}
+                        {summary.complianceItems.filter((item) =>
+                          activeSummaryTab === "upcoming"
+                            ? item.bucket === "upcoming"
+                            : item.bucket === "missed"
+                        ).length === 0 && (
+                          <tr>
+                            <td colSpan={5} className="p-4 text-center text-slate-400">
+                              No {activeSummaryTab} records found.
+                            </td>
+                          </tr>
+                        )}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
               )}
             </div>
