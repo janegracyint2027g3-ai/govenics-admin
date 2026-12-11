@@ -355,16 +355,26 @@ export default async function handler(req, res) {
       const complianceItems = [];
 
       const todayIso = new Date().toISOString().slice(0, 10);
+      const companyNameById = new Map();
 
       // 1. Check Supabase tables (compliance_cycles, compliance_obligations, traffic_analytics, admin_notifications)
       if (supabase) {
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
-        const [cyclesRes, obRes, trafficRes, notifRes] = await Promise.all([
+        const [cyclesRes, obRes, trafficRes, notifRes, regsRes, orgsRes] = await Promise.all([
           supabase.from("compliance_cycles").select("id, company_id, period_label, status, due_date").limit(1000).then((r) => r, () => ({ data: null })),
           supabase.from("compliance_obligations").select("id, company_id, regulatory_name, legislation, status, due_date").limit(1000).then((r) => r, () => ({ data: null })),
           supabase.from("traffic_analytics").select("id, page_path, page_url, referrer, organization, ip_address").gte("created_at", thirtyDaysAgo).limit(2000).then((r) => r, () => ({ data: [] })),
           supabase.from("admin_notifications").select("*").order("created_at", { ascending: false }).limit(8).then((r) => r, () => ({ data: [] })),
+          supabase.from("registrations").select("user_id, company_name").limit(500).then((r) => r, () => ({ data: [] })),
+          supabase.from("organisations").select("company_id, company_name").limit(500).then((r) => r, () => ({ data: [] })),
         ]);
+
+        for (const rg of regsRes?.data || []) {
+          if (rg.user_id && rg.company_name) companyNameById.set(rg.user_id, rg.company_name);
+        }
+        for (const og of orgsRes?.data || []) {
+          if (og.company_id && og.company_name) companyNameById.set(og.company_id, og.company_name);
+        }
 
         const cycleRows = Array.isArray(cyclesRes?.data) ? cyclesRes.data : [];
         const obRows = Array.isArray(obRes?.data) ? obRes.data : [];
@@ -386,7 +396,7 @@ export default async function handler(req, res) {
             complianceItems.push({
               id: r.id,
               title: r.regulatory_name || r.period_label || "Compliance Cycle",
-              company: r.company_id || "Organization",
+              company: companyNameById.get(r.company_id) || r.company_id || "Organization",
               category: r.legislation || "Statutory Compliance",
               dueDate: due || "—",
               status: st || "Pending",
@@ -422,10 +432,17 @@ export default async function handler(req, res) {
               }
               if (complianceItems.length < 150) {
                 const rule = ruleMap.get(c.ruleId);
+                const cid = k.replace("govenics:periodicity:", "");
+                const resolvedOrg =
+                  c.entityName && c.entityName !== "Primary Organization"
+                    ? c.entityName
+                    : rule?.entityName && rule.entityName !== "Primary Organization"
+                    ? rule.entityName
+                    : companyNameById.get(cid) || store?.entities?.[0]?.entityName || "Registered Organization";
                 complianceItems.push({
                   id: c.id,
                   title: rule?.complianceName || c.periodLabel || "Compliance Cycle",
-                  company: c.entityName || rule?.entityName || k.replace("govenics:periodicity:", ""),
+                  company: resolvedOrg,
                   category: rule?.complianceCategory || rule?.periodicityType || "Periodicity",
                   dueDate: due || "—",
                   status: st || "Upcoming",
