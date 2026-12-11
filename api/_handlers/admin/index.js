@@ -342,6 +342,94 @@ export default async function handler(req, res) {
 
     const supabase = getSupabaseAdmin();
 
+    // ── 0. Live Header Banner Summary (Compliances, Upcoming, Missed, Analytics, Notifications)
+    if (pathname === "/api/admin/header-summary" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req);
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+
+      let compliances = 0;
+      let upcoming = 0;
+      let missed = 0;
+      let analytics = 0;
+      let notifications = [];
+
+      const todayIso = new Date().toISOString().slice(0, 10);
+
+      // 1. Check Supabase tables (compliance_cycles, compliance_obligations, traffic_analytics, admin_notifications)
+      if (supabase) {
+        const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
+        const [cyclesRes, obRes, trafficRes, notifRes] = await Promise.all([
+          supabase.from("compliance_cycles").select("id, status, due_date").limit(1000).then((r) => r, () => ({ data: null })),
+          supabase.from("compliance_obligations").select("id, status, due_date").limit(1000).then((r) => r, () => ({ data: null })),
+          supabase.from("traffic_analytics").select("id, page_path, page_url, referrer, organization, ip_address").gte("created_at", thirtyDaysAgo).limit(2000).then((r) => r, () => ({ data: [] })),
+          supabase.from("admin_notifications").select("*").order("created_at", { ascending: false }).limit(8).then((r) => r, () => ({ data: [] })),
+        ]);
+
+        const cycleRows = Array.isArray(cyclesRes?.data) ? cyclesRes.data : [];
+        const obRows = Array.isArray(obRes?.data) ? obRes.data : [];
+        const activeRows = cycleRows.length > 0 ? cycleRows : obRows;
+
+        for (const r of activeRows) {
+          compliances += 1;
+          const st = String(r.status || "");
+          const due = String(r.due_date || "").slice(0, 10);
+          if (st === "Overdue" || (due && due < todayIso && st !== "Completed" && st !== "Not Applicable")) {
+            missed += 1;
+          } else if (st !== "Completed" && st !== "Not Applicable") {
+            upcoming += 1;
+          }
+        }
+
+        const prodTraffic = (trafficRes?.data || []).filter((r) => !isLocalhost(r));
+        analytics = prodTraffic.length;
+        notifications = Array.isArray(notifRes?.data) ? notifRes.data : [];
+      }
+
+      // 2. If Supabase compliance tables had 0 rows, also check live Redis periodicity/checklist stores
+      if (compliances === 0) {
+        try {
+          const pKeys = (typeof redis.keys === "function" ? await redis.keys("govenics:periodicity:*") : []) || [];
+          for (const k of pKeys.slice(0, 50)) {
+            const raw = await redis.get(k);
+            const store = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null;
+            for (const c of store?.cycles || []) {
+              compliances += 1;
+              const st = String(c.status || "");
+              const due = String(c.dueDate || "").slice(0, 10);
+              if (st === "Overdue" || (due && due < todayIso && st !== "Completed" && st !== "Not Applicable")) {
+                missed += 1;
+              } else if (st !== "Completed" && st !== "Not Applicable") {
+                upcoming += 1;
+              }
+            }
+          }
+          if (compliances === 0) {
+            const cKeys = (typeof redis.keys === "function" ? await redis.keys("govenics:checklist:*") : []) || [];
+            for (const k of cKeys.slice(0, 50)) {
+              const raw = await redis.get(k);
+              const chk = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null;
+              for (const it of chk?.items || []) {
+                compliances += 1;
+                if (it.status === "Overdue") missed += 1;
+                else if (it.status !== "Completed" && it.status !== "Not Applicable") upcoming += 1;
+              }
+            }
+          }
+        } catch {
+          // Non-blocking Redis scan
+        }
+      }
+
+      return successResponse(res, {
+        compliances,
+        upcoming,
+        missed,
+        analytics,
+        notificationsCount: notifications.length,
+        notifications,
+      });
+    }
+
     // ── 1. Overview KPIs & Trends ───────────────────────────────────────────
     if (pathname === "/api/admin/overview" && req.method === "GET") {
       const auth = await verifyAdminRequest(req, "dashboard:view");

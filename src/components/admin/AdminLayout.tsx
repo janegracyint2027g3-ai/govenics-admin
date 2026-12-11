@@ -28,6 +28,9 @@ import {
   Activity,
   FileSpreadsheet,
   ShieldAlert,
+  ShieldCheck,
+  Clock,
+  AlertTriangle,
 } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 
@@ -82,9 +85,46 @@ interface AdminLayoutProps {
 }
 
 export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlobalSearch }) => {
-  const { admin, logout, hasPermission, mustChangePassword, changePassword } = useAdminAuth();
+  const { admin, adminFetch, logout, hasPermission, mustChangePassword, changePassword } = useAdminAuth();
   const location = useLocation();
   const navigate = useNavigate();
+
+  const [headerSummary, setHeaderSummary] = useState<{
+    compliances: number;
+    upcoming: number;
+    missed: number;
+    analytics: number;
+    notificationsCount: number;
+    notifications: any[];
+  }>({
+    compliances: 0,
+    upcoming: 0,
+    missed: 0,
+    analytics: 0,
+    notificationsCount: 0,
+    notifications: [],
+  });
+
+  useEffect(() => {
+    let active = true;
+    adminFetch("/api/admin/header-summary")
+      .then((r) => {
+        if (active && r.ok && r.data) {
+          setHeaderSummary({
+            compliances: r.data.compliances ?? 0,
+            upcoming: r.data.upcoming ?? 0,
+            missed: r.data.missed ?? 0,
+            analytics: r.data.analytics ?? 0,
+            notificationsCount: r.data.notificationsCount ?? 0,
+            notifications: Array.isArray(r.data.notifications) ? r.data.notifications : [],
+          });
+        }
+      })
+      .catch(() => {});
+    return () => {
+      active = false;
+    };
+  }, [location.pathname]);
 
   const [collapsed, setCollapsed] = useState(false);
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -292,7 +332,47 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex items-center gap-2">
+            {/* Live Real-Data Header Strip: Compliances, Upcoming, Missed, Analytics, Notification */}
+            <div className="hidden xl:flex items-center gap-1.5 mr-1">
+              <Link
+                to="/knowledge-library"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAF1FF] dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-[11px] font-bold text-[#102D78] dark:text-blue-200 hover:opacity-90"
+                title="Total Compliances"
+              >
+                <ShieldCheck size={12} className="text-[#2457D6]" />
+                <span>Compliances</span>
+                <span className="tabular-nums font-extrabold">{headerSummary.compliances}</span>
+              </Link>
+              <Link
+                to="/consultations"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-200 hover:opacity-90"
+                title="Upcoming Compliances"
+              >
+                <Clock size={12} />
+                <span>Upcoming</span>
+                <span className="tabular-nums font-extrabold">{headerSummary.upcoming}</span>
+              </Link>
+              <Link
+                to="/security"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-[11px] font-bold text-rose-700 dark:text-rose-200 hover:opacity-90"
+                title="Missed / Overdue Compliances"
+              >
+                <AlertTriangle size={12} />
+                <span>Missed</span>
+                <span className="tabular-nums font-extrabold">{headerSummary.missed}</span>
+              </Link>
+              <Link
+                to="/analytics"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:opacity-90"
+                title="30-Day Production Analytics Views"
+              >
+                <BarChart3 size={12} className="text-[#2457D6]" />
+                <span>Analytics</span>
+                <span className="tabular-nums font-extrabold">{headerSummary.analytics}</span>
+              </Link>
+            </div>
+
             {/* Global Admin Search & Module Jumper */}
             <div ref={searchRef} className="relative hidden md:block">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />
@@ -344,25 +424,45 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
             <div className="relative">
               <button
                 onClick={() => setShowNotifs(!showNotifs)}
-                className="p-2 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 relative"
+                className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-lg border border-[#E2E8F0] dark:border-slate-700 bg-white dark:bg-slate-800 hover:bg-slate-50 dark:hover:bg-slate-700 relative text-[11px] font-bold text-slate-700 dark:text-slate-200"
                 aria-label="Notifications"
               >
-                <Bell size={15} />
-                <span className="absolute top-1.5 right-1.5 w-1.5 h-1.5 rounded-full bg-[#2457D6]" />
+                <Bell size={14} className="text-[#2457D6]" />
+                <span className="hidden sm:inline">Notification</span>
+                <span className="px-1.5 py-0.5 rounded-full bg-[#2457D6] text-white text-[10px] tabular-nums">
+                  {headerSummary.notificationsCount}
+                </span>
               </button>
               {showNotifs && (
-                <div className="absolute right-0 mt-2 w-72 bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 rounded-xl shadow-lg p-3.5 text-xs z-50 space-y-2">
-                  <div className="font-bold text-[#102D78] dark:text-white">System Notifications</div>
-                  <div className="text-slate-500 leading-relaxed">
-                    Platform telemetry, Supabase RLS, and immutable audit logging are active.
+                <div className="absolute right-0 mt-2 w-80 bg-white dark:bg-slate-900 border border-[#E2E8F0] dark:border-slate-700 rounded-xl shadow-lg p-3.5 text-xs z-50 space-y-2">
+                  <div className="flex items-center justify-between">
+                    <span className="font-bold text-[#102D78] dark:text-blue-300">
+                      Notifications ({headerSummary.notificationsCount})
+                    </span>
+                    <Link
+                      to="/system-health"
+                      onClick={() => setShowNotifs(false)}
+                      className="text-[11px] text-[#2457D6] font-semibold hover:underline"
+                    >
+                      System Health →
+                    </Link>
                   </div>
-                  <Link
-                    to="/system-health"
-                    onClick={() => setShowNotifs(false)}
-                    className="inline-block text-[#2457D6] font-semibold hover:underline"
-                  >
-                    Inspect System Health →
-                  </Link>
+                  <div className="max-h-56 overflow-y-auto space-y-1.5">
+                    {headerSummary.notifications.length === 0 ? (
+                      <div className="text-slate-500 py-2">No notifications recorded in database.</div>
+                    ) : (
+                      headerSummary.notifications.map((n: any, idx: number) => (
+                        <div key={n.id || idx} className="p-2 rounded-lg bg-[#F5F7FB] dark:bg-slate-800 border border-[#E2E8F0] dark:border-slate-700">
+                          <div className="font-semibold text-slate-800 dark:text-slate-100">
+                            {n.title || n.action || "System Alert"}
+                          </div>
+                          <div className="text-[11px] text-slate-500 dark:text-slate-400">
+                            {n.message || n.description || ""}
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
                 </div>
               )}
             </div>
