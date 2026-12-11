@@ -352,6 +352,7 @@ export default async function handler(req, res) {
       let missed = 0;
       let analytics = 0;
       let notifications = [];
+      const complianceItems = [];
 
       const todayIso = new Date().toISOString().slice(0, 10);
 
@@ -359,8 +360,8 @@ export default async function handler(req, res) {
       if (supabase) {
         const thirtyDaysAgo = new Date(Date.now() - 30 * 24 * 60 * 60 * 1000).toISOString();
         const [cyclesRes, obRes, trafficRes, notifRes] = await Promise.all([
-          supabase.from("compliance_cycles").select("id, status, due_date").limit(1000).then((r) => r, () => ({ data: null })),
-          supabase.from("compliance_obligations").select("id, status, due_date").limit(1000).then((r) => r, () => ({ data: null })),
+          supabase.from("compliance_cycles").select("id, company_id, period_label, status, due_date").limit(1000).then((r) => r, () => ({ data: null })),
+          supabase.from("compliance_obligations").select("id, company_id, regulatory_name, legislation, status, due_date").limit(1000).then((r) => r, () => ({ data: null })),
           supabase.from("traffic_analytics").select("id, page_path, page_url, referrer, organization, ip_address").gte("created_at", thirtyDaysAgo).limit(2000).then((r) => r, () => ({ data: [] })),
           supabase.from("admin_notifications").select("*").order("created_at", { ascending: false }).limit(8).then((r) => r, () => ({ data: [] })),
         ]);
@@ -373,10 +374,24 @@ export default async function handler(req, res) {
           compliances += 1;
           const st = String(r.status || "");
           const due = String(r.due_date || "").slice(0, 10);
+          let bucket = "completed";
           if (st === "Overdue" || (due && due < todayIso && st !== "Completed" && st !== "Not Applicable")) {
             missed += 1;
+            bucket = "missed";
           } else if (st !== "Completed" && st !== "Not Applicable") {
             upcoming += 1;
+            bucket = "upcoming";
+          }
+          if (complianceItems.length < 150) {
+            complianceItems.push({
+              id: r.id,
+              title: r.regulatory_name || r.period_label || "Compliance Cycle",
+              company: r.company_id || "Organization",
+              category: r.legislation || "Statutory Compliance",
+              dueDate: due || "—",
+              status: st || "Pending",
+              bucket,
+            });
           }
         }
 
@@ -392,14 +407,30 @@ export default async function handler(req, res) {
           for (const k of pKeys.slice(0, 50)) {
             const raw = await redis.get(k);
             const store = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null;
+            const ruleMap = new Map((store?.rules || []).map((r) => [r.id, r]));
             for (const c of store?.cycles || []) {
               compliances += 1;
               const st = String(c.status || "");
               const due = String(c.dueDate || "").slice(0, 10);
+              let bucket = "completed";
               if (st === "Overdue" || (due && due < todayIso && st !== "Completed" && st !== "Not Applicable")) {
                 missed += 1;
+                bucket = "missed";
               } else if (st !== "Completed" && st !== "Not Applicable") {
                 upcoming += 1;
+                bucket = "upcoming";
+              }
+              if (complianceItems.length < 150) {
+                const rule = ruleMap.get(c.ruleId);
+                complianceItems.push({
+                  id: c.id,
+                  title: rule?.complianceName || c.periodLabel || "Compliance Cycle",
+                  company: c.entityName || rule?.entityName || k.replace("govenics:periodicity:", ""),
+                  category: rule?.complianceCategory || rule?.periodicityType || "Periodicity",
+                  dueDate: due || "—",
+                  status: st || "Upcoming",
+                  bucket,
+                });
               }
             }
           }
@@ -410,8 +441,20 @@ export default async function handler(req, res) {
               const chk = raw ? (typeof raw === "string" ? JSON.parse(raw) : raw) : null;
               for (const it of chk?.items || []) {
                 compliances += 1;
-                if (it.status === "Overdue") missed += 1;
-                else if (it.status !== "Completed" && it.status !== "Not Applicable") upcoming += 1;
+                let bucket = "completed";
+                if (it.status === "Overdue") { missed += 1; bucket = "missed"; }
+                else if (it.status !== "Completed" && it.status !== "Not Applicable") { upcoming += 1; bucket = "upcoming"; }
+                if (complianceItems.length < 150) {
+                  complianceItems.push({
+                    id: it.ruleId,
+                    title: it.title,
+                    company: chk?.companyName || k.replace("govenics:checklist:", ""),
+                    category: it.category || "Checklist",
+                    dueDate: it.internalDeadline || it.deadline || "—",
+                    status: it.status || "Not Started",
+                    bucket,
+                  });
+                }
               }
             }
           }
@@ -425,6 +468,7 @@ export default async function handler(req, res) {
         upcoming,
         missed,
         analytics,
+        complianceItems,
         notificationsCount: notifications.length,
         notifications,
       });

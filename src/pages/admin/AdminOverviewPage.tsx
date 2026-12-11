@@ -28,7 +28,14 @@ export default function AdminOverviewPage() {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [data, setData] = useState<any>(null);
-  const [summary, setSummary] = useState({ compliances: 0, upcoming: 0, missed: 0, analytics: 0 });
+  const [summary, setSummary] = useState<{
+    compliances: number;
+    upcoming: number;
+    missed: number;
+    analytics: number;
+    complianceItems: any[];
+  }>({ compliances: 0, upcoming: 0, missed: 0, analytics: 0, complianceItems: [] });
+  const [activeSummaryTab, setActiveSummaryTab] = useState<"compliances" | "upcoming" | "missed" | "analytics" | null>(null);
   const [loading, setLoading] = useState(true);
   const [lastRefreshed, setLastRefreshed] = useState<string>("");
 
@@ -53,6 +60,7 @@ export default function AdminOverviewPage() {
         upcoming: sRes.data.upcoming ?? 0,
         missed: sRes.data.missed ?? 0,
         analytics: sRes.data.analytics ?? 0,
+        complianceItems: Array.isArray(sRes.data.complianceItems) ? sRes.data.complianceItems : [],
       });
     }
     setLoading(false);
@@ -130,59 +138,115 @@ export default function AdminOverviewPage() {
           </div>
         </div>
 
-        {/* Live Compliance & Analytics Strip (Between Welcome & Filter Bar) */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <button
-            type="button"
-            onClick={() => navigate("/knowledge-library")}
-            className="text-left bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 hover:border-[#2457D6]/50 transition-all flex items-center justify-between"
-          >
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Compliances</div>
-              <div className="text-2xl font-bold text-[#102D78] mt-1 tabular-nums">{loading ? "—" : summary.compliances}</div>
-              <div className="text-[11px] text-slate-400 mt-0.5">Active obligations &amp; cycles</div>
-            </div>
-            <span className="p-2.5 rounded-xl bg-[#EAF1FF] text-[#102D78]"><ShieldCheck size={18} /></span>
-          </button>
+        {/* Live Compliance, Upcoming, Missed & Analytics Tabs (Between Welcome & Filter Bar) */}
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-2 space-y-3">
+          <div className="grid grid-cols-2 lg:grid-cols-4 gap-2">
+            {[
+              { id: "compliances" as const, label: "Compliances", count: summary.compliances, icon: ShieldCheck },
+              { id: "upcoming" as const, label: "Upcoming", count: summary.upcoming, icon: Clock },
+              { id: "missed" as const, label: "Missed", count: summary.missed, icon: AlertTriangle },
+              { id: "analytics" as const, label: "Analytics", count: summary.analytics, icon: BarChart3 },
+            ].map((t) => {
+              const Icon = t.icon;
+              const active = activeSummaryTab === t.id;
+              return (
+                <button
+                  key={t.id}
+                  type="button"
+                  onClick={() => setActiveSummaryTab(active ? null : t.id)}
+                  className={`flex items-center justify-between px-4 py-2.5 rounded-lg text-xs font-bold transition-all border ${
+                    active
+                      ? "bg-[#102D78] text-white border-[#102D78] shadow-xs"
+                      : "bg-[#F5F7FB] dark:bg-slate-800 text-[#102D78] dark:text-slate-200 border-[#E2E8F0] hover:bg-[#EAF1FF]"
+                  }`}
+                >
+                  <span className="inline-flex items-center gap-2">
+                    <Icon size={15} className={active ? "text-blue-200" : "text-[#2457D6]"} />
+                    <span>{t.label}</span>
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums ${
+                      active ? "bg-white/20 text-white" : "bg-white text-[#102D78] border border-[#E2E8F0]"
+                    }`}
+                  >
+                    {loading ? "—" : t.count}
+                  </span>
+                </button>
+              );
+            })}
+          </div>
 
-          <button
-            type="button"
-            onClick={() => navigate("/consultations")}
-            className="text-left bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 hover:border-amber-300 transition-all flex items-center justify-between"
-          >
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700">Upcoming</div>
-              <div className="text-2xl font-bold text-amber-700 mt-1 tabular-nums">{loading ? "—" : summary.upcoming}</div>
-              <div className="text-[11px] text-slate-400 mt-0.5">Pending due obligations</div>
+          {activeSummaryTab && (
+            <div className="border-t border-[#E2E8F0] pt-3 px-2 pb-1">
+              {activeSummaryTab === "analytics" ? (
+                <div className="flex flex-wrap items-center justify-between gap-3 text-xs py-2">
+                  <div className="text-slate-600">
+                    30-Day Production Page Views: <strong className="text-[#102D78] tabular-nums">{summary.analytics}</strong> ·
+                    CTA Interactions: <strong className="text-[#102D78] tabular-nums">{kpis.ctaInteractions ?? 0}</strong> ·
+                    Top Page: <strong className="text-[#102D78]">{topPageName}</strong>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => navigate("/analytics")}
+                    className="px-3 py-1.5 rounded-lg bg-[#2457D6] text-white font-semibold hover:bg-[#102D78]"
+                  >
+                    Open Full Analytics →
+                  </button>
+                </div>
+              ) : (
+                <div className="overflow-x-auto max-h-64 overflow-y-auto">
+                  <table className="w-full text-left text-xs">
+                    <thead>
+                      <tr>
+                        <th className="p-2.5">Compliance / Cycle</th>
+                        <th className="p-2.5">Organization</th>
+                        <th className="p-2.5">Category</th>
+                        <th className="p-2.5">Due Date</th>
+                        <th className="p-2.5">Status</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-100">
+                      {summary.complianceItems
+                        .filter((item) =>
+                          activeSummaryTab === "compliances"
+                            ? true
+                            : activeSummaryTab === "upcoming"
+                            ? item.bucket === "upcoming"
+                            : item.bucket === "missed"
+                        )
+                        .slice(0, 25)
+                        .map((item, idx) => (
+                          <tr key={item.id || idx}>
+                            <td className="p-2.5 font-semibold text-[#102D78]">{item.title}</td>
+                            <td className="p-2.5 text-slate-600">{item.company}</td>
+                            <td className="p-2.5 text-slate-500">{item.category}</td>
+                            <td className="p-2.5 font-medium">{item.dueDate}</td>
+                            <td className="p-2.5">
+                              <span className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] text-[10px] font-bold">
+                                {item.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      {summary.complianceItems.filter((item) =>
+                        activeSummaryTab === "compliances"
+                          ? true
+                          : activeSummaryTab === "upcoming"
+                          ? item.bucket === "upcoming"
+                          : item.bucket === "missed"
+                      ).length === 0 && (
+                        <tr>
+                          <td colSpan={5} className="p-4 text-center text-slate-400">
+                            No {activeSummaryTab} records found.
+                          </td>
+                        </tr>
+                      )}
+                    </tbody>
+                  </table>
+                </div>
+              )}
             </div>
-            <span className="p-2.5 rounded-xl bg-amber-50 text-amber-700"><Clock size={18} /></span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate("/security")}
-            className="text-left bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 hover:border-rose-300 transition-all flex items-center justify-between"
-          >
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-rose-700">Missed</div>
-              <div className="text-2xl font-bold text-rose-700 mt-1 tabular-nums">{loading ? "—" : summary.missed}</div>
-              <div className="text-[11px] text-slate-400 mt-0.5">Overdue obligations</div>
-            </div>
-            <span className="p-2.5 rounded-xl bg-rose-50 text-rose-700"><AlertTriangle size={18} /></span>
-          </button>
-
-          <button
-            type="button"
-            onClick={() => navigate("/analytics")}
-            className="text-left bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 hover:border-[#2457D6]/50 transition-all flex items-center justify-between"
-          >
-            <div>
-              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Analytics</div>
-              <div className="text-2xl font-bold text-[#102D78] mt-1 tabular-nums">{loading ? "—" : summary.analytics}</div>
-              <div className="text-[11px] text-slate-400 mt-0.5">30d production page views</div>
-            </div>
-            <span className="p-2.5 rounded-xl bg-[#EAF1FF] text-[#2457D6]"><BarChart3 size={18} /></span>
-          </button>
+          )}
         </div>
 
         {/* Quick Actions & Filter Bar */}
