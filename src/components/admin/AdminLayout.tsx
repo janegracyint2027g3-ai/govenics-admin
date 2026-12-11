@@ -28,9 +28,6 @@ import {
   Activity,
   FileSpreadsheet,
   ShieldAlert,
-  ShieldCheck,
-  Clock,
-  AlertTriangle,
 } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 
@@ -332,47 +329,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
             </div>
           </div>
 
-          <div className="flex items-center gap-2">
-            {/* Live Real-Data Header Strip: Compliances, Upcoming, Missed, Analytics, Notification */}
-            <div className="hidden xl:flex items-center gap-1.5 mr-1">
-              <Link
-                to="/knowledge-library"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-[#EAF1FF] dark:bg-blue-950/60 border border-blue-200 dark:border-blue-800 text-[11px] font-bold text-[#102D78] dark:text-blue-200 hover:opacity-90"
-                title="Total Compliances"
-              >
-                <ShieldCheck size={12} className="text-[#2457D6]" />
-                <span>Compliances</span>
-                <span className="tabular-nums font-extrabold">{headerSummary.compliances}</span>
-              </Link>
-              <Link
-                to="/consultations"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-800 text-[11px] font-bold text-amber-800 dark:text-amber-200 hover:opacity-90"
-                title="Upcoming Compliances"
-              >
-                <Clock size={12} />
-                <span>Upcoming</span>
-                <span className="tabular-nums font-extrabold">{headerSummary.upcoming}</span>
-              </Link>
-              <Link
-                to="/security"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-rose-50 dark:bg-rose-950/40 border border-rose-200 dark:border-rose-800 text-[11px] font-bold text-rose-700 dark:text-rose-200 hover:opacity-90"
-                title="Missed / Overdue Compliances"
-              >
-                <AlertTriangle size={12} />
-                <span>Missed</span>
-                <span className="tabular-nums font-extrabold">{headerSummary.missed}</span>
-              </Link>
-              <Link
-                to="/analytics"
-                className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-100 dark:bg-slate-800 border border-slate-200 dark:border-slate-700 text-[11px] font-bold text-slate-700 dark:text-slate-200 hover:opacity-90"
-                title="30-Day Production Analytics Views"
-              >
-                <BarChart3 size={12} className="text-[#2457D6]" />
-                <span>Analytics</span>
-                <span className="tabular-nums font-extrabold">{headerSummary.analytics}</span>
-              </Link>
-            </div>
-
+          <div className="flex items-center gap-2.5">
             {/* Global Admin Search & Module Jumper */}
             <div ref={searchRef} className="relative hidden md:block">
               <Search size={14} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" />

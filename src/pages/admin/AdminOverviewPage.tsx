@@ -6,7 +6,7 @@ import { useAdminAuth } from "@/context/AdminAuthContext";
 import {
   RefreshCw, Users, ShieldCheck, UserCheck, UserX, KeyRound,
   Target, CalendarCheck, FileText, Eye, MousePointerClick, Globe,
-  UserPlus, FileSpreadsheet, ArrowUpRight, Sparkles, Activity,
+  UserPlus, FileSpreadsheet, ArrowUpRight, Sparkles, Activity, Clock, AlertTriangle, BarChart3,
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar, LineChart, Line,
@@ -28,6 +28,7 @@ export default function AdminOverviewPage() {
   const [fromDate, setFromDate] = useState("");
   const [toDate, setToDate] = useState("");
   const [data, setData] = useState<any>(null);
+  const [summary, setSummary] = useState({ compliances: 0, upcoming: 0, missed: 0, analytics: 0 });
   const [loading, setLoading] = useState(true);
   const [lastRefreshed, setLastRefreshed] = useState<string>("");
 
@@ -38,10 +39,21 @@ export default function AdminOverviewPage() {
       qs.set("from", fromDate);
       qs.set("to", toDate);
     }
-    const r = await adminFetch(`/api/admin/overview?${qs.toString()}`);
+    const [r, sRes] = await Promise.all([
+      adminFetch(`/api/admin/overview?${qs.toString()}`),
+      adminFetch("/api/admin/header-summary"),
+    ]);
     if (r.ok && r.data) {
       setData(r.data);
       setLastRefreshed(new Date().toLocaleTimeString());
+    }
+    if (sRes.ok && sRes.data) {
+      setSummary({
+        compliances: sRes.data.compliances ?? 0,
+        upcoming: sRes.data.upcoming ?? 0,
+        missed: sRes.data.missed ?? 0,
+        analytics: sRes.data.analytics ?? 0,
+      });
     }
     setLoading(false);
   };
@@ -116,6 +128,61 @@ export default function AdminOverviewPage() {
               <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Refresh Live Data
             </button>
           </div>
+        </div>
+
+        {/* Live Compliance & Analytics Strip (Between Welcome & Filter Bar) */}
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+          <button
+            type="button"
+            onClick={() => navigate("/knowledge-library")}
+            className="text-left bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 hover:border-[#2457D6]/50 transition-all flex items-center justify-between"
+          >
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Compliances</div>
+              <div className="text-2xl font-bold text-[#102D78] mt-1 tabular-nums">{loading ? "—" : summary.compliances}</div>
+              <div className="text-[11px] text-slate-400 mt-0.5">Active obligations &amp; cycles</div>
+            </div>
+            <span className="p-2.5 rounded-xl bg-[#EAF1FF] text-[#102D78]"><ShieldCheck size={18} /></span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/consultations")}
+            className="text-left bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 hover:border-amber-300 transition-all flex items-center justify-between"
+          >
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-amber-700">Upcoming</div>
+              <div className="text-2xl font-bold text-amber-700 mt-1 tabular-nums">{loading ? "—" : summary.upcoming}</div>
+              <div className="text-[11px] text-slate-400 mt-0.5">Pending due obligations</div>
+            </div>
+            <span className="p-2.5 rounded-xl bg-amber-50 text-amber-700"><Clock size={18} /></span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/security")}
+            className="text-left bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 hover:border-rose-300 transition-all flex items-center justify-between"
+          >
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-rose-700">Missed</div>
+              <div className="text-2xl font-bold text-rose-700 mt-1 tabular-nums">{loading ? "—" : summary.missed}</div>
+              <div className="text-[11px] text-slate-400 mt-0.5">Overdue obligations</div>
+            </div>
+            <span className="p-2.5 rounded-xl bg-rose-50 text-rose-700"><AlertTriangle size={18} /></span>
+          </button>
+
+          <button
+            type="button"
+            onClick={() => navigate("/analytics")}
+            className="text-left bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 hover:border-[#2457D6]/50 transition-all flex items-center justify-between"
+          >
+            <div>
+              <div className="text-[11px] font-bold uppercase tracking-wider text-slate-500">Analytics</div>
+              <div className="text-2xl font-bold text-[#102D78] mt-1 tabular-nums">{loading ? "—" : summary.analytics}</div>
+              <div className="text-[11px] text-slate-400 mt-0.5">30d production page views</div>
+            </div>
+            <span className="p-2.5 rounded-xl bg-[#EAF1FF] text-[#2457D6]"><BarChart3 size={18} /></span>
+          </button>
         </div>
 
         {/* Quick Actions & Filter Bar */}
