@@ -354,6 +354,31 @@ export default async function handler(req, res) {
       let notifications = [];
       const complianceItems = [];
 
+      const isRawId = (v = "") =>
+        /^[0-9a-f]{8}-[0-9a-f]{4}-/i.test(v) ||
+        /^(cmp|usr|org|ent)[_-][a-z0-9_-]{8,}$/i.test(v) ||
+        (v.length > 24 && !/\s/.test(v));
+
+      const resolveCompanyLabel = async (cid, fallbackName = "") => {
+        if (fallbackName && fallbackName !== "Primary Organization" && !isRawId(fallbackName)) {
+          return fallbackName;
+        }
+        if (cid && companyNameById.has(cid)) {
+          return companyNameById.get(cid);
+        }
+        if (cid) {
+          try {
+            const cRaw = await redis.get(`govenics:company:${cid}`);
+            const cObj = cRaw ? (typeof cRaw === "string" ? JSON.parse(cRaw) : cRaw) : null;
+            if (cObj?.companyName && !isRawId(cObj.companyName)) {
+              companyNameById.set(cid, cObj.companyName);
+              return cObj.companyName;
+            }
+          } catch { /* ignore */ }
+        }
+        return "Registered Enterprise";
+      };
+
       const todayIso = new Date().toISOString().slice(0, 10);
       const companyNameById = new Map();
 
@@ -396,7 +421,7 @@ export default async function handler(req, res) {
             complianceItems.push({
               id: r.id,
               title: r.regulatory_name || r.period_label || "Compliance Cycle",
-              company: companyNameById.get(r.company_id) || r.company_id || "Organization",
+              company: await resolveCompanyLabel(r.company_id),
               category: r.legislation || "Statutory Compliance",
               dueDate: due || "—",
               status: st || "Pending",
@@ -433,12 +458,10 @@ export default async function handler(req, res) {
               if (complianceItems.length < 150) {
                 const rule = ruleMap.get(c.ruleId);
                 const cid = k.replace("govenics:periodicity:", "");
-                const resolvedOrg =
-                  c.entityName && c.entityName !== "Primary Organization"
-                    ? c.entityName
-                    : rule?.entityName && rule.entityName !== "Primary Organization"
-                    ? rule.entityName
-                    : companyNameById.get(cid) || store?.entities?.[0]?.entityName || "Registered Organization";
+                const resolvedOrg = await resolveCompanyLabel(
+                  cid,
+                  c.entityName || rule?.entityName || store?.entities?.[0]?.entityName || ""
+                );
                 complianceItems.push({
                   id: c.id,
                   title: rule?.complianceName || c.periodLabel || "Compliance Cycle",
@@ -462,10 +485,11 @@ export default async function handler(req, res) {
                 if (it.status === "Overdue") { missed += 1; bucket = "missed"; }
                 else if (it.status !== "Completed" && it.status !== "Not Applicable") { upcoming += 1; bucket = "upcoming"; }
                 if (complianceItems.length < 150) {
+                  const cid = k.replace("govenics:checklist:", "");
                   complianceItems.push({
                     id: it.ruleId,
                     title: it.title,
-                    company: chk?.companyName || k.replace("govenics:checklist:", ""),
+                    company: await resolveCompanyLabel(cid, chk?.companyName || ""),
                     category: it.category || "Checklist",
                     dueDate: it.internalDeadline || it.deadline || "—",
                     status: it.status || "Not Started",
