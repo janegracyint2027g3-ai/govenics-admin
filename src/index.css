@@ -167,3 +167,100 @@
 .dark .admin-main .recharts-cartesian-grid line {
   stroke: #334155;
 }
+
+/* ============================================================================
+   INTERACTIVE STAT CARDS & TABS ANIMATIONS
+   ============================================================================ */
+
+@keyframes adminCardEnter {
+  from {
+    opacity: 0;
+    transform: translateY(10px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.admin-stat-card {
+  position: relative;
+  overflow: hidden;
+  animation: adminCardEnter 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition:
+    transform 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.24s cubic-bezier(0.16, 1, 0.3, 1),
+    border-color 0.24s ease;
+}
+
+.admin-stat-card::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(255, 255, 255, 0.45) 48%,
+    transparent 75%
+  );
+  transform: translateX(-120%);
+  transition: transform 0.65s cubic-bezier(0.16, 1, 0.3, 1);
+  pointer-events: none;
+}
+
+.admin-stat-card:hover {
+  transform: translateY(-4px);
+  box-shadow:
+    0 14px 28px -10px rgba(16, 45, 120, 0.16),
+    0 4px 12px -4px rgba(36, 87, 214, 0.1);
+}
+
+.admin-stat-card:hover::after {
+  transform: translateX(120%);
+}
+
+.admin-stat-card:active {
+  transform: translateY(-1px) scale(0.985);
+}
+
+.dark .admin-main .admin-stat-card::after {
+  background: linear-gradient(
+    115deg,
+    transparent 20%,
+    rgba(147, 197, 253, 0.08) 48%,
+    transparent 75%
+  );
+}
+
+.dark .admin-main .admin-stat-card:hover {
+  box-shadow: 0 14px 28px -10px rgba(36, 87, 214, 0.35);
+}
+
+.admin-summary-tab {
+  animation: adminCardEnter 0.32s cubic-bezier(0.16, 1, 0.3, 1) both;
+  transition:
+    transform 0.2s cubic-bezier(0.16, 1, 0.3, 1),
+    box-shadow 0.2s ease,
+    background-color 0.2s ease,
+    border-color 0.2s ease;
+}
+
+.admin-summary-tab:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 8px 18px -6px rgba(16, 45, 120, 0.14);
+}
+
+.admin-summary-tab:active {
+  transform: translateY(0) scale(0.985);
+}
+
+/* Also apply subtle interactive lift to stat cards on other Admin sub-pages */
+.admin-main .grid > div.rounded-xl.p-4 {
+  transition: transform 0.22s cubic-bezier(0.16, 1, 0.3, 1), box-shadow 0.22s ease, border-color 0.22s ease;
+}
+
+.admin-main .grid > div.rounded-xl.p-4:hover {
+  transform: translateY(-3px);
+  border-color: rgba(36, 87, 214, 0.45);
+  box-shadow: 0 10px 22px -8px rgba(16, 45, 120, 0.14);
+}

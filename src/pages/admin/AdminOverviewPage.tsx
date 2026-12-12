@@ -188,7 +188,7 @@ export default function AdminOverviewPage() {
                 iconIdle: "text-[#2457D6]",
                 badgeIdle: "bg-white text-[#2457D6] border border-blue-200",
               },
-            ].map((t) => {
+            ].map((t, idx) => {
               const Icon = t.icon;
               const active = activeSummaryTab === t.id;
               return (
@@ -196,16 +196,17 @@ export default function AdminOverviewPage() {
                   key={t.id}
                   type="button"
                   onClick={() => setActiveSummaryTab(active ? null : t.id)}
-                  className={`flex items-center justify-between px-4 py-2.5 rounded-lg text-xs font-bold transition-all border ${
+                  style={{ animationDelay: `${idx * 50}ms` }}
+                  className={`admin-summary-tab group flex items-center justify-between px-4 py-2.5 rounded-lg text-xs font-bold border ${
                     active ? t.activeCls : t.idle
                   }`}
                 >
                   <span className="inline-flex items-center gap-2">
-                    <Icon size={15} className={active ? "text-white" : t.iconIdle} />
+                    <Icon size={15} className={`transition-transform duration-200 group-hover:scale-110 ${active ? "text-white" : t.iconIdle}`} />
                     <span>{t.label}</span>
                   </span>
                   <span
-                    className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums font-extrabold ${
+                    className={`px-2 py-0.5 rounded-full text-[11px] tabular-nums font-extrabold transition-transform duration-200 group-hover:scale-105 ${
                       active ? "bg-white/20 text-white" : t.badgeIdle
                     }`}
                   >
@@ -426,29 +427,30 @@ export default function AdminOverviewPage() {
 
         {/* 10 Click-to-Drill-Down KPI Cards */}
         <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
-          {kpiCards.map((c) => {
+          {kpiCards.map((c, idx) => {
             const Icon = c.icon;
             return (
               <button
                 key={c.label}
                 type="button"
                 onClick={() => navigate(c.to)}
-                className={`relative overflow-hidden text-left ${c.cardTint} dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-4 hover:border-[#2457D6]/50 hover:shadow-md transition-all group`}
+                style={{ animationDelay: `${idx * 45}ms` }}
+                className={`admin-stat-card text-left ${c.cardTint} dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-4 hover:border-[#2457D6]/60 group`}
               >
-                <div className={`absolute inset-x-0 top-0 h-1 ${c.accent}`} />
+                <div className={`absolute inset-x-0 top-0 h-1 ${c.accent} transition-all duration-300 group-hover:h-1.5`} />
                 <div className="flex items-center justify-between mb-2.5 pt-0.5">
-                  <span className={`p-2 rounded-lg ${c.iconBg}`}>
+                  <span className={`p-2 rounded-lg ${c.iconBg} transition-transform duration-200 group-hover:scale-110 group-hover:-rotate-3`}>
                     <Icon size={15} />
                   </span>
                   {c.trend ? (
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#2457D6] tabular-nums">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#2457D6] tabular-nums transition-transform duration-200 group-hover:scale-105">
                       {c.trend}
                     </span>
                   ) : (
-                    <ArrowUpRight size={14} className="text-slate-300 group-hover:text-[#2457D6] transition-colors" />
+                    <ArrowUpRight size={14} className="text-slate-300 group-hover:text-[#2457D6] group-hover:translate-x-0.5 group-hover:-translate-y-0.5 transition-all duration-200" />
                   )}
                 </div>
-                <div className="text-2xl font-bold text-[#102D78] dark:text-blue-400 tabular-nums">
+                <div className="text-2xl font-bold text-[#102D78] dark:text-blue-400 tabular-nums transition-colors">
                   {loading ? "—" : c.value}
                 </div>
                 <div className="text-xs font-medium text-slate-600 dark:text-slate-300 mt-0.5">{c.label}</div>
