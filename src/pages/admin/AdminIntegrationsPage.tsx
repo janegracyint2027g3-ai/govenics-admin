@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { RefreshCw, CheckCircle2, AlertCircle, Plug, ShieldCheck, ExternalLink, Clock } from "lucide-react";
-import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
+import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip, BarChart, Bar, XAxis, YAxis, CartesianGrid } from "recharts";
 
 const COLORS = ["#102D78", "#2457D6", "#F59E0B", "#EF4444"];
 
@@ -25,19 +25,42 @@ export default function AdminIntegrationsPage() {
   const [integrations, setIntegrations] = useState<any[]>([]);
   const [jiraState, setJiraState] = useState<JiraTestState | null>(null);
   const [jiraTesting, setJiraTesting] = useState(false);
+  const [jiraAuto, setJiraAuto] = useState<any>(null);
+  const [jiraSyncing, setJiraSyncing] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
     setLoading(true);
-    const r = await adminFetch("/api/admin/integrations");
+    const [r, autoRes] = await Promise.all([
+      adminFetch("/api/admin/integrations"),
+      adminFetch("/api/admin/integrations/jira-automation"),
+    ]);
     if (r.ok && r.data) {
       setIntegrations(r.data.integrations || []);
       if (r.data.jiraStatus) setJiraState(r.data.jiraStatus);
+    }
+    if (autoRes.ok && autoRes.data) {
+      setJiraAuto(autoRes.data);
     }
     setLoading(false);
   };
 
   useEffect(() => { load(); }, []);
+
+  const handleSyncJiraStatus = async () => {
+    setJiraSyncing(true);
+    try {
+      await adminFetch("/api/admin/integrations/jira-sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      const autoRes = await adminFetch("/api/admin/integrations/jira-automation");
+      if (autoRes.ok && autoRes.data) setJiraAuto(autoRes.data);
+    } finally {
+      setJiraSyncing(false);
+    }
+  };
 
   const handleTestJira = async () => {
     setJiraTesting(true);
@@ -229,6 +252,120 @@ export default function AdminIntegrationsPage() {
               </div>
             ))
           )}
+        </div>
+
+        {/* Jira Compliance Automation Monitoring Section */}
+        <div className="bg-white border border-slate-200 rounded-xl p-5 shadow-xs space-y-5">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <h2 className="text-base font-bold text-[#102D78]">Jira Compliance Automation Monitoring (Project GV)</h2>
+              <p className="text-xs text-slate-500 mt-0.5">
+                Live compliance schedule tasks, notices, outstanding dues, penalty exposure, and sync health across organizations.
+              </p>
+            </div>
+            <button
+              onClick={handleSyncJiraStatus}
+              disabled={jiraSyncing}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#2457D6] text-white text-xs font-semibold hover:bg-[#102D78] disabled:opacity-60 self-start sm:self-auto"
+            >
+              <RefreshCw size={14} className={jiraSyncing ? "animate-spin" : ""} />
+              <span>{jiraSyncing ? "Syncing Jira..." : "Sync Jira Status"}</span>
+            </button>
+          </div>
+
+          {(() => {
+            const m = jiraAuto?.metrics || {};
+            const byCategory = Object.entries(m.byCategory || {}).map(([name, value]) => ({ name, value }));
+            const tasks = jiraAuto?.tasks || [];
+            return (
+              <>
+                <div className="grid grid-cols-2 sm:grid-cols-4 lg:grid-cols-7 gap-3">
+                  <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                    <div className="text-[11px] font-semibold text-slate-500">Total Tasks</div>
+                    <div className="text-lg font-extrabold text-[#102D78]">{m.totalTasks ?? 0}</div>
+                  </div>
+                  <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                    <div className="text-[11px] font-semibold text-slate-500">Upcoming</div>
+                    <div className="text-lg font-extrabold text-[#2457D6]">{m.upcomingTasks ?? 0}</div>
+                  </div>
+                  <div className="p-3 rounded-lg border border-rose-200 bg-rose-50">
+                    <div className="text-[11px] font-semibold text-rose-700">Overdue</div>
+                    <div className="text-lg font-extrabold text-rose-700">{m.overdueTasks ?? 0}</div>
+                  </div>
+                  <div className="p-3 rounded-lg border border-amber-200 bg-amber-50">
+                    <div className="text-[11px] font-semibold text-amber-800">Open Notices &amp; Dues</div>
+                    <div className="text-lg font-extrabold text-amber-800">{m.openNoticesAndDues ?? 0}</div>
+                  </div>
+                  <div className="p-3 rounded-lg border border-rose-200 bg-rose-50">
+                    <div className="text-[11px] font-semibold text-rose-700">Penalty Exposure</div>
+                    <div className="text-lg font-extrabold text-rose-700">₹{Number(m.totalPenaltyExposure || 0).toLocaleString("en-IN")}</div>
+                  </div>
+                  <div className="p-3 rounded-lg border border-emerald-200 bg-emerald-50">
+                    <div className="text-[11px] font-semibold text-emerald-800">Completed / Pending</div>
+                    <div className="text-lg font-extrabold text-emerald-800">{m.completedTasks ?? 0} / {m.pendingTasks ?? 0}</div>
+                  </div>
+                  <div className="p-3 rounded-lg border border-slate-200 bg-slate-50">
+                    <div className="text-[11px] font-semibold text-slate-500">Failed Syncs</div>
+                    <div className="text-lg font-extrabold text-slate-800">{m.failedSyncsCount ?? 0}</div>
+                  </div>
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-slate-600 bg-slate-50 border border-slate-200 rounded-lg px-3 py-2">
+                  <span>Last Successful Sync: <strong>{m.lastSuccessfulSync ? new Date(m.lastSuccessfulSync).toLocaleString() : "Not synced yet"}</strong></span>
+                  <span>Logs Recorded: <strong>{(jiraAuto?.logs || []).length}</strong></span>
+                </div>
+
+                {byCategory.length > 0 && (
+                  <div className="h-48 w-full">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={byCategory} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#334155" }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#334155" }} />
+                        <Tooltip />
+                        <Bar dataKey="value" fill="#2457D6" radius={[6, 6, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                )}
+
+                {tasks.length > 0 && (
+                  <div className="overflow-x-auto border border-slate-200 rounded-lg">
+                    <table className="w-full text-left text-xs">
+                      <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                        <tr>
+                          <th className="px-3 py-2 font-semibold">Jira Key</th>
+                          <th className="px-3 py-2 font-semibold">Type</th>
+                          <th className="px-3 py-2 font-semibold">Organization</th>
+                          <th className="px-3 py-2 font-semibold">Category</th>
+                          <th className="px-3 py-2 font-semibold">Compliance / Notice</th>
+                          <th className="px-3 py-2 font-semibold">Due Date</th>
+                          <th className="px-3 py-2 font-semibold">Status</th>
+                        </tr>
+                      </thead>
+                      <tbody className="divide-y divide-slate-100">
+                        {tasks.slice(0, 15).map((t: any) => (
+                          <tr key={t.id} className="hover:bg-slate-50/70">
+                            <td className="px-3 py-2 font-mono font-bold text-[#2457D6]">{t.jira_issue_key}</td>
+                            <td className="px-3 py-2">{t.issue_type}</td>
+                            <td className="px-3 py-2">{t.company_name || t.company_id}</td>
+                            <td className="px-3 py-2">{t.compliance_category}</td>
+                            <td className="px-3 py-2 font-medium text-slate-800">{t.compliance_name}</td>
+                            <td className="px-3 py-2">{t.due_date || "—"}</td>
+                            <td className="px-3 py-2">
+                              <span className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] font-semibold text-[11px]">
+                                {t.status}
+                              </span>
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                )}
+              </>
+            );
+          })()}
         </div>
       </div>
     </AdminLayout>

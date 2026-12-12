@@ -1195,6 +1195,59 @@ export default async function handler(req, res) {
       }
     }
 
+    if (pathname === "/api/admin/integrations/jira-automation" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req, "integrations:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.Project_URL || "";
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || process.env.Secret_key || "";
+      if (!supabaseUrl || !serviceKey) {
+        return errorResponse(res, 500, "Supabase Edge Function configuration missing.");
+      }
+
+      const companyId = req.query?.companyId || undefined;
+      const fnRes = await fetch(`${supabaseUrl.replace(/\/$/, "")}/functions/v1/jira-compliance-engine`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${serviceKey}`,
+          apikey: serviceKey,
+        },
+        body: JSON.stringify({ action: "get_monitoring", companyId }),
+      });
+      const data = await fnRes.json().catch(() => ({}));
+      if (!fnRes.ok) return errorResponse(res, fnRes.status || 502, data.error || "Failed to load Jira monitoring.");
+      return res.status(200).json({ success: true, ...data });
+    }
+
+    if (pathname === "/api/admin/integrations/jira-sync" && req.method === "POST") {
+      const auth = await verifyAdminRequest(req, "integrations:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+
+      const supabaseUrl = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || process.env.Project_URL || "";
+      const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY || process.env.SUPABASE_SERVICE_KEY || process.env.Secret_key || "";
+      if (!supabaseUrl || !serviceKey) {
+        return errorResponse(res, 500, "Supabase Edge Function configuration missing.");
+      }
+
+      const fnRes = await fetch(`${supabaseUrl.replace(/\/$/, "")}/functions/v1/jira-compliance-engine`, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${serviceKey}`,
+          apikey: serviceKey,
+        },
+        body: JSON.stringify({
+          action: "sync_status",
+          companyId: req.body?.companyId || undefined,
+          actor: auth.admin?.email || "admin-portal",
+        }),
+      });
+      const data = await fnRes.json().catch(() => ({}));
+      if (!fnRes.ok) return errorResponse(res, fnRes.status || 502, data.error || "Jira sync failed.");
+      return res.status(200).json({ success: true, ...data });
+    }
+
     // ── 13. Activity & Audit Logs ───────────────────────────────────────────
     if (pathname === "/api/admin/audit-logs" && req.method === "GET") {
       const auth = await verifyAdminRequest(req, "audit_logs:view");
