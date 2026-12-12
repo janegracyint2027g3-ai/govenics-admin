@@ -1088,9 +1088,24 @@ export default async function handler(req, res) {
         redisOk = (await redis.get("gov:admin:ping")) === "ok";
       } catch { redisOk = false; }
 
+      let jiraLastTest = null;
+      try {
+        const jRaw = await redis.get("gov:admin:jira:last_test");
+        if (jRaw) jiraLastTest = typeof jRaw === "string" ? JSON.parse(jRaw) : jRaw;
+      } catch { jiraLastTest = null; }
+
       return successResponse(res, {
+        jiraStatus: jiraLastTest,
         integrations: [
           { name: "Supabase PostgreSQL", status: url ? "Connected" : "Disconnected", health: "Healthy", details: "Primary relational DB & Auth" },
+          {
+            name: "Jira Cloud (GOVENICS · GV)",
+            status: jiraLastTest?.connected ? "Connected" : jiraLastTest ? "Disconnected" : "Not Tested",
+            health: jiraLastTest?.connected ? "Healthy" : jiraLastTest ? "Degraded" : "Pending",
+            details: jiraLastTest?.connected
+              ? `Project: ${jiraLastTest.projectName} (${jiraLastTest.projectKey}) · ${jiraLastTest.responseTimeMs}ms`
+              : jiraLastTest?.error || "Click Test Jira Connection to verify live status",
+          },
           { name: "Google Sheets (GOVENICS_TRAFFIC_PROFILE)", status: process.env.GOOGLE_SHEETS_URL ? "Connected" : "Disconnected", health: (failedSync || 0) > 0 ? "Degraded" : "Healthy", details: `Pending: ${pendingSync || 0}, Failed: ${failedSync || 0}` },
           { name: "Upstash Redis", status: redisOk ? "Connected" : "Disconnected", health: redisOk ? "Healthy" : "Degraded", details: "Sessions, tokens, rate limiting" },
           { name: "WordPress CMS", status: process.env.WORDPRESS_API_URL ? "Connected" : "Disconnected", health: "Configured", details: "Knowledge Library & Blogs" },
@@ -1099,6 +1114,85 @@ export default async function handler(req, res) {
           { name: "Telegram Notifications", status: process.env.TELEGRAM_BOT_TOKEN ? "Connected" : "Not Configured", health: process.env.TELEGRAM_BOT_TOKEN ? "Ready" : "Optional", details: "Alert channel" },
         ],
       });
+    }
+
+    // ── 12b. Live Jira Connection Test via Supabase Edge Function ───────────
+    if (pathname === "/api/admin/integrations/jira-test" && req.method === "POST") {
+      const auth = await verifyAdminRequest(req, "integrations:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+
+      const { url, secretKey } = getSupabaseConfig();
+      const fnUrl = `${(url || "https://zwlkdgtkyvqelgeurvnj.supabase.co").replace(/\/$/, "")}/functions/v1/jira-connection-test`;
+
+      try {
+        const headers = { "Content-Type": "application/json" };
+        if (secretKey) {
+          headers.apikey = secretKey;
+          headers.Authorization = `Bearer ${secretKey}`;
+        }
+
+        const edgeRes = await fetch(fnUrl, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({}),
+          signal: AbortSignal.timeout(12000),
+        });
+
+        const payload = await edgeRes.json().catch(() => ({
+          success: false,
+          connected: false,
+          error: `Edge Function returned HTTP ${edgeRes.status}`,
+          errorCode: "EDGE_FUNCTION_ERROR",
+          testedAt: new Date().toISOString(),
+        }));
+
+        const resultRecord = {
+          connected: Boolean(edgeRes.ok && payload?.connected),
+          jiraUrl: payload?.jiraUrl || "https://isiwebadmin26.atlassian.net",
+          projectKey: payload?.projectKey || "GV",
+          projectName: payload?.projectName || null,
+          projectId: payload?.projectId || null,
+          projectTypeKey: payload?.projectTypeKey || null,
+          leadDisplayName: payload?.leadDisplayName || null,
+          responseTimeMs: payload?.responseTimeMs ?? null,
+          testedAt: payload?.testedAt || new Date().toISOString(),
+          error: payload?.connected ? null : payload?.error || `HTTP ${edgeRes.status}`,
+          errorCode: payload?.errorCode || null,
+          httpStatus: payload?.httpStatus || edgeRes.status,
+        };
+
+        await redis.set("gov:admin:jira:last_test", JSON.stringify(resultRecord)).catch(() => {});
+
+        await logAdminActivity({
+          adminId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "JIRA_CONNECTION_TEST",
+          module: "integrations",
+          result: resultRecord.connected ? "success" : "failure",
+          ipAddress: ip,
+          description: resultRecord.connected
+            ? `Jira connection verified: ${resultRecord.projectName} (${resultRecord.projectKey})`
+            : `Jira connection failed: ${resultRecord.error}`,
+        });
+
+        return res.status(edgeRes.ok ? 200 : edgeRes.status).json({
+          success: resultRecord.connected,
+          jira: resultRecord,
+          error: resultRecord.error,
+        });
+      } catch (err) {
+        const failRecord = {
+          connected: false,
+          jiraUrl: "https://isiwebadmin26.atlassian.net",
+          projectKey: "GV",
+          projectName: null,
+          testedAt: new Date().toISOString(),
+          error: err?.message || "Failed to reach Supabase Edge Function.",
+          errorCode: "NETWORK_ERROR",
+        };
+        await redis.set("gov:admin:jira:last_test", JSON.stringify(failRecord)).catch(() => {});
+        return res.status(502).json({ success: false, jira: failRecord, error: failRecord.error });
+      }
     }
 
     // ── 13. Activity & Audit Logs ───────────────────────────────────────────

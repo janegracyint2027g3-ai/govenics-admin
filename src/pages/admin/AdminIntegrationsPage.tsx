@@ -1,24 +1,67 @@
 import { useEffect, useMemo, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminAuth } from "@/context/AdminAuthContext";
-import { RefreshCw, CheckCircle2, AlertCircle, Plug, ShieldCheck } from "lucide-react";
+import { RefreshCw, CheckCircle2, AlertCircle, Plug, ShieldCheck, ExternalLink, Clock } from "lucide-react";
 import { ResponsiveContainer, PieChart, Pie, Cell, Tooltip } from "recharts";
 
 const COLORS = ["#102D78", "#2457D6", "#F59E0B", "#EF4444"];
 
+interface JiraTestState {
+  connected: boolean;
+  jiraUrl?: string;
+  projectKey?: string;
+  projectName?: string | null;
+  projectId?: string | null;
+  projectTypeKey?: string | null;
+  leadDisplayName?: string | null;
+  responseTimeMs?: number | null;
+  testedAt?: string;
+  error?: string | null;
+  errorCode?: string | null;
+}
+
 export default function AdminIntegrationsPage() {
   const { adminFetch } = useAdminAuth();
   const [integrations, setIntegrations] = useState<any[]>([]);
+  const [jiraState, setJiraState] = useState<JiraTestState | null>(null);
+  const [jiraTesting, setJiraTesting] = useState(false);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
     setLoading(true);
     const r = await adminFetch("/api/admin/integrations");
-    if (r.ok && r.data) setIntegrations(r.data.integrations || []);
+    if (r.ok && r.data) {
+      setIntegrations(r.data.integrations || []);
+      if (r.data.jiraStatus) setJiraState(r.data.jiraStatus);
+    }
     setLoading(false);
   };
 
   useEffect(() => { load(); }, []);
+
+  const handleTestJira = async () => {
+    setJiraTesting(true);
+    try {
+      const r = await adminFetch("/api/admin/integrations/jira-test", {
+        method: "POST",
+        body: JSON.stringify({}),
+      });
+      if (r.data?.jira) {
+        setJiraState(r.data.jira);
+      } else if (!r.ok) {
+        setJiraState({
+          connected: false,
+          jiraUrl: "https://isiwebadmin26.atlassian.net",
+          projectKey: "GV",
+          testedAt: new Date().toISOString(),
+          error: r.error || "Failed to execute Jira connection test.",
+        });
+      }
+      await load();
+    } finally {
+      setJiraTesting(false);
+    }
+  };
 
   const connected = integrations.filter((i) => i.status === "Connected").length;
   const healthy = integrations.filter((i) => ["Healthy", "Ready", "Configured"].includes(i.health)).length;
@@ -38,11 +81,96 @@ export default function AdminIntegrationsPage() {
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
           <div className="text-xs text-slate-600">
-            <strong className="text-[#102D78]">Platform Connectors</strong> · Live status &amp; queue health checks
+            <strong className="text-[#102D78]">Platform Connectors</strong> · Live status &amp; Supabase Edge Function verification
           </div>
           <button onClick={load} className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#102D78] hover:bg-[#2457D6] text-white text-xs font-semibold">
-            <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Test Connections
+            <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Refresh Status
           </button>
+        </div>
+
+        {/* Dedicated Jira Integration Card (GOVENICS -> Supabase Edge Function -> Jira GV) */}
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-6 space-y-4">
+          <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
+            <div className="flex items-start gap-3">
+              <div className="w-10 h-10 rounded-xl bg-[#EAF1FF] text-[#102D78] flex items-center justify-center shrink-0 border border-blue-200">
+                <Plug size={18} />
+              </div>
+              <div>
+                <div className="flex flex-wrap items-center gap-2">
+                  <h2 className="text-base font-bold text-[#102D78] dark:text-white">Jira Integration</h2>
+                  {jiraState?.connected ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[11px] font-bold">
+                      <CheckCircle2 size={12} /> Connected
+                    </span>
+                  ) : jiraState?.error ? (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[11px] font-bold">
+                      <AlertCircle size={12} /> Connection Failed
+                    </span>
+                  ) : (
+                    <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-600 border border-slate-200 text-[11px] font-bold">
+                      <Clock size={12} /> Not Tested
+                    </span>
+                  )}
+                </div>
+                <p className="text-xs text-slate-500 mt-0.5">
+                  Authenticated via Supabase Edge Function (<code className="text-[#2457D6]">jira-connection-test</code>) using Edge Function Secrets
+                </p>
+              </div>
+            </div>
+
+            <button
+              type="button"
+              onClick={handleTestJira}
+              disabled={jiraTesting}
+              className="inline-flex items-center gap-2 px-4 py-2.5 rounded-lg bg-[#2457D6] hover:bg-[#102D78] disabled:opacity-60 text-white text-xs font-bold transition-colors self-start sm:self-auto"
+            >
+              <RefreshCw size={13} className={jiraTesting ? "animate-spin" : ""} />
+              <span>{jiraTesting ? "Testing Jira Connection..." : "Test Jira Connection"}</span>
+            </button>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div className="p-3 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Jira Instance</div>
+              <a
+                href={jiraState?.jiraUrl || "https://isiwebadmin26.atlassian.net"}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="font-bold text-[#2457D6] hover:underline mt-1 inline-flex items-center gap-1 truncate max-w-full"
+              >
+                <span className="truncate">{jiraState?.jiraUrl || "https://isiwebadmin26.atlassian.net"}</span>
+                <ExternalLink size={11} className="shrink-0" />
+              </a>
+            </div>
+            <div className="p-3 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Project Name</div>
+              <div className="font-bold text-[#102D78] mt-1">
+                {jiraState?.connected ? jiraState.projectName || "Govenics" : "—"}
+              </div>
+            </div>
+            <div className="p-3 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Project Key</div>
+              <div className="font-mono font-bold text-[#102D78] mt-1">
+                {jiraState?.projectKey || "GV"}
+              </div>
+            </div>
+            <div className="p-3 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
+              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Last Tested</div>
+              <div className="font-semibold text-slate-700 mt-1 tabular-nums">
+                {jiraState?.testedAt ? new Date(jiraState.testedAt).toLocaleString() : "Never"}
+                {jiraState?.responseTimeMs != null ? ` (${jiraState.responseTimeMs}ms)` : ""}
+              </div>
+            </div>
+          </div>
+
+          {jiraState?.error && (
+            <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
+              <AlertCircle size={15} className="shrink-0 mt-0.5" />
+              <div>
+                <span className="font-bold">{jiraState.errorCode || "CONNECTION_ERROR"}:</span> {jiraState.error}
+              </div>
+            </div>
+          )}
         </div>
 
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
