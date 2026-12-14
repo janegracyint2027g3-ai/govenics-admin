@@ -716,6 +716,120 @@ export default function AdminOverviewPage() {
           </div>
         </div>
 
+        {/* Charts Row 4: Compliance, User & Activity Intelligence */}
+        {(() => {
+          const completedC = summary.complianceItems.filter((i) => i.bucket === "completed").length;
+          const upcomingC = summary.upcoming;
+          const missedC = summary.missed;
+          const complianceStatusDist = [
+            { name: "Completed", value: completedC },
+            { name: "Upcoming", value: upcomingC },
+            { name: "Missed / Overdue", value: missedC },
+          ].filter((d) => d.value > 0);
+
+          const catMap: Record<string, number> = {};
+          summary.complianceItems.forEach((i) => {
+            const cat = (i.category || "General").slice(0, 22);
+            catMap[cat] = (catMap[cat] || 0) + 1;
+          });
+          const complianceByCat = Object.entries(catMap)
+            .map(([name, value]) => ({ name, value }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 7);
+
+          const verifiedU = Number(kpis.verifiedUsers ?? 0);
+          const totalU = Number(kpis.totalUsers ?? 0);
+          const suspendedU = Number(kpis.suspendedUsers ?? 0);
+          const unverifiedU = Math.max(0, totalU - verifiedU - suspendedU);
+          const userHealthDist = [
+            { name: "Verified Users", value: verifiedU },
+            { name: "Pending Verification", value: unverifiedU },
+            { name: "Suspended", value: suspendedU },
+            { name: "Admins", value: Number(kpis.totalAdmins ?? 0) },
+          ].filter((d) => d.value > 0);
+
+          const modMap: Record<string, number> = {};
+          activities.forEach((a: any) => {
+            const m = a.module || "System";
+            modMap[m] = (modMap[m] || 0) + 1;
+          });
+          const activityByModule = Object.entries(modMap)
+            .map(([name, value]) => ({ name, value }))
+            .sort((a, b) => b.value - a.value)
+            .slice(0, 6);
+
+          return (
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
+                <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Compliance Status Breakdown</h3>
+                <div className="h-60">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={complianceStatusDist} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={45} outerRadius={82} label>
+                        {complianceStatusDist.map((entry, idx) => (
+                          <Cell
+                            key={entry.name}
+                            fill={entry.name === "Completed" ? "#10B981" : entry.name === "Upcoming" ? "#F59E0B" : "#EF4444"}
+                          />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
+                <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Obligations by Compliance Category</h3>
+                <div className="h-60">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={complianceByCat} layout="vertical">
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis type="number" tick={{ fontSize: 11 }} />
+                      <YAxis dataKey="name" type="category" width={130} tick={{ fontSize: 10 }} />
+                      <Tooltip />
+                      <Bar dataKey="value" fill="#2457D6" radius={[0, 4, 4, 0]} name="Obligations" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
+                <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">User Verification &amp; Account Health</h3>
+                <div className="h-60">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={userHealthDist} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={82} label>
+                        {userHealthDist.map((_, idx) => (
+                          <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip />
+                      <Legend />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
+                <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Admin Activity Volume by Module</h3>
+                <div className="h-60">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={activityByModule}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <Tooltip />
+                      <Bar dataKey="value" fill="#102D78" radius={[6, 6, 0, 0]} name="Events" />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+
         {/* Recent Activities */}
         <AdminDataTable
           title="Recent Administrative Activities"
