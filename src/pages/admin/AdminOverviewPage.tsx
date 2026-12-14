@@ -220,34 +220,66 @@ export default function AdminOverviewPage() {
           {activeSummaryTab && (
             <div className="border-t border-blue-200/70 pt-3 px-2 pb-2 space-y-3">
               {activeSummaryTab === "analytics" ? (
-                <div className="flex flex-wrap items-center justify-between gap-3 text-xs py-2 bg-white dark:bg-slate-800 rounded-lg px-4 border border-blue-100">
-                  <div className="text-slate-600">
-                    30-Day Production Page Views: <strong className="text-[#102D78] tabular-nums">{summary.analytics}</strong> ·
-                    CTA Interactions: <strong className="text-[#102D78] tabular-nums">{kpis.ctaInteractions ?? 0}</strong> ·
-                    Top Page: <strong className="text-[#102D78]">{topPageName}</strong>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => navigate("/analytics")}
-                    className="px-3 py-1.5 rounded-lg bg-[#2457D6] text-white font-semibold hover:bg-[#102D78]"
-                  >
-                    Open Full Analytics →
-                  </button>
-                </div>
-              ) : activeSummaryTab === "compliances" ? (
-                <div className="bg-white dark:bg-slate-800 rounded-lg border border-blue-100 p-3 space-y-3">
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-                    <span className="font-bold text-[#102D78]">
-                      All Registered Compliances by Organization &amp; Status ({summary.compliances})
-                    </span>
-                    <div className="flex items-center gap-3 text-[11px] font-semibold">
-                      <span className="text-emerald-700">
-                        Completed: {summary.complianceItems.filter((i) => i.bucket === "completed").length}
-                      </span>
-                      <span className="text-amber-700">Pending: {summary.upcoming}</span>
-                      <span className="text-rose-700">Overdue: {summary.missed}</span>
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-blue-100 border-t-2 border-t-[#2457D6] p-3">
+                      <div className="text-[11px] font-semibold text-slate-500">30-Day Page Views</div>
+                      <div className="text-xl font-extrabold text-[#102D78] tabular-nums mt-0.5">{summary.analytics}</div>
+                    </div>
+                    <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-blue-100 border-t-2 border-t-indigo-500 p-3">
+                      <div className="text-[11px] font-semibold text-slate-500">CTA Interactions</div>
+                      <div className="text-xl font-extrabold text-[#102D78] tabular-nums mt-0.5">{kpis.ctaInteractions ?? 0}</div>
+                    </div>
+                    <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-blue-100 border-t-2 border-t-emerald-500 p-3">
+                      <div className="text-[11px] font-semibold text-slate-500">Leads / Consultations</div>
+                      <div className="text-xl font-extrabold text-[#102D78] tabular-nums mt-0.5">{kpis.totalLeads ?? 0} / {kpis.totalConsultations ?? 0}</div>
+                    </div>
+                    <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-blue-100 border-t-2 border-t-sky-500 p-3">
+                      <div className="text-[11px] font-semibold text-slate-500">Top Performing Page</div>
+                      <div className="text-sm font-extrabold text-[#102D78] truncate mt-1" title={topPageName}>{topPageName}</div>
                     </div>
                   </div>
+                  <div className="flex flex-wrap items-center justify-between gap-3 text-xs py-2 bg-white dark:bg-slate-800 rounded-lg px-4 border border-blue-100">
+                    <div className="text-slate-600">
+                      Live production telemetry (localhost excluded) across all tracked GRC pages.
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => navigate("/analytics")}
+                      className="px-3 py-1.5 rounded-lg bg-[#2457D6] text-white font-semibold hover:bg-[#102D78]"
+                    >
+                      Open Full Analytics →
+                    </button>
+                  </div>
+                </div>
+              ) : activeSummaryTab === "compliances" ? (
+                <div className="space-y-3">
+                  <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                    <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-blue-100 border-t-2 border-t-[#102D78] p-3">
+                      <div className="text-[11px] font-semibold text-slate-500">Total Obligations</div>
+                      <div className="text-xl font-extrabold text-[#102D78] tabular-nums mt-0.5">{summary.compliances}</div>
+                    </div>
+                    <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-emerald-100 border-t-2 border-t-emerald-500 p-3">
+                      <div className="text-[11px] font-semibold text-slate-500">Completed</div>
+                      <div className="text-xl font-extrabold text-emerald-700 tabular-nums mt-0.5">
+                        {summary.complianceItems.filter((i) => i.bucket === "completed").length}
+                      </div>
+                    </div>
+                    <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-amber-100 border-t-2 border-t-amber-500 p-3">
+                      <div className="text-[11px] font-semibold text-slate-500">Pending / Upcoming</div>
+                      <div className="text-xl font-extrabold text-amber-700 tabular-nums mt-0.5">{summary.upcoming}</div>
+                    </div>
+                    <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-rose-100 border-t-2 border-t-rose-500 p-3">
+                      <div className="text-[11px] font-semibold text-slate-500">Overdue / Missed</div>
+                      <div className="text-xl font-extrabold text-rose-700 tabular-nums mt-0.5">{summary.missed}</div>
+                    </div>
+                  </div>
+                  <div className="bg-white dark:bg-slate-800 rounded-lg border border-blue-100 p-3 space-y-3">
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+                      <span className="font-bold text-[#102D78]">
+                        All Registered Compliances by Organization &amp; Status ({summary.compliances})
+                      </span>
+                    </div>
                   <div className="overflow-x-auto max-h-64 overflow-y-auto">
                     <table className="w-full text-left text-xs">
                       <thead>
@@ -283,14 +315,82 @@ export default function AdminOverviewPage() {
                     </table>
                   </div>
                 </div>
+                </div>
               ) : (
-                <div
-                  className={`rounded-lg border p-3 space-y-2.5 ${
-                    activeSummaryTab === "missed"
-                      ? "bg-rose-50/40 border-rose-200"
-                      : "bg-amber-50/40 border-amber-200"
-                  }`}
-                >
+                <div className="space-y-3">
+                  {activeSummaryTab === "upcoming" ? (
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                      <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-amber-200 border-t-2 border-t-amber-500 p-3">
+                        <div className="text-[11px] font-semibold text-slate-500">Total Upcoming</div>
+                        <div className="text-xl font-extrabold text-amber-700 tabular-nums mt-0.5">{summary.upcoming}</div>
+                      </div>
+                      <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-amber-200 border-t-2 border-t-orange-500 p-3">
+                        <div className="text-[11px] font-semibold text-slate-500">Due Within 7 Days</div>
+                        <div className="text-xl font-extrabold text-orange-700 tabular-nums mt-0.5">
+                          {summary.complianceItems.filter((i) => {
+                            if (i.bucket !== "upcoming" || !i.dueDate || i.dueDate === "—") return false;
+                            const ms = new Date(i.dueDate).getTime();
+                            const d = Number.isNaN(ms) ? null : Math.ceil((ms - Date.now()) / 86400000);
+                            return d !== null && d >= 0 && d <= 7;
+                          }).length}
+                        </div>
+                      </div>
+                      <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-blue-100 border-t-2 border-t-[#2457D6] p-3">
+                        <div className="text-[11px] font-semibold text-slate-500">Due Within 30 Days</div>
+                        <div className="text-xl font-extrabold text-[#102D78] tabular-nums mt-0.5">
+                          {summary.complianceItems.filter((i) => {
+                            if (i.bucket !== "upcoming" || !i.dueDate || i.dueDate === "—") return false;
+                            const ms = new Date(i.dueDate).getTime();
+                            const d = Number.isNaN(ms) ? null : Math.ceil((ms - Date.now()) / 86400000);
+                            return d !== null && d >= 0 && d <= 30;
+                          }).length}
+                        </div>
+                      </div>
+                      <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-blue-100 border-t-2 border-t-slate-500 p-3">
+                        <div className="text-[11px] font-semibold text-slate-500">Organizations Covered</div>
+                        <div className="text-xl font-extrabold text-[#102D78] tabular-nums mt-0.5">
+                          {new Set(summary.complianceItems.filter((i) => i.bucket === "upcoming").map((i) => i.company).filter(Boolean)).size}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5">
+                      <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-rose-200 border-t-2 border-t-rose-600 p-3">
+                        <div className="text-[11px] font-semibold text-slate-500">Total Missed / Overdue</div>
+                        <div className="text-xl font-extrabold text-rose-700 tabular-nums mt-0.5">{summary.missed}</div>
+                      </div>
+                      <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-rose-200 border-t-2 border-t-red-700 p-3">
+                        <div className="text-[11px] font-semibold text-slate-500">Critical (&gt;30d Overdue)</div>
+                        <div className="text-xl font-extrabold text-red-800 tabular-nums mt-0.5">
+                          {summary.complianceItems.filter((i) => {
+                            if (i.bucket !== "missed" || !i.dueDate || i.dueDate === "—") return false;
+                            const ms = new Date(i.dueDate).getTime();
+                            const d = Number.isNaN(ms) ? null : Math.ceil((ms - Date.now()) / 86400000);
+                            return d !== null && d < -30;
+                          }).length}
+                        </div>
+                      </div>
+                      <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-rose-100 border-t-2 border-t-amber-500 p-3">
+                        <div className="text-[11px] font-semibold text-slate-500">Organizations Impacted</div>
+                        <div className="text-xl font-extrabold text-[#102D78] tabular-nums mt-0.5">
+                          {new Set(summary.complianceItems.filter((i) => i.bucket === "missed").map((i) => i.company).filter(Boolean)).size}
+                        </div>
+                      </div>
+                      <div className="admin-stat-card bg-white dark:bg-slate-800 rounded-lg border border-rose-100 border-t-2 border-t-[#2457D6] p-3">
+                        <div className="text-[11px] font-semibold text-slate-500">Affected Categories</div>
+                        <div className="text-xl font-extrabold text-[#102D78] tabular-nums mt-0.5">
+                          {new Set(summary.complianceItems.filter((i) => i.bucket === "missed").map((i) => i.category).filter(Boolean)).size}
+                        </div>
+                      </div>
+                    </div>
+                  )}
+                  <div
+                    className={`rounded-lg border p-3 space-y-2.5 ${
+                      activeSummaryTab === "missed"
+                        ? "bg-rose-50/40 border-rose-200"
+                        : "bg-amber-50/40 border-amber-200"
+                    }`}
+                  >
                   <div className="flex items-center justify-between text-xs">
                     <span
                       className={`font-bold ${
@@ -372,6 +472,7 @@ export default function AdminOverviewPage() {
                       </tbody>
                     </table>
                   </div>
+                </div>
                 </div>
               )}
             </div>
