@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminDataTable } from "@/components/admin/AdminDataTable";
 import { useAdminAuth } from "@/context/AdminAuthContext";
-import { BookOpen, FileText, Globe, Layers } from "lucide-react";
+import { BookOpen, FileText, Globe, Layers, ExternalLink, RefreshCw } from "lucide-react";
 import { ResponsiveContainer, BarChart, Bar, PieChart, Pie, Cell, XAxis, YAxis, Tooltip, CartesianGrid } from "recharts";
 
 const COLORS = ["#102D78", "#2457D6", "#3B82F6", "#60A5FA", "#93C5FD"];
@@ -14,17 +14,19 @@ export default function AdminContentPage() {
   const [wpCount, setWpCount] = useState<{ posts: number; pages: number } | null>(null);
   const [loading, setLoading] = useState(true);
 
+  const load = async () => {
+    setLoading(true);
+    const r = await adminFetch("/api/admin/content");
+    if (r.ok && r.data) {
+      setCmsRecords([...(r.data.cmsRecords || []), ...(r.data.blogRecords || [])]);
+      setWpConfigured(Boolean(r.data.wordpressConnected || r.data.wordpressConfigured));
+      if (r.data.liveWordpressCount) setWpCount(r.data.liveWordpressCount);
+    }
+    setLoading(false);
+  };
+
   useEffect(() => {
-    (async () => {
-      setLoading(true);
-      const r = await adminFetch("/api/admin/content");
-      if (r.ok && r.data) {
-        setCmsRecords([...(r.data.cmsRecords || []), ...(r.data.blogRecords || [])]);
-        setWpConfigured(Boolean(r.data.wordpressConnected || r.data.wordpressConfigured));
-        if (r.data.liveWordpressCount) setWpCount(r.data.liveWordpressCount);
-      }
-      setLoading(false);
-    })();
+    load();
   }, []);
 
   const offeringData = useMemo(() => {
@@ -55,6 +57,48 @@ export default function AdminContentPage() {
   return (
     <AdminLayout title="Content Management">
       <div className="space-y-6">
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div className="space-y-0.5">
+            <div className="flex items-center gap-2 text-sm font-bold text-[#102D78] dark:text-white">
+              <Globe size={16} className="text-[#2457D6]" />
+              <span>WordPress CMS Connection (cms.govenics.com)</span>
+              <span className={`px-2 py-0.5 rounded-full text-[11px] font-semibold ${wpConfigured ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
+                {wpConfigured ? "Connected" : "Fallback"}
+              </span>
+            </div>
+            <p className="text-xs text-slate-500">
+              Synced with <span className="font-mono">https://cms.govenics.com/wp-json/wp/v2</span> · Manage pages &amp; posts directly in WordPress Admin.
+            </p>
+          </div>
+          <div className="flex flex-wrap items-center gap-2">
+            <button
+              onClick={load}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#E2E8F0] text-xs font-semibold text-slate-700 hover:bg-slate-50"
+            >
+              <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Refresh CMS
+            </button>
+            <a
+              href="https://cms.govenics.com/wp-admin/edit.php?post_type=page"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#102D78] text-white text-xs font-semibold hover:bg-[#2457D6]"
+            >
+              <span>Open WP Pages</span>
+              <ExternalLink size={12} />
+            </a>
+            <a
+              href="https://cms.govenics.com/wp-admin/edit.php"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg bg-[#EAF1FF] text-[#102D78] text-xs font-semibold hover:bg-blue-100"
+            >
+              <span>Open WP Posts</span>
+              <ExternalLink size={12} />
+            </a>
+          </div>
+        </div>
+
         <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
           {stats.map((s) => {
             const Icon = s.icon;
@@ -120,7 +164,23 @@ export default function AdminContentPage() {
                   r.title
                 ),
             },
-            { key: "wp_id", label: "WordPress ID", render: (r) => r.wp_id ?? "—" },
+            {
+              key: "wp_id",
+              label: "WordPress ID",
+              render: (r) =>
+                r.wp_id ? (
+                  <a
+                    href={`https://cms.govenics.com/wp-admin/post.php?post=${r.wp_id}&action=edit`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 font-mono text-xs text-[#2457D6] hover:underline"
+                  >
+                    #{r.wp_id} <ExternalLink size={11} />
+                  </a>
+                ) : (
+                  "—"
+                ),
+            },
             { key: "offering", label: "Offering", render: (r) => r.offering || "Blog" },
             { key: "industry", label: "Industry", render: (r) => r.industry || "All" },
             { key: "action", label: "Status", render: (r) => <span className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] text-[11px] font-semibold">{r.action || "published"}</span> },
