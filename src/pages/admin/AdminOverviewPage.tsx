@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminDataTable } from "@/components/admin/AdminDataTable";
+import { WorldGeoMap } from "@/components/admin/WorldGeoMap";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import {
   RefreshCw, Users, ShieldCheck, UserCheck, UserX, KeyRound,
@@ -14,13 +15,18 @@ import {
   XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, Legend,
 } from "recharts";
 
-const CHART_COLORS = ["#2457D6", "#0EA5E9", "#6366F1", "#10B981", "#F59E0B", "#EC4899"];
+const CHART_COLORS = ["#0C1B3A", "#102D78", "#2457D6", "#3B82F6", "#0EA5E9", "#60A5FA"];
 const ADMIN_TOOLTIP = {
   backgroundColor: "#0C1B3A",
   borderColor: "#1E3A8A",
   borderRadius: "10px",
-  color: "#F8FAFC",
+  color: "#FFFFFF",
   fontSize: "12px",
+};
+const ADMIN_TOOLTIP_PROPS = {
+  contentStyle: ADMIN_TOOLTIP,
+  labelStyle: { color: "#FFFFFF", fontWeight: 700, marginBottom: "2px" },
+  itemStyle: { color: "#BAE6FD", fontWeight: 600 },
 };
 
 function calcDeltaPct(curr: number, prev: number) {
@@ -652,10 +658,10 @@ export default function AdminOverviewPage() {
                         outerRadius="100%"
                         startAngle={180}
                         endAngle={0}
-                        data={[{ name: "Readiness", value: readinessPct, fill: readinessPct >= 70 ? "#10B981" : "#2457D6" }]}
+                        data={[{ name: "Readiness", value: readinessPct, fill: readinessPct >= 70 ? "#0EA5E9" : "#2457D6" }]}
                       >
                         <RadialBar background={{ fill: "#E2E8F0" }} dataKey="value" cornerRadius={10} />
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                       </RadialBarChart>
                     </ResponsiveContainer>
                     <div className="absolute inset-x-0 bottom-4 text-center">
@@ -664,9 +670,9 @@ export default function AdminOverviewPage() {
                     </div>
                   </div>
                   <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center text-[11px]">
-                    <div><div className="font-black text-emerald-700">{completedC}</div><div className="text-[10px] text-slate-500">Completed</div></div>
-                    <div><div className="font-black text-amber-700">{upcomingC}</div><div className="text-[10px] text-slate-500">Upcoming</div></div>
-                    <div><div className="font-black text-rose-700">{missedC}</div><div className="text-[10px] text-slate-500">Missed</div></div>
+                    <div><div className="font-black text-[#0C1B3A] dark:text-white">{completedC}</div><div className="text-[10px] text-slate-500">Completed</div></div>
+                    <div><div className="font-black text-[#2457D6]">{upcomingC}</div><div className="text-[10px] text-slate-500">Upcoming</div></div>
+                    <div><div className="font-black text-[#60A5FA]">{missedC}</div><div className="text-[10px] text-slate-500">Missed</div></div>
                   </div>
                 </div>
 
@@ -685,7 +691,7 @@ export default function AdminOverviewPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                         <XAxis type="number" tick={{ fontSize: 11 }} />
                         <YAxis dataKey="name" type="category" width={145} tick={{ fontSize: 10 }} />
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                         <Bar dataKey="value" fill="url(#adminCatBar)" radius={[0, 6, 6, 0]} name="Obligations" />
                       </BarChart>
                     </ResponsiveContainer>
@@ -714,7 +720,7 @@ export default function AdminOverviewPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                         <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                         <YAxis tick={{ fontSize: 11 }} />
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                         <Legend />
                         <Area type="monotone" dataKey="pageViews" stroke="#2457D6" strokeWidth={2.5} fill="url(#admPvGrad)" name="Page Views" />
                         <Area type="monotone" dataKey="cta" stroke="#0EA5E9" strokeWidth={2} fill="url(#admCtaGrad)" name="CTA Events" />
@@ -732,63 +738,56 @@ export default function AdminOverviewPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                         <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                         <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                         <Legend />
                         <Bar dataKey="leads" fill="#102D78" radius={[4, 4, 0, 0]} name="Leads" />
-                        <Bar dataKey="registrations" fill="#10B981" radius={[4, 4, 0, 0]} name="Registrations" />
-                        <Line type="monotone" dataKey="consultations" stroke="#F59E0B" strokeWidth={2.5} dot={{ r: 3 }} name="Consultations" />
+                        <Bar dataKey="registrations" fill="#3B82F6" radius={[4, 4, 0, 0]} name="Registrations" />
+                        <Line type="monotone" dataKey="consultations" stroke="#0EA5E9" strokeWidth={2.5} dot={{ r: 3 }} name="Consultations" />
                       </ComposedChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
               </div>
 
-              {/* Row 3 (5 / 4 / 3): Top Pages + Geographic Traffic + Compliance Donut */}
+              {/* Row 3 (4 / 5 / 3): Top Pages + World Geo Map + Compliance Donut */}
               <div className="grid grid-cols-12 gap-5">
-                <div className="col-span-12 lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                <div className="col-span-12 lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
                   <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Top Performing Website Pages</h3>
-                  <div className="h-60">
+                  <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <BarChart data={topPages} layout="vertical">
                         <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                         <XAxis type="number" tick={{ fontSize: 11 }} />
-                        <YAxis dataKey="name" type="category" width={150} tick={{ fontSize: 10 }} />
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
-                        <Bar dataKey="value" fill="#6366F1" radius={[0, 6, 6, 0]} name="Page Views" />
+                        <YAxis dataKey="name" type="category" width={135} tick={{ fontSize: 10 }} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
+                        <Bar dataKey="value" fill="#2457D6" radius={[0, 6, 6, 0]} name="Page Views" />
                       </BarChart>
                     </ResponsiveContainer>
                   </div>
                 </div>
 
-                <div className="col-span-12 sm:col-span-6 lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
-                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Geographic Traffic Intelligence</h3>
-                  <div className="h-60">
-                    <ResponsiveContainer width="100%" height="100%">
-                      <BarChart data={geo} layout="vertical">
-                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                        <XAxis type="number" tick={{ fontSize: 11 }} />
-                        <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 10 }} />
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
-                        <Bar dataKey="value" fill="#0EA5E9" radius={[0, 6, 6, 0]} name="Visits" />
-                      </BarChart>
-                    </ResponsiveContainer>
+                <div className="col-span-12 sm:col-span-6 lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <div className="flex items-center justify-between mb-2">
+                    <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white">Geographic Traffic Intelligence</h3>
+                    <span className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] text-[10px] font-bold">World Map</span>
                   </div>
+                  <WorldGeoMap data={geo} />
                 </div>
 
                 <div className="col-span-12 sm:col-span-6 lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
                   <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Compliance Status Mix</h3>
-                  <div className="h-60">
+                  <div className="h-64">
                     <ResponsiveContainer width="100%" height="100%">
                       <PieChart>
                         <Pie data={complianceStatusDist} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={40} outerRadius={68} paddingAngle={3} label>
                           {complianceStatusDist.map((entry) => (
                             <Cell
                               key={entry.name}
-                              fill={entry.name === "Completed" ? "#10B981" : entry.name === "Upcoming" ? "#F59E0B" : "#EF4444"}
+                              fill={entry.name === "Completed" ? "#102D78" : entry.name === "Upcoming" ? "#2457D6" : "#93C5FD"}
                             />
                           ))}
                         </Pie>
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                         <Legend />
                       </PieChart>
                     </ResponsiveContainer>
@@ -796,7 +795,7 @@ export default function AdminOverviewPage() {
                 </div>
               </div>
 
-              {/* Row 4 (6 / 6): Lead Pipeline + User Account Health & Sources + Admin Activity */}
+              {/* Row 4 (4 / 4 / 4): Lead Pipeline + User Account Health + Admin Activity */}
               <div className="grid grid-cols-12 gap-5">
                 <div className="col-span-12 lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
                   <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Lead Pipeline Distribution</h3>
@@ -806,7 +805,7 @@ export default function AdminOverviewPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                         <XAxis dataKey="name" tick={{ fontSize: 10 }} />
                         <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                         <Bar dataKey="value" radius={[6, 6, 0, 0]} name="Leads">
                           {leadStages.map((_: any, idx: number) => (
                             <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
@@ -827,7 +826,7 @@ export default function AdminOverviewPage() {
                             <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
                           ))}
                         </Pie>
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                         <Legend />
                       </PieChart>
                     </ResponsiveContainer>
@@ -842,7 +841,7 @@ export default function AdminOverviewPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                         <XAxis dataKey="name" tick={{ fontSize: 10 }} />
                         <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                         <Bar dataKey="value" fill="#102D78" radius={[6, 6, 0, 0]} name="Events" />
                       </BarChart>
                     </ResponsiveContainer>
@@ -862,7 +861,7 @@ export default function AdminOverviewPage() {
                             <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
                           ))}
                         </Pie>
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                         <Legend />
                       </PieChart>
                     </ResponsiveContainer>
@@ -879,7 +878,7 @@ export default function AdminOverviewPage() {
                             <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
                           ))}
                         </Pie>
-                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                         <Legend />
                       </PieChart>
                     </ResponsiveContainer>
