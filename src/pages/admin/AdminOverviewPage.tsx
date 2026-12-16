@@ -10,10 +10,18 @@ import {
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar, LineChart, Line,
+  ComposedChart, RadialBarChart, RadialBar,
   XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, Legend,
 } from "recharts";
 
-const CHART_COLORS = ["#102D78", "#2457D6", "#3B82F6", "#60A5FA", "#1D4ED8", "#93C5FD"];
+const CHART_COLORS = ["#2457D6", "#0EA5E9", "#6366F1", "#10B981", "#F59E0B", "#EC4899"];
+const ADMIN_TOOLTIP = {
+  backgroundColor: "#0C1B3A",
+  borderColor: "#1E3A8A",
+  borderRadius: "10px",
+  color: "#F8FAFC",
+  fontSize: "12px",
+};
 
 function calcDeltaPct(curr: number, prev: number) {
   if (!prev) return curr > 0 ? "+100%" : "0%";
@@ -577,150 +585,13 @@ export default function AdminOverviewPage() {
           </div>
         </div>
 
-        {/* Charts Row 1 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-            <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Website Traffic &amp; Engagement Trends</h3>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <AreaChart data={trends}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend />
-                  <Area type="monotone" dataKey="pageViews" stroke="#102D78" fill="#2457D6" fillOpacity={0.18} name="Page Views" />
-                  <Area type="monotone" dataKey="cta" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.12} name="CTA Events" />
-                </AreaChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-            <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Lead Generation, Consultations &amp; Registrations</h3>
-            <div className="h-64">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={trends}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend />
-                  <Bar dataKey="leads" fill="#102D78" radius={[4, 4, 0, 0]} name="Leads" />
-                  <Bar dataKey="consultations" fill="#2457D6" radius={[4, 4, 0, 0]} name="Consultations" />
-                  <Bar dataKey="registrations" fill="#60A5FA" radius={[4, 4, 0, 0]} name="Registrations" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-
-        {/* Charts Row 2 */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-            <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Lead Conversion &amp; Registration Velocity</h3>
-            <div className="h-60">
-              <ResponsiveContainer width="100%" height="100%">
-                <LineChart data={trends}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="date" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Legend />
-                  <Line type="monotone" dataKey="leads" stroke="#102D78" strokeWidth={2.5} dot={{ r: 3 }} name="Leads" />
-                  <Line type="monotone" dataKey="consultations" stroke="#2457D6" strokeWidth={2.5} dot={{ r: 3 }} name="Consultations" />
-                </LineChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-            <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Lead Pipeline Distribution</h3>
-            <div className="h-60">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={leadStages}>
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis dataKey="name" tick={{ fontSize: 11 }} />
-                  <YAxis tick={{ fontSize: 11 }} />
-                  <Tooltip />
-                  <Bar dataKey="value" fill="#2457D6" radius={[6, 6, 0, 0]} name="Leads" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-
-        {/* Charts Row 3 */}
-        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-            <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Traffic Source Distribution</h3>
-            <div className="h-60">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={sources} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={80} label>
-                    {sources.map((_: any, idx: number) => (
-                      <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-            <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Lead Source Breakdown</h3>
-            <div className="h-60">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={leadSources} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={42} outerRadius={80} label>
-                    {leadSources.map((_: any, idx: number) => (
-                      <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip />
-                </PieChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-            <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Geographic Traffic Intelligence</h3>
-            <div className="h-60">
-              <ResponsiveContainer width="100%" height="100%">
-                <BarChart data={geo} layout="vertical">
-                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                  <XAxis type="number" tick={{ fontSize: 11 }} />
-                  <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 10 }} />
-                  <Tooltip />
-                  <Bar dataKey="value" fill="#2457D6" radius={[0, 4, 4, 0]} name="Visits" />
-                </BarChart>
-              </ResponsiveContainer>
-            </div>
-          </div>
-        </div>
-
-        {/* Top Pages */}
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-          <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Top Performing Website Pages</h3>
-          <div className="h-60">
-            <ResponsiveContainer width="100%" height="100%">
-              <BarChart data={topPages} layout="vertical">
-                <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                <XAxis type="number" tick={{ fontSize: 11 }} />
-                <YAxis dataKey="name" type="category" width={180} tick={{ fontSize: 11 }} />
-                <Tooltip />
-                <Bar dataKey="value" fill="#102D78" radius={[0, 4, 4, 0]} name="Page Views" />
-              </BarChart>
-            </ResponsiveContainer>
-          </div>
-        </div>
-
-        {/* Charts Row 4: Compliance, User & Activity Intelligence */}
+        {/* Compliance Admin Executive Charts (Asymmetric Bento Layout) */}
         {(() => {
           const completedC = summary.complianceItems.filter((i) => i.bucket === "completed").length;
           const upcomingC = summary.upcoming;
           const missedC = summary.missed;
+          const totalC = completedC + upcomingC + missedC;
+          const readinessPct = totalC > 0 ? Math.round((completedC / totalC) * 100) : 0;
           const complianceStatusDist = [
             { name: "Completed", value: completedC },
             { name: "Upcoming", value: upcomingC },
@@ -729,21 +600,21 @@ export default function AdminOverviewPage() {
 
           const catMap: Record<string, number> = {};
           summary.complianceItems.forEach((i) => {
-            const cat = (i.category || "General").slice(0, 22);
+            const cat = (i.category || "General").slice(0, 24);
             catMap[cat] = (catMap[cat] || 0) + 1;
           });
           const complianceByCat = Object.entries(catMap)
             .map(([name, value]) => ({ name, value }))
             .sort((a, b) => b.value - a.value)
-            .slice(0, 7);
+            .slice(0, 8);
 
           const verifiedU = Number(kpis.verifiedUsers ?? 0);
           const totalU = Number(kpis.totalUsers ?? 0);
           const suspendedU = Number(kpis.suspendedUsers ?? 0);
           const unverifiedU = Math.max(0, totalU - verifiedU - suspendedU);
           const userHealthDist = [
-            { name: "Verified Users", value: verifiedU },
-            { name: "Pending Verification", value: unverifiedU },
+            { name: "Verified", value: verifiedU },
+            { name: "Pending", value: unverifiedU },
             { name: "Suspended", value: suspendedU },
             { name: "Admins", value: Number(kpis.totalAdmins ?? 0) },
           ].filter((d) => d.value > 0);
@@ -759,71 +630,260 @@ export default function AdminOverviewPage() {
             .slice(0, 6);
 
           return (
-            <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-                <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Compliance Status Breakdown</h3>
-                <div className="h-60">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={complianceStatusDist} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={45} outerRadius={82} label>
-                        {complianceStatusDist.map((entry, idx) => (
-                          <Cell
-                            key={entry.name}
-                            fill={entry.name === "Completed" ? "#10B981" : entry.name === "Upcoming" ? "#F59E0B" : "#EF4444"}
-                          />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                      <Legend />
-                    </PieChart>
-                  </ResponsiveContainer>
+            <div className="space-y-6">
+              {/* Row 1 (4 / 8): Compliance Readiness Gauge + Category Exposure */}
+              <div className="grid grid-cols-12 gap-5">
+                <div className="col-span-12 lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs flex flex-col justify-between">
+                  <div className="flex items-center justify-between">
+                    <div>
+                      <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white">Platform Compliance Readiness</h3>
+                      <p className="text-[11px] text-slate-500">Across {summary.compliances} tracked obligations</p>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] text-[10px] font-bold">
+                      Live GRC
+                    </span>
+                  </div>
+                  <div className="h-48 relative">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <RadialBarChart
+                        cx="50%"
+                        cy="72%"
+                        innerRadius="68%"
+                        outerRadius="100%"
+                        startAngle={180}
+                        endAngle={0}
+                        data={[{ name: "Readiness", value: readinessPct, fill: readinessPct >= 70 ? "#10B981" : "#2457D6" }]}
+                      >
+                        <RadialBar background={{ fill: "#E2E8F0" }} dataKey="value" cornerRadius={10} />
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                      </RadialBarChart>
+                    </ResponsiveContainer>
+                    <div className="absolute inset-x-0 bottom-4 text-center">
+                      <div className="text-3xl font-black text-[#102D78] dark:text-white tabular-nums">{readinessPct}%</div>
+                      <div className="text-[11px] text-slate-500">{completedC} completed · {upcomingC} upcoming</div>
+                    </div>
+                  </div>
+                  <div className="grid grid-cols-3 gap-2 pt-3 border-t border-slate-100 text-center text-[11px]">
+                    <div><div className="font-black text-emerald-700">{completedC}</div><div className="text-[10px] text-slate-500">Completed</div></div>
+                    <div><div className="font-black text-amber-700">{upcomingC}</div><div className="text-[10px] text-slate-500">Upcoming</div></div>
+                    <div><div className="font-black text-rose-700">{missedC}</div><div className="text-[10px] text-slate-500">Missed</div></div>
+                  </div>
+                </div>
+
+                <div className="col-span-12 lg:col-span-8 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white">Obligations by Compliance Category</h3>
+                  <p className="text-[11px] text-slate-500 mb-3">Statutory distribution across active customer organizations</p>
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={complianceByCat} layout="vertical">
+                        <defs>
+                          <linearGradient id="adminCatBar" x1="0" y1="0" x2="1" y2="0">
+                            <stop offset="0%" stopColor="#102D78" />
+                            <stop offset="100%" stopColor="#0EA5E9" />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                        <XAxis type="number" tick={{ fontSize: 11 }} />
+                        <YAxis dataKey="name" type="category" width={145} tick={{ fontSize: 10 }} />
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Bar dataKey="value" fill="url(#adminCatBar)" radius={[0, 6, 6, 0]} name="Obligations" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-                <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Obligations by Compliance Category</h3>
-                <div className="h-60">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={complianceByCat} layout="vertical">
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis type="number" tick={{ fontSize: 11 }} />
-                      <YAxis dataKey="name" type="category" width={130} tick={{ fontSize: 10 }} />
-                      <Tooltip />
-                      <Bar dataKey="value" fill="#2457D6" radius={[0, 4, 4, 0]} name="Obligations" />
-                    </BarChart>
-                  </ResponsiveContainer>
+              {/* Row 2 (7 / 5): Website Traffic Curve + Lead & Registration Velocity */}
+              <div className="grid grid-cols-12 gap-5">
+                <div className="col-span-12 lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white">Website Traffic &amp; Engagement Trends</h3>
+                  <p className="text-[11px] text-slate-500 mb-3">Production page views &amp; CTA interactions (localhost excluded)</p>
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <AreaChart data={trends}>
+                        <defs>
+                          <linearGradient id="admPvGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#2457D6" stopOpacity={0.4} />
+                            <stop offset="95%" stopColor="#2457D6" stopOpacity={0.04} />
+                          </linearGradient>
+                          <linearGradient id="admCtaGrad" x1="0" y1="0" x2="0" y2="1">
+                            <stop offset="5%" stopColor="#0EA5E9" stopOpacity={0.4} />
+                            <stop offset="95%" stopColor="#0EA5E9" stopOpacity={0.04} />
+                          </linearGradient>
+                        </defs>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                        <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                        <YAxis tick={{ fontSize: 11 }} />
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Legend />
+                        <Area type="monotone" dataKey="pageViews" stroke="#2457D6" strokeWidth={2.5} fill="url(#admPvGrad)" name="Page Views" />
+                        <Area type="monotone" dataKey="cta" stroke="#0EA5E9" strokeWidth={2} fill="url(#admCtaGrad)" name="CTA Events" />
+                      </AreaChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="col-span-12 lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white">Lead, Consultation &amp; Registration Velocity</h3>
+                  <p className="text-[11px] text-slate-500 mb-3">Combined conversion momentum</p>
+                  <div className="h-64">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <ComposedChart data={trends}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                        <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Legend />
+                        <Bar dataKey="leads" fill="#102D78" radius={[4, 4, 0, 0]} name="Leads" />
+                        <Bar dataKey="registrations" fill="#10B981" radius={[4, 4, 0, 0]} name="Registrations" />
+                        <Line type="monotone" dataKey="consultations" stroke="#F59E0B" strokeWidth={2.5} dot={{ r: 3 }} name="Consultations" />
+                      </ComposedChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-                <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">User Verification &amp; Account Health</h3>
-                <div className="h-60">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <PieChart>
-                      <Pie data={userHealthDist} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={82} label>
-                        {userHealthDist.map((_, idx) => (
-                          <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
-                        ))}
-                      </Pie>
-                      <Tooltip />
-                      <Legend />
-                    </PieChart>
-                  </ResponsiveContainer>
+              {/* Row 3 (5 / 4 / 3): Top Pages + Geographic Traffic + Compliance Donut */}
+              <div className="grid grid-cols-12 gap-5">
+                <div className="col-span-12 lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Top Performing Website Pages</h3>
+                  <div className="h-60">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={topPages} layout="vertical">
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                        <XAxis type="number" tick={{ fontSize: 11 }} />
+                        <YAxis dataKey="name" type="category" width={150} tick={{ fontSize: 10 }} />
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Bar dataKey="value" fill="#6366F1" radius={[0, 6, 6, 0]} name="Page Views" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="col-span-12 sm:col-span-6 lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Geographic Traffic Intelligence</h3>
+                  <div className="h-60">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={geo} layout="vertical">
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                        <XAxis type="number" tick={{ fontSize: 11 }} />
+                        <YAxis dataKey="name" type="category" width={100} tick={{ fontSize: 10 }} />
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Bar dataKey="value" fill="#0EA5E9" radius={[0, 6, 6, 0]} name="Visits" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="col-span-12 sm:col-span-6 lg:col-span-3 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Compliance Status Mix</h3>
+                  <div className="h-60">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={complianceStatusDist} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={40} outerRadius={68} paddingAngle={3} label>
+                          {complianceStatusDist.map((entry) => (
+                            <Cell
+                              key={entry.name}
+                              fill={entry.name === "Completed" ? "#10B981" : entry.name === "Upcoming" ? "#F59E0B" : "#EF4444"}
+                            />
+                          ))}
+                        </Pie>
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Legend />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
               </div>
 
-              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] dark:border-slate-800 p-5">
-                <h3 className="text-sm font-bold text-[#102D78] dark:text-white mb-4">Admin Activity Volume by Module</h3>
-                <div className="h-60">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart data={activityByModule}>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis dataKey="name" tick={{ fontSize: 10 }} />
-                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                      <Tooltip />
-                      <Bar dataKey="value" fill="#102D78" radius={[6, 6, 0, 0]} name="Events" />
-                    </BarChart>
-                  </ResponsiveContainer>
+              {/* Row 4 (6 / 6): Lead Pipeline + User Account Health & Sources + Admin Activity */}
+              <div className="grid grid-cols-12 gap-5">
+                <div className="col-span-12 lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Lead Pipeline Distribution</h3>
+                  <div className="h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={leadStages}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                        <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Bar dataKey="value" radius={[6, 6, 0, 0]} name="Leads">
+                          {leadStages.map((_: any, idx: number) => (
+                            <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                          ))}
+                        </Bar>
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="col-span-12 sm:col-span-6 lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">User Verification &amp; Health</h3>
+                  <div className="h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={userHealthDist} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={38} outerRadius={68} paddingAngle={3} label>
+                          {userHealthDist.map((_, idx) => (
+                            <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Legend />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="col-span-12 sm:col-span-6 lg:col-span-4 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Admin Activity by Module</h3>
+                  <div className="h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={activityByModule}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                        <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                        <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Bar dataKey="value" fill="#102D78" radius={[6, 6, 0, 0]} name="Events" />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+              </div>
+
+              {/* Row 5 (6 / 6): Traffic Sources & Lead Sources */}
+              <div className="grid grid-cols-12 gap-5">
+                <div className="col-span-12 lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Traffic Source Distribution</h3>
+                  <div className="h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={sources} dataKey="value" nameKey="name" cx="50%" cy="50%" outerRadius={75} paddingAngle={2} label>
+                          {sources.map((_: any, idx: number) => (
+                            <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Legend />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
+                </div>
+
+                <div className="col-span-12 lg:col-span-6 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] dark:border-slate-800 p-5 shadow-2xs">
+                  <h3 className="text-sm font-extrabold text-[#102D78] dark:text-white mb-3">Lead Source Breakdown</h3>
+                  <div className="h-56">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <PieChart>
+                        <Pie data={leadSources} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={42} outerRadius={75} paddingAngle={3} label>
+                          {leadSources.map((_: any, idx: number) => (
+                            <Cell key={idx} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                          ))}
+                        </Pie>
+                        <Tooltip contentStyle={ADMIN_TOOLTIP} />
+                        <Legend />
+                      </PieChart>
+                    </ResponsiveContainer>
+                  </div>
                 </div>
               </div>
             </div>
