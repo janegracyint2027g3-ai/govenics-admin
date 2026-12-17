@@ -18,6 +18,7 @@ import AdminIntegrationsPage from "@/pages/admin/AdminIntegrationsPage";
 import AdminAuditLogsPage from "@/pages/admin/AdminAuditLogsPage";
 import AdminSettingsPage from "@/pages/admin/AdminSettingsPage";
 import AdminSystemHealthPage from "@/pages/admin/AdminSystemHealthPage";
+import AdminAutomationMonitorPage from "@/pages/admin/AdminAutomationMonitorPage";
 import AdminSecurityPage from "@/pages/admin/AdminSecurityPage";
 import AdminReportsPage from "@/pages/admin/AdminReportsPage";
 
@@ -45,6 +46,7 @@ export default function App() {
           <Route path="/audit-logs" element={<AdminProtectedRoute><AdminAuditLogsPage /></AdminProtectedRoute>} />
           <Route path="/security" element={<AdminProtectedRoute><AdminSecurityPage /></AdminProtectedRoute>} />
           <Route path="/system-health" element={<AdminProtectedRoute><AdminSystemHealthPage /></AdminProtectedRoute>} />
+          <Route path="/automation-monitor" element={<AdminProtectedRoute><AdminAutomationMonitorPage /></AdminProtectedRoute>} />
           <Route path="/reports" element={<AdminProtectedRoute><AdminReportsPage /></AdminProtectedRoute>} />
           <Route path="/settings" element={<AdminProtectedRoute><AdminSettingsPage /></AdminProtectedRoute>} />
 

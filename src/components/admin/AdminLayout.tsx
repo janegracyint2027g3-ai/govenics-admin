@@ -69,6 +69,7 @@ const NAV_GROUPS = [
     label: "System",
     items: [
       { to: "/system-health", label: "System Health", icon: Activity, perm: "integrations:view" },
+      { to: "/automation-monitor", label: "Automation Monitor", icon: Bot, perm: "agents:view" },
       { to: "/reports", label: "Reports & Exports", icon: FileSpreadsheet, perm: "analytics:view" },
       { to: "/settings", label: "Platform Settings", icon: Settings, perm: "settings:view" },
     ],
