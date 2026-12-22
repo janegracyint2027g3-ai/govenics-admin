@@ -213,6 +213,7 @@ export default function AdminIntegrationsPage() {
   };
 
   useEffect(() => {
+    document.title = "Integrations | GOVENICS Super Admin";
     load();
   }, []);
 
@@ -286,7 +287,7 @@ export default function AdminIntegrationsPage() {
       integrations
         .filter((i) => typeof i.latencyMs === "number")
         .map((i) => ({
-          name: i.name.replace(" Integration", ""),
+          name: String(i.name || "").replace(" Integration", ""),
           latencyMs: i.latencyMs as number,
         })),
     [integrations]
@@ -310,8 +311,8 @@ export default function AdminIntegrationsPage() {
   const supabaseChartData = useMemo(
     () =>
       (details.supabase?.tables || []).map((t) => ({
-        name: t.table.replace(/_/g, " "),
-        rows: t.count,
+        name: String(t?.table || "").replace(/_/g, " "),
+        rows: Number(t?.count ?? 0),
       })),
     [details.supabase]
   );
@@ -997,10 +998,10 @@ export default function AdminIntegrationsPage() {
                 <div className="min-w-0">
                   <div className="text-[10px] font-bold uppercase text-slate-400 truncate flex items-center gap-1">
                     <Layers size={10} className="text-[#2457D6] shrink-0" />
-                    <span className="truncate">{t.table.replace(/_/g, " ")}</span>
+                    <span className="truncate">{String(t?.table || "").replace(/_/g, " ")}</span>
                   </div>
                   <div className="text-base font-extrabold text-[#102D78] mt-0.5 tabular-nums">
-                    {t.count.toLocaleString("en-IN")}
+                    {Number(t?.count ?? 0).toLocaleString("en-IN")}
                   </div>
                 </div>
               </div>

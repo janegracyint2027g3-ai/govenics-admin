@@ -28,6 +28,18 @@ export class AdminErrorBoundary extends React.Component<
 
   componentDidCatch(error: Error, info: React.ErrorInfo) {
     console.error("[GOVENICS Admin ErrorBoundary]", error, info?.componentStack);
+    const msg = String(error?.message || "");
+    if (/Failed to fetch dynamically imported module|Importing a module script failed|ChunkLoadError/i.test(msg)) {
+      try {
+        const key = "gov_admin_eb_reloaded";
+        if (!sessionStorage.getItem(key)) {
+          sessionStorage.setItem(key, "1");
+          window.location.reload();
+        }
+      } catch {
+        // fallback to recovery UI
+      }
+    }
   }
 
   handleHardReload = () => {
