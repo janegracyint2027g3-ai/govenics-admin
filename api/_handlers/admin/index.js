@@ -1339,6 +1339,9 @@ export default async function handler(req, res) {
         "Analytics_Email_Log",
         "Registered_Users",
         "LinkedIn Outreach Log",
+        "LinkedIn Profile",
+        "LinkedIn Analytics",
+        "linkedin_lead",
         "ContactForm",
         "Chatbot_Leads",
         "Strategy_Session_Bookings",
@@ -1551,6 +1554,55 @@ export default async function handler(req, res) {
         timestamp: String(cells[9] || ""),
       })).filter((r) => r.recordId || r.fullName);
 
+      // Parse live LinkedIn Profile & LinkedIn Analytics tabs from GOVENICS_TRAFFIC_PROFILE
+      const parseSheetObjects = (sheetObj) => {
+        if (!sheetObj || !Array.isArray(sheetObj.rows) || sheetObj.rows.length === 0) return [];
+        const rawCols = Array.isArray(sheetObj.cols) ? sheetObj.cols : [];
+        const hasHeaderLabels = rawCols.some((c) => c && !/^[A-Z]{1,2}$/.test(String(c).trim()));
+        const headers = hasHeaderLabels
+          ? rawCols.map((c) => String(c || "").trim())
+          : (sheetObj.rows[0] || []).map((c) => String(c || "").trim());
+        const dataRows = hasHeaderLabels ? sheetObj.rows : sheetObj.rows.slice(1);
+        return dataRows
+          .map((cells) => {
+            const rec = {};
+            headers.forEach((h, idx) => {
+              if (h) rec[h] = cells[idx] ?? "";
+            });
+            return rec;
+          })
+          .filter((rec) => Object.values(rec).some((v) => String(v || "").trim() !== ""));
+      };
+
+      const liProfileSheet = sheetTabAudits.find((s) => s && s.sheetName === "LinkedIn Profile");
+      const liProfileRecords = parseSheetObjects(liProfileSheet);
+      const latestLiProfile = liProfileRecords.length > 0 ? liProfileRecords[liProfileRecords.length - 1] : null;
+
+      const liAnalyticsSheet = sheetTabAudits.find((s) => s && s.sheetName === "LinkedIn Analytics");
+      const liAnalyticsRecords = parseSheetObjects(liAnalyticsSheet).map((rec) => {
+        const toNumOrNull = (v) => {
+          if (v === "" || v === null || v === undefined) return null;
+          const n = Number(String(v).replace(/,/g, "").trim());
+          return Number.isFinite(n) ? n : null;
+        };
+        return {
+          syncedAt: String(rec["Synced At"] || rec["Timestamp"] || ""),
+          accountName: String(rec["Account Name"] || ""),
+          memberId: String(rec["LinkedIn Member ID"] || rec["Member ID"] || ""),
+          totalConnections: toNumOrNull(rec["Total Connections"]),
+          postsCount: toNumOrNull(rec["Posts Count"] ?? rec["Posts Number"]),
+          impressions: toNumOrNull(rec["Total Impressions"] ?? rec["Impressions"]),
+          leads: toNumOrNull(rec["Total Leads"] ?? rec["Leads"]),
+          profileViews: toNumOrNull(rec["Profile Views"]),
+          engagementRate: String(rec["Engagement Rate"] || ""),
+          dataSource: String(rec["Data Source"] || ""),
+        };
+      });
+      const latestLiAnalytics = liAnalyticsRecords.length > 0 ? liAnalyticsRecords[liAnalyticsRecords.length - 1] : null;
+
+      const liLeadSheet = sheetTabAudits.find((s) => s && s.sheetName === "linkedin_lead");
+      const liLeadSheetCount = Math.max(0, (liLeadSheet?.rowCount || 0) - 1);
+
       const liOutreachStatusMap = new Map();
       const liCompanies = new Set();
       for (const row of liOutreachRows) {
@@ -1591,6 +1643,8 @@ export default async function handler(req, res) {
         liStatusMap.set(st, (liStatusMap.get(st) || 0) + 1);
       }
       const linkedinProfileUrl = "https://www.linkedin.com/in/govenics-sm-manager/";
+
+      const combinedLiLeads = Math.max(liLeads.length, liLeadSheetCount, latestLiAnalytics?.leads ?? 0);
 
       const integrations = [
         {
@@ -1637,7 +1691,7 @@ export default async function handler(req, res) {
           health: "Healthy",
           latencyMs: null,
           endpoint: linkedinProfileUrl,
-          details: `Outreach Log: ${liOutreachRows.length} contacts (${liCompanies.size} orgs) · ${liLeads.length} leads · ${liVisits30d} visits (30d)`,
+          details: `Profile: ${latestLiProfile?.["Full Name"] || "govenics-sm-manager"} · Connections: ${latestLiAnalytics?.totalConnections ?? "—"} · Posts: ${latestLiAnalytics?.postsCount ?? "—"} · Impressions: ${latestLiAnalytics?.impressions ?? "—"} · Leads: ${combinedLiLeads}`,
         },
         {
           key: "google-sheets",
@@ -1673,7 +1727,31 @@ export default async function handler(req, res) {
           linkedin: {
             profileUrl: linkedinProfileUrl,
             handle: "govenics-sm-manager",
-            totalLeads: liLeads.length,
+            connectedProfile: latestLiProfile
+              ? {
+                  fullName: String(latestLiProfile["Full Name"] || ""),
+                  email: String(latestLiProfile["Email"] || ""),
+                  memberId: String(latestLiProfile["LinkedIn Member ID"] || ""),
+                  profilePicture: String(latestLiProfile["Profile Picture"] || ""),
+                  connectionStatus: String(latestLiProfile["Connection Status"] || "Connected"),
+                  retrievedAt: String(latestLiProfile["Retrieved At"] || latestLiProfile["Timestamp"] || ""),
+                  dataSource: String(latestLiProfile["Data Source"] || "LinkedIn OpenID Connect (/v2/userinfo)"),
+                }
+              : null,
+            analytics: {
+              totalConnections: latestLiAnalytics?.totalConnections ?? null,
+              postsCount: latestLiAnalytics?.postsCount ?? null,
+              impressions: latestLiAnalytics?.impressions ?? null,
+              totalLeads: combinedLiLeads,
+              sheetLeadsCount: liLeadSheetCount,
+              supabaseLeadsCount: liLeads.length,
+              profileViews: latestLiAnalytics?.profileViews ?? null,
+              engagementRate: latestLiAnalytics?.engagementRate || null,
+              syncedAt: latestLiAnalytics?.syncedAt || null,
+              dataSource: latestLiAnalytics?.dataSource || null,
+              history: liAnalyticsRecords.slice(-12),
+            },
+            totalLeads: combinedLiLeads,
             leadsByStatus: Array.from(liStatusMap.entries()).map(([status, count]) => ({ status, count })),
             latestLeadAt: liLeads[0]?.created_at || null,
             totalVisits: liVisits.length,
@@ -1734,6 +1812,96 @@ export default async function handler(req, res) {
         return successResponse(res, { syncResult: result });
       } catch (err) {
         return errorResponse(res, 500, err?.message || "Failed to replay Google Sheets sync queue.");
+      }
+    }
+
+    // ── 12a-2. Save Verified LinkedIn Analytics Snapshot to Google Sheets ────
+    if (pathname === "/api/admin/integrations/linkedin-analytics" && req.method === "POST") {
+      const auth = await verifyAdminRequest(req, "integrations:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      try {
+        const body = req.body || {};
+        const parseOptionalNonNegInt = (val) => {
+          if (val === "" || val === null || val === undefined) return "";
+          const n = Number(val);
+          if (!Number.isFinite(n) || n < 0) return null;
+          return Math.round(n);
+        };
+
+        const totalConnections = parseOptionalNonNegInt(body.totalConnections);
+        const postsCount = parseOptionalNonNegInt(body.postsCount);
+        const impressions = parseOptionalNonNegInt(body.impressions);
+        const totalLeads = parseOptionalNonNegInt(body.totalLeads);
+        const profileViews = parseOptionalNonNegInt(body.profileViews);
+
+        if (
+          totalConnections === null ||
+          postsCount === null ||
+          impressions === null ||
+          totalLeads === null ||
+          profileViews === null
+        ) {
+          return errorResponse(res, 400, "Numeric analytics metrics must be non-negative numbers.");
+        }
+
+        const APPS_SCRIPT_WEBHOOK = (
+          process.env.GOOGLE_SHEETS_URL ||
+          process.env.ANALYTICS_SHEET_URL ||
+          "https://script.google.com/macros/s/AKfycbwr2WjTDd7hft1gK_3GAHgfBjNOjSgtoOoR093PHHmJ6Egua7P6e79WA2_qLynuC0m3Qg/exec"
+        ).trim();
+
+        const syncedAt = new Date().toISOString();
+        const fields = {
+          "Synced At": syncedAt,
+          "Account Name": String(body.accountName || "Govenics SM Manager").trim(),
+          "LinkedIn Member ID": String(body.memberId || "WbrEda2Xom").trim(),
+          "Total Connections": totalConnections,
+          "Posts Count": postsCount,
+          "Total Impressions": impressions,
+          "Total Leads": totalLeads,
+          "Profile Views": profileViews,
+          "Engagement Rate": String(body.engagementRate || "").trim(),
+          "Data Source": "Verified Admin Snapshot (LinkedIn Analytics -> Google Sheets)",
+        };
+
+        const resp = await fetch(APPS_SCRIPT_WEBHOOK, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            sheetName: "LinkedIn Analytics",
+            fields,
+          }),
+          redirect: "follow",
+          signal: AbortSignal.timeout(12000),
+        });
+
+        const text = await resp.text();
+        if (!resp.ok) {
+          return errorResponse(res, 502, `Google Sheets webhook returned HTTP ${resp.status}`);
+        }
+        let parsed = null;
+        try {
+          parsed = JSON.parse(text);
+        } catch {
+          return errorResponse(res, 502, "Google Sheets webhook did not return valid JSON.");
+        }
+        if (parsed && parsed.success === false) {
+          return errorResponse(res, 502, parsed.error || "Failed to append LinkedIn Analytics row.");
+        }
+
+        await logAdminActivity({
+          adminId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "LINKEDIN_ANALYTICS_SNAPSHOT_SAVED",
+          module: "integrations",
+          result: "success",
+          ipAddress: ip,
+          description: `Saved LinkedIn Analytics to Google Sheet: connections=${totalConnections}, posts=${postsCount}, impressions=${impressions}, leads=${totalLeads}`,
+        });
+
+        return successResponse(res, { saved: true, sheet: "LinkedIn Analytics", record: fields });
+      } catch (err) {
+        return errorResponse(res, 500, err?.message || "Failed to save LinkedIn Analytics snapshot.");
       }
     }
 
