@@ -60,6 +60,7 @@ interface IntegrationDetails {
   cms?: {
     connected: boolean;
     baseUrl: string;
+    adminUrl?: string;
     latencyMs: number | null;
     totalPosts: number;
     totalPages: number;
@@ -98,9 +99,31 @@ interface IntegrationDetails {
     totalVisits: number;
     visitsLast30d: number;
     latestVisitAt: string | null;
+    outreachTotal?: number;
+    outreachCompanies?: number;
+    outreachByStatus?: Array<{ status: string; count: number }>;
+    recentOutreach?: Array<{
+      recordId: string;
+      fullName: string;
+      company: string;
+      linkedinUrl: string;
+      status: string;
+      actionType: string;
+      timestamp: string;
+    }>;
   };
   googleSheets?: {
     configured: boolean;
+    online?: boolean;
+    spreadsheetId?: string;
+    spreadsheetUrl?: string;
+    spreadsheetName?: string;
+    serviceName?: string;
+    latencyMs?: number | null;
+    totalTabs?: number;
+    populatedTabsCount?: number;
+    totalSheetRows?: number;
+    tabAudits?: Array<{ name: string; rows: number; populated: boolean }>;
     totalJobs: number;
     completedJobs: number;
     pendingJobs: number;
@@ -156,6 +179,8 @@ export default function AdminIntegrationsPage() {
   const [jiraTesting, setJiraTesting] = useState(false);
   const [jiraAuto, setJiraAuto] = useState<any>(null);
   const [jiraSyncing, setJiraSyncing] = useState(false);
+  const [sheetsSyncing, setSheetsSyncing] = useState(false);
+  const [sheetsSyncMsg, setSheetsSyncMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -192,6 +217,29 @@ export default function AdminIntegrationsPage() {
       if (autoRes.ok && autoRes.data) setJiraAuto(autoRes.data);
     } finally {
       setJiraSyncing(false);
+    }
+  };
+
+  const handleSyncSheets = async () => {
+    setSheetsSyncing(true);
+    setSheetsSyncMsg(null);
+    try {
+      const r = await adminFetch("/api/admin/integrations/sheets-sync", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({}),
+      });
+      if (r.ok && r.data?.syncResult) {
+        const sr = r.data.syncResult;
+        setSheetsSyncMsg(
+          `Synced ${sr.synced ?? 0} of ${sr.processed ?? 0} queued jobs (Failed: ${sr.failed ?? 0}).`
+        );
+      } else {
+        setSheetsSyncMsg(r.error || "Sync check completed.");
+      }
+      await load();
+    } finally {
+      setSheetsSyncing(false);
     }
   };
 
@@ -628,15 +676,27 @@ export default function AdminIntegrationsPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-[#102D78]">2. CMS Integration (WordPress)</h3>
-                  <a
-                    href={cms?.baseUrl || "https://cms.govenics.com/wp-json/wp/v2"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] text-[#2457D6] hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>{cms?.baseUrl || "https://cms.govenics.com/wp-json/wp/v2"}</span>
-                    <ExternalLink size={10} />
-                  </a>
+                  <div className="flex flex-wrap items-center gap-3 mt-0.5">
+                    <a
+                      href={cms?.adminUrl || "https://cms.govenics.com/wp-admin/index.php"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-bold text-[#102D78] hover:text-[#2457D6] hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>Open WP Admin</span>
+                      <ExternalLink size={10} />
+                    </a>
+                    <span className="text-slate-300">·</span>
+                    <a
+                      href={cms?.baseUrl || "https://cms.govenics.com/wp-json/wp/v2"}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] text-[#2457D6] hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>REST API</span>
+                      <ExternalLink size={10} />
+                    </a>
+                  </div>
                 </div>
               </div>
               <StatusBadge status={cms?.connected ? "Connected" : "Disconnected"} />
@@ -758,35 +818,60 @@ export default function AdminIntegrationsPage() {
               <StatusBadge status="Connected" />
             </div>
 
-            <div className="grid grid-cols-3 gap-2 text-xs">
+            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+              <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
+                <div className="text-[10px] font-bold uppercase text-slate-400">Outreach Log</div>
+                <div className="text-lg font-extrabold text-[#102D78] tabular-nums">{linkedin?.outreachTotal ?? 0}</div>
+              </div>
+              <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
+                <div className="text-[10px] font-bold uppercase text-slate-400">Target Orgs</div>
+                <div className="text-lg font-extrabold text-[#0A66C2] tabular-nums">{linkedin?.outreachCompanies ?? 0}</div>
+              </div>
               <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
                 <div className="text-[10px] font-bold uppercase text-slate-400">LinkedIn Leads</div>
                 <div className="text-lg font-extrabold text-[#102D78] tabular-nums">{linkedin?.totalLeads ?? 0}</div>
               </div>
               <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
-                <div className="text-[10px] font-bold uppercase text-slate-400">Visits (30 Days)</div>
-                <div className="text-lg font-extrabold text-[#0A66C2] tabular-nums">{linkedin?.visitsLast30d ?? 0}</div>
-              </div>
-              <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
-                <div className="text-[10px] font-bold uppercase text-slate-400">Total Referrals</div>
-                <div className="text-lg font-extrabold text-[#102D78] tabular-nums">{linkedin?.totalVisits ?? 0}</div>
+                <div className="text-[10px] font-bold uppercase text-slate-400">Visits (30d)</div>
+                <div className="text-lg font-extrabold text-emerald-700 tabular-nums">{linkedin?.visitsLast30d ?? 0}</div>
               </div>
             </div>
 
-            <div className="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1">
-              <div className="flex justify-between">
-                <span>Managed Profile Handle:</span>
-                <strong className="text-[#102D78]">@{linkedin?.handle || "govenics-sm-manager"}</strong>
+            {linkedin?.outreachByStatus && linkedin.outreachByStatus.length > 0 && (
+              <div className="flex flex-wrap gap-1.5 text-[11px]">
+                {linkedin.outreachByStatus.map((s) => (
+                  <span key={s.status} className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] font-bold border border-blue-200">
+                    {s.status}: {s.count}
+                  </span>
+                ))}
               </div>
-              <div className="flex justify-between">
-                <span>Latest LinkedIn Lead:</span>
-                <strong>{linkedin?.latestLeadAt ? new Date(linkedin.latestLeadAt).toLocaleString() : "No leads recorded yet"}</strong>
+            )}
+
+            {linkedin?.recentOutreach && linkedin.recentOutreach.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Recent LinkedIn Outreach Log</div>
+                <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden max-h-40 overflow-y-auto">
+                  {linkedin.recentOutreach.slice(0, 5).map((r) => (
+                    <div key={`${r.recordId}-${r.fullName}`} className="px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
+                      <div className="min-w-0">
+                        <a
+                          href={r.linkedinUrl || linkedin.profileUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-semibold text-slate-800 hover:text-[#0A66C2] truncate block"
+                        >
+                          {r.fullName || r.recordId}
+                        </a>
+                        <div className="text-[10px] text-slate-500 truncate">{r.company}</div>
+                      </div>
+                      <span className="shrink-0 px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">
+                        {r.status}
+                      </span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="flex justify-between">
-                <span>Latest LinkedIn Referral Visit:</span>
-                <strong>{linkedin?.latestVisitAt ? new Date(linkedin.latestVisitAt).toLocaleString() : "No referral visits yet"}</strong>
-              </div>
-            </div>
+            )}
           </div>
 
           {/* 5. Google Sheet Integration */}
@@ -798,43 +883,82 @@ export default function AdminIntegrationsPage() {
                 </div>
                 <div>
                   <h3 className="text-sm font-bold text-[#102D78]">5. Google Sheet Integration</h3>
-                  <div className="text-[11px] text-slate-500">
-                    Dual-Storage Outbox (<code className="text-[#2457D6]">sync_jobs</code> → Google Apps Script)
-                  </div>
+                  <a
+                    href={sheets?.spreadsheetUrl || "https://docs.google.com/spreadsheets/d/1TxCoTbCSnPo6dCZyHoIb399x4P--ov677WgYDFUeErs/edit?usp=sharing"}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-[11px] font-semibold text-emerald-700 hover:underline inline-flex items-center gap-1"
+                  >
+                    <span>Open {sheets?.spreadsheetName || "GOVENICS_TRAFFIC_PROFILE"}</span>
+                    <ExternalLink size={10} />
+                  </a>
                 </div>
               </div>
-              <StatusBadge status={sheets?.configured ? "Connected" : "Not Configured"} />
+              <div className="flex items-center gap-2">
+                <StatusBadge status={sheets?.online ? "Connected" : sheets?.configured ? "Degraded" : "Not Configured"} />
+                <button
+                  type="button"
+                  onClick={handleSyncSheets}
+                  disabled={sheetsSyncing}
+                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-[#102D78] hover:bg-[#2457D6] disabled:opacity-60 text-white text-[11px] font-bold"
+                >
+                  <RefreshCw size={11} className={sheetsSyncing ? "animate-spin" : ""} />
+                  <span>{sheetsSyncing ? "Syncing..." : "Sync Now"}</span>
+                </button>
+              </div>
             </div>
+
+            {sheetsSyncMsg && (
+              <div className="px-3 py-2 rounded-lg bg-[#EAF1FF] border border-blue-200 text-[#102D78] text-[11px] font-semibold">
+                {sheetsSyncMsg}
+              </div>
+            )}
 
             <div className="grid grid-cols-4 gap-2 text-xs">
               <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
-                <div className="text-[10px] font-bold uppercase text-slate-400">Total Jobs</div>
-                <div className="text-lg font-extrabold text-[#102D78] tabular-nums">{sheets?.totalJobs ?? 0}</div>
+                <div className="text-[10px] font-bold uppercase text-slate-400">Live Rows</div>
+                <div className="text-lg font-extrabold text-[#102D78] tabular-nums">
+                  {(sheets?.totalSheetRows ?? 0).toLocaleString("en-IN")}
+                </div>
               </div>
               <div className="p-2.5 rounded-lg bg-emerald-50 border border-emerald-200">
-                <div className="text-[10px] font-bold uppercase text-emerald-700">Synced</div>
-                <div className="text-lg font-extrabold text-emerald-700 tabular-nums">{sheets?.completedJobs ?? 0}</div>
+                <div className="text-[10px] font-bold uppercase text-emerald-700">Active Tabs</div>
+                <div className="text-lg font-extrabold text-emerald-700 tabular-nums">
+                  {sheets?.populatedTabsCount ?? 0}/{sheets?.tabAudits?.length ?? 0}
+                </div>
               </div>
               <div className="p-2.5 rounded-lg bg-amber-50 border border-amber-200">
-                <div className="text-[10px] font-bold uppercase text-amber-800">Pending</div>
+                <div className="text-[10px] font-bold uppercase text-amber-800">Pending Jobs</div>
                 <div className="text-lg font-extrabold text-amber-800 tabular-nums">{sheets?.pendingJobs ?? 0}</div>
               </div>
               <div className="p-2.5 rounded-lg bg-rose-50 border border-rose-200">
-                <div className="text-[10px] font-bold uppercase text-rose-700">Failed</div>
+                <div className="text-[10px] font-bold uppercase text-rose-700">Failed Jobs</div>
                 <div className="text-lg font-extrabold text-rose-700 tabular-nums">{sheets?.failedJobs ?? 0}</div>
               </div>
             </div>
 
-            <div className="text-[11px] text-slate-600 bg-slate-50 border border-slate-200 rounded-lg p-3 space-y-1">
-              <div className="flex justify-between">
-                <span>Sync Success Rate:</span>
-                <strong className="text-[#102D78]">{sheets?.successRate !== null && sheets?.successRate !== undefined ? `${sheets.successRate}%` : "No jobs yet"}</strong>
+            {sheets?.tabAudits && sheets.tabAudits.length > 0 && (
+              <div className="space-y-1.5">
+                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                  Live Worksheet Audit ({sheets.totalTabs ?? sheets.tabAudits.length} total tabs · Webhook {sheets.latencyMs != null ? `${sheets.latencyMs}ms` : ""})
+                </div>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-1.5 max-h-40 overflow-y-auto pr-1 text-[11px]">
+                  {sheets.tabAudits.map((t) => (
+                    <div
+                      key={t.name}
+                      className={`px-2.5 py-1.5 rounded-lg border flex items-center justify-between gap-1 ${
+                        t.populated
+                          ? "bg-emerald-50/60 border-emerald-200 text-slate-800"
+                          : "bg-amber-50/70 border-amber-200 text-amber-900"
+                      }`}
+                    >
+                      <span className="truncate font-medium" title={t.name}>{t.name}</span>
+                      <span className="font-extrabold tabular-nums shrink-0">{t.rows}</span>
+                    </div>
+                  ))}
+                </div>
               </div>
-              <div className="flex justify-between">
-                <span>Last Successful Sync:</span>
-                <strong>{sheets?.lastSyncedAt ? new Date(sheets.lastSyncedAt).toLocaleString() : "Not synced yet"}</strong>
-              </div>
-            </div>
+            )}
           </div>
         </div>
 

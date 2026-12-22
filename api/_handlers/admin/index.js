@@ -9,6 +9,7 @@ import bcrypt from "bcryptjs";
 import { setCorsHeaders, handleOptions, successResponse, errorResponse } from "../../_lib/cors.js";
 import { getSupabaseAdmin, getSupabaseConfig } from "../../_lib/supabase.js";
 import { redis } from "../../_lib/redis.js";
+import { retryPendingSyncJobs } from "../../_lib/dualStorageService.js";
 import {
   ADMIN_JWT_EXPIRY_SECONDS,
   adminLogin,
@@ -1244,6 +1245,57 @@ export default async function handler(req, res) {
       };
 
       // Run all 6 live connector probes concurrently
+      const GOVENICS_SHEET_ID = "1TxCoTbCSnPo6dCZyHoIb399x4P--ov677WgYDFUeErs";
+      const GOVENICS_SHEET_URL = `https://docs.google.com/spreadsheets/d/${GOVENICS_SHEET_ID}/edit?usp=sharing`;
+      const APPS_SCRIPT_WEBHOOK = (
+        process.env.GOOGLE_SHEETS_URL ||
+        process.env.ANALYTICS_SHEET_URL ||
+        "https://script.google.com/macros/s/AKfycbwr2WjTDd7hft1gK_3GAHgfBjNOjSgtoOoR093PHHmJ6Egua7P6e79WA2_qLynuC0m3Qg/exec"
+      ).trim();
+
+      const fetchGvizSheet = async (sheetName, limitRows = 0) => {
+        try {
+          const enc = encodeURIComponent(sheetName);
+          const tq = limitRows > 0 ? `&tq=${encodeURIComponent(`select * limit ${limitRows}`)}` : "";
+          const r = await fetch(
+            `https://docs.google.com/spreadsheets/d/${GOVENICS_SHEET_ID}/gviz/tq?tqx=out:json&sheet=${enc}${tq}`,
+            { signal: AbortSignal.timeout(8000) }
+          );
+          if (!r.ok) return null;
+          const raw = await r.text();
+          const jsonText = raw.replace(/^[^(]+\(/, "").replace(/\);?\s*$/, "");
+          const parsed = JSON.parse(jsonText);
+          const cols = (parsed?.table?.cols || []).map((c) => c.label || c.id || "");
+          const rows = (parsed?.table?.rows || []).map((row) =>
+            (row.c || []).map((cell) => (cell ? (cell.f ?? cell.v ?? "") : ""))
+          );
+          return { sheetName, cols, rows, rowCount: rows.length };
+        } catch {
+          return null;
+        }
+      };
+
+      const KEY_SHEET_TABS = [
+        "Traffic_Analytics",
+        "User_Sessions",
+        "App Tokens",
+        "User_Logins",
+        "Analytics_Email_Log",
+        "Registered_Users",
+        "LinkedIn Outreach Log",
+        "ContactForm",
+        "Chatbot_Leads",
+        "Strategy_Session_Bookings",
+        "Inbound_Leads",
+        "Consultation_Requests",
+        "Daily_Reports",
+        "Weekly_Reports",
+        "Monthly_Reports",
+        "Course_Enquiries",
+        "Partner_Applications",
+        "Career_Applications",
+      ];
+
       const [
         sbTableResults,
         syncJobsResult,
@@ -1252,6 +1304,8 @@ export default async function handler(req, res) {
         redisProbe,
         cmsProbe,
         jiraLastTest,
+        sheetsScriptProbe,
+        sheetTabAudits,
       ] = await Promise.all([
         Promise.all(sbTableNames.map(safeCount)),
         // Google Sheets sync_jobs live telemetry
@@ -1366,6 +1420,7 @@ export default async function handler(req, res) {
           return {
             connected: wp.connected,
             baseUrl: wp.baseUrl,
+            adminUrl: "https://cms.govenics.com/wp-admin/index.php",
             latencyMs,
             totalPosts: (wp.posts || []).length,
             totalPages: (wp.pages || []).length,
@@ -1384,12 +1439,69 @@ export default async function handler(req, res) {
             return null;
           }
         })(),
+        // Live Google Apps Script V8.0 Universal health probe
+        (async () => {
+          const t0 = Date.now();
+          try {
+            const r = await fetch(APPS_SCRIPT_WEBHOOK, {
+              method: "GET",
+              redirect: "follow",
+              signal: AbortSignal.timeout(8000),
+            });
+            const latencyMs = Date.now() - t0;
+            if (!r.ok) return { online: false, latencyMs, service: null, spreadsheetName: null, totalTabs: 0 };
+            const data = await r.json().catch(() => null);
+            return {
+              online: data?.status === "online",
+              latencyMs,
+              service: data?.service || "Govenics Apps Script Webhook",
+              spreadsheetId: data?.spreadsheet?.id || GOVENICS_SHEET_ID,
+              spreadsheetName: data?.spreadsheet?.name || "GOVENICS_TRAFFIC_PROFILE",
+              totalTabs: Array.isArray(data?.spreadsheet?.sheets) ? data.spreadsheet.sheets.length : 0,
+            };
+          } catch {
+            return { online: false, latencyMs: Date.now() - t0, service: null, spreadsheetName: null, totalTabs: 0 };
+          }
+        })(),
+        // Live row counts for key Google Sheet tabs (including LinkedIn Outreach Log)
+        Promise.all(KEY_SHEET_TABS.map((tab) => fetchGvizSheet(tab))),
       ]);
 
       const sbLatencyMs = Date.now() - sbStart;
       const sbReachable = Boolean(supabaseUrl) && sbTableResults.some((t) => t.count !== null);
       const sbTables = sbTableResults.filter((t) => t.count !== null);
       const sbTotalRows = sbTables.reduce((acc, t) => acc + (t.count || 0), 0);
+
+      // Aggregate Google Sheets tab audits + LinkedIn Outreach Log
+      const tabAuditList = sheetTabAudits
+        .filter(Boolean)
+        .map((s) => ({
+          name: s.sheetName,
+          rows: s.rowCount,
+          populated: s.rowCount > 1,
+        }));
+      const populatedTabsCount = tabAuditList.filter((t) => t.populated).length;
+      const totalSheetRows = tabAuditList.reduce((acc, t) => acc + t.rows, 0);
+
+      const liSheetData = sheetTabAudits.find((s) => s && s.sheetName === "LinkedIn Outreach Log");
+      const liOutreachRows = (liSheetData?.rows || []).map((cells) => ({
+        recordId: String(cells[0] || ""),
+        fullName: String(cells[1] || ""),
+        company: String(cells[2] || ""),
+        linkedinUrl: String(cells[3] || ""),
+        status: String(cells[4] || "UNKNOWN"),
+        actionType: String(cells[5] || ""),
+        performedBy: String(cells[6] || ""),
+        timestamp: String(cells[9] || ""),
+      })).filter((r) => r.recordId || r.fullName);
+
+      const liOutreachStatusMap = new Map();
+      const liCompanies = new Set();
+      for (const row of liOutreachRows) {
+        const st = row.status || "UNKNOWN";
+        liOutreachStatusMap.set(st, (liOutreachStatusMap.get(st) || 0) + 1);
+        if (row.company) liCompanies.add(row.company.trim().toLowerCase());
+      }
 
       // Aggregate Google Sheets sync_jobs metrics
       const syncRows = syncJobsResult.rows || [];
@@ -1410,7 +1522,7 @@ export default async function handler(req, res) {
         targetMap.set(key, cur);
       }
       const lastSyncedRow = syncRows.find((r) => ["completed", "synced", "success"].includes(String(r.status || "").toLowerCase()));
-      const sheetsConfigured = Boolean(process.env.GOOGLE_SHEETS_URL);
+      const sheetsConnected = Boolean(sheetsScriptProbe.online);
 
       // Aggregate LinkedIn real metrics from Supabase
       const liLeads = linkedinLeadsResult.rows || [];
@@ -1444,7 +1556,7 @@ export default async function handler(req, res) {
           status: cmsProbe.connected ? "Connected" : "Disconnected",
           health: cmsProbe.connected ? "Healthy" : "Degraded",
           latencyMs: cmsProbe.latencyMs,
-          endpoint: cmsProbe.baseUrl,
+          endpoint: cmsProbe.adminUrl,
           details: cmsProbe.connected
             ? `${cmsProbe.totalPosts} posts · ${cmsProbe.totalPages} pages · ${cmsProbe.latencyMs}ms`
             : "Unable to fetch live posts/pages from WordPress REST API",
@@ -1469,17 +1581,17 @@ export default async function handler(req, res) {
           health: "Healthy",
           latencyMs: null,
           endpoint: linkedinProfileUrl,
-          details: `Profile: govenics-sm-manager · ${liLeads.length} tracked leads · ${liVisits30d} visits (30d)`,
+          details: `Outreach Log: ${liOutreachRows.length} contacts (${liCompanies.size} orgs) · ${liLeads.length} leads · ${liVisits30d} visits (30d)`,
         },
         {
           key: "google-sheets",
           name: "Google Sheet Integration",
-          category: "Dual-Storage Sync Outbox",
-          status: sheetsConfigured ? "Connected" : "Not Configured",
-          health: !sheetsConfigured ? "Pending" : failedSync > 0 ? "Degraded" : "Healthy",
-          latencyMs: null,
-          endpoint: sheetsConfigured ? "Google Apps Script Webhook (Configured)" : "GOOGLE_SHEETS_URL not set",
-          details: `Jobs: ${totalSync} · Completed: ${completedSync} · Pending: ${pendingSync} · Failed: ${failedSync}`,
+          category: "GOVENICS_TRAFFIC_PROFILE Sync",
+          status: sheetsConnected ? "Connected" : "Degraded",
+          health: !sheetsConnected ? "Degraded" : failedSync > 0 ? "Degraded" : "Healthy",
+          latencyMs: sheetsScriptProbe.latencyMs,
+          endpoint: GOVENICS_SHEET_URL,
+          details: `${sheetsScriptProbe.totalTabs || tabAuditList.length} tabs · ${populatedTabsCount}/${tabAuditList.length} active · ${totalSheetRows.toLocaleString("en-IN")} live rows`,
         },
         {
           key: "supabase",
@@ -1511,9 +1623,23 @@ export default async function handler(req, res) {
             totalVisits: liVisits.length,
             visitsLast30d: liVisits30d,
             latestVisitAt: liVisits[0]?.created_at || null,
+            outreachTotal: liOutreachRows.length,
+            outreachCompanies: liCompanies.size,
+            outreachByStatus: Array.from(liOutreachStatusMap.entries()).map(([status, count]) => ({ status, count })),
+            recentOutreach: liOutreachRows.slice(-8).reverse(),
           },
           googleSheets: {
-            configured: sheetsConfigured,
+            configured: true,
+            online: sheetsConnected,
+            spreadsheetId: GOVENICS_SHEET_ID,
+            spreadsheetUrl: GOVENICS_SHEET_URL,
+            spreadsheetName: sheetsScriptProbe.spreadsheetName || "GOVENICS_TRAFFIC_PROFILE",
+            serviceName: sheetsScriptProbe.service || "Govenics GRC Data Collection Engine",
+            latencyMs: sheetsScriptProbe.latencyMs,
+            totalTabs: sheetsScriptProbe.totalTabs || tabAuditList.length,
+            populatedTabsCount,
+            totalSheetRows,
+            tabAudits: tabAuditList,
             totalJobs: totalSync,
             completedJobs: completedSync,
             pendingJobs: pendingSync,
@@ -1532,6 +1658,27 @@ export default async function handler(req, res) {
           },
         },
       });
+    }
+
+    // ── 12a. Replay Pending/Failed Google Sheets Outbox Jobs ────────────────
+    if (pathname === "/api/admin/integrations/sheets-sync" && req.method === "POST") {
+      const auth = await verifyAdminRequest(req, "integrations:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+      try {
+        const result = await retryPendingSyncJobs({ limit: 50, force: true });
+        await logAdminActivity({
+          adminId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "GOOGLE_SHEETS_SYNC_REPLAY",
+          module: "integrations",
+          result: "success",
+          ipAddress: ip,
+          description: `Replayed Google Sheets sync queue: processed=${result?.processed || 0}, synced=${result?.synced || 0}, failed=${result?.failed || 0}`,
+        });
+        return successResponse(res, { syncResult: result });
+      } catch (err) {
+        return errorResponse(res, 500, err?.message || "Failed to replay Google Sheets sync queue.");
+      }
     }
 
     // ── 12b. Live Jira Connection Test via Supabase Edge Function ───────────

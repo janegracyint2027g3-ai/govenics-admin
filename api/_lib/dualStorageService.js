@@ -31,7 +31,10 @@ export const WORKSHEET_TO_TABLE = {
   Registered_Users: "registrations",
   User_Logins: "user_logins",
   User_Sessions: "user_sessions",
+  "User Sessions": "user_sessions",
   App_Tokens: "app_tokens",
+  "App Tokens": "app_tokens",
+  "LinkedIn Outreach Log": "leads",
   Estimator_Calculations: "estimator_calculations",
   Exit_Intent_Feedback: "exit_intent_feedback",
   Traffic_Analytics: "traffic_analytics",
@@ -56,7 +59,7 @@ const TABLE_DEFAULT_WORKSHEET = {
   registrations: "Registered_Users",
   user_logins: "User_Logins",
   user_sessions: "User_Sessions",
-  app_tokens: "App_Tokens",
+  app_tokens: "App Tokens",
   estimator_calculations: "Estimator_Calculations",
   exit_intent_feedback: "Exit_Intent_Feedback",
   traffic_analytics: "Traffic_Analytics",
@@ -89,12 +92,15 @@ export function resolveTarget(targetName) {
   return { supabaseTable: "leads", worksheetName: "Inbound_Leads" };
 }
 
+const DEFAULT_GOOGLE_SHEETS_WEBHOOK =
+  "https://script.google.com/macros/s/AKfycbwr2WjTDd7hft1gK_3GAHgfBjNOjSgtoOoR093PHHmJ6Egua7P6e79WA2_qLynuC0m3Qg/exec";
+
 function getGoogleSheetsUrl() {
   return (
     process.env.GOOGLE_SHEETS_URL ||
     process.env.ANALYTICS_SHEET_URL ||
     process.env.VITE_TELEMETRY_WEBHOOK_URL ||
-    ""
+    DEFAULT_GOOGLE_SHEETS_WEBHOOK
   ).trim();
 }
 
