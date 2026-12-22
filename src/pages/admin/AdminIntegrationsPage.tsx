@@ -220,17 +220,6 @@ export default function AdminIntegrationsPage() {
   const [jiraSyncing, setJiraSyncing] = useState(false);
   const [sheetsSyncing, setSheetsSyncing] = useState(false);
   const [sheetsSyncMsg, setSheetsSyncMsg] = useState<string | null>(null);
-  const [showLiForm, setShowLiForm] = useState(false);
-  const [liSaving, setLiSaving] = useState(false);
-  const [liSaveMsg, setLiSaveMsg] = useState<string | null>(null);
-  const [liForm, setLiForm] = useState({
-    totalConnections: "",
-    postsCount: "",
-    impressions: "",
-    totalLeads: "",
-    profileViews: "",
-    engagementRate: "",
-  });
   const [loading, setLoading] = useState(true);
 
   const load = async () => {
@@ -291,37 +280,6 @@ export default function AdminIntegrationsPage() {
       await load();
     } finally {
       setSheetsSyncing(false);
-    }
-  };
-
-  const handleSaveLinkedInAnalytics = async (e: React.FormEvent) => {
-    e.preventDefault();
-    setLiSaving(true);
-    setLiSaveMsg(null);
-    try {
-      const r = await adminFetch("/api/admin/integrations/linkedin-analytics", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          accountName: details.linkedin?.connectedProfile?.fullName || "Govenics SM Manager",
-          memberId: details.linkedin?.connectedProfile?.memberId || "WbrEda2Xom",
-          totalConnections: liForm.totalConnections,
-          postsCount: liForm.postsCount,
-          impressions: liForm.impressions,
-          totalLeads: liForm.totalLeads === "" ? (details.linkedin?.analytics?.totalLeads ?? 0) : liForm.totalLeads,
-          profileViews: liForm.profileViews,
-          engagementRate: liForm.engagementRate,
-        }),
-      });
-      if (r.ok && r.data?.saved) {
-        setLiSaveMsg("Saved to Google Sheets (LinkedIn Analytics tab) & refreshed live.");
-        setShowLiForm(false);
-        await load();
-      } else {
-        setLiSaveMsg(r.error || "Failed to save LinkedIn Analytics snapshot.");
-      }
-    } finally {
-      setLiSaving(false);
     }
   };
 
@@ -902,27 +860,7 @@ export default function AdminIntegrationsPage() {
                   )}
                 </div>
               </div>
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setLiForm({
-                      totalConnections: linkedin?.analytics?.totalConnections != null ? String(linkedin.analytics.totalConnections) : "",
-                      postsCount: linkedin?.analytics?.postsCount != null ? String(linkedin.analytics.postsCount) : "",
-                      impressions: linkedin?.analytics?.impressions != null ? String(linkedin.analytics.impressions) : "",
-                      totalLeads: String(linkedin?.analytics?.totalLeads ?? linkedin?.totalLeads ?? 0),
-                      profileViews: linkedin?.analytics?.profileViews != null ? String(linkedin.analytics.profileViews) : "",
-                      engagementRate: linkedin?.analytics?.engagementRate || "",
-                    });
-                    setLiSaveMsg(null);
-                    setShowLiForm((v) => !v);
-                  }}
-                  className="px-2.5 py-1 rounded-lg bg-[#EAF1FF] hover:bg-blue-100 text-[#0C2D9C] border border-blue-200 text-[11px] font-bold transition"
-                >
-                  {showLiForm ? "Close" : "Update Analytics"}
-                </button>
-                <StatusBadge status="Connected" />
-              </div>
+              <StatusBadge status="Connected" />
             </div>
 
             {/* Primary LinkedIn Analytics KPIs (Connections, Posts, Impressions, Leads, Visits, Outreach) */}
@@ -965,108 +903,13 @@ export default function AdminIntegrationsPage() {
               </div>
             </div>
 
-            {liSaveMsg && (
-              <div className="text-[11px] font-semibold px-3 py-2 rounded-lg bg-blue-50 text-[#0C2D9C] border border-blue-200">
-                {liSaveMsg}
-              </div>
-            )}
-
-            {showLiForm && (
-              <form onSubmit={handleSaveLinkedInAnalytics} className="p-3.5 rounded-xl bg-[#F5F7FB] border border-blue-200 space-y-3">
-                <div className="flex items-center justify-between">
-                  <div className="text-[11px] font-extrabold uppercase tracking-wider text-[#102D78]">
-                    Sync Verified LinkedIn Analytics → Google Sheet
-                  </div>
-                  <span className="text-[10px] text-slate-500">Writes to <b>LinkedIn Analytics</b> tab</span>
+            {linkedin?.analytics?.totalConnections == null &&
+              linkedin?.analytics?.postsCount == null &&
+              linkedin?.analytics?.impressions == null && (
+                <div className="text-[11px] px-3 py-2 rounded-lg bg-slate-50 text-slate-600 border border-slate-200 leading-snug">
+                  <strong className="text-[#102D78]">Auto-Sync Status:</strong> Profile &amp; Leads sync automatically via LinkedIn OpenID Connect + Google Sheets. To auto-sync <strong>Followers/Connections, Posts Count &amp; Impressions</strong> from LinkedIn&apos;s API, enable <strong>Community Management API</strong> on your <code>GOVENICSAUTOMATION</code> app for a LinkedIn Company Page.
                 </div>
-                <p className="text-[11px] text-slate-600 leading-snug">
-                  LinkedIn&apos;s OpenID Connect scopes sync profile identity &amp; webhook leads automatically; personal connections, posts, and impressions are restricted by LinkedIn&apos;s API and can be recorded here directly into <b>GOVENICS_TRAFFIC_PROFILE</b>.
-                </p>
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
-                  <label className="block">
-                    <span className="text-[10px] font-bold uppercase text-slate-500">Total Connections</span>
-                    <input
-                      type="number"
-                      min={0}
-                      value={liForm.totalConnections}
-                      onChange={(e) => setLiForm((f) => ({ ...f, totalConnections: e.target.value }))}
-                      placeholder="e.g. 540"
-                      className="mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0C1B3A]"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-[10px] font-bold uppercase text-slate-500">Posts Count</span>
-                    <input
-                      type="number"
-                      min={0}
-                      value={liForm.postsCount}
-                      onChange={(e) => setLiForm((f) => ({ ...f, postsCount: e.target.value }))}
-                      placeholder="e.g. 24"
-                      className="mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0C1B3A]"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-[10px] font-bold uppercase text-slate-500">Total Impressions</span>
-                    <input
-                      type="number"
-                      min={0}
-                      value={liForm.impressions}
-                      onChange={(e) => setLiForm((f) => ({ ...f, impressions: e.target.value }))}
-                      placeholder="e.g. 12500"
-                      className="mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0C1B3A]"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-[10px] font-bold uppercase text-slate-500">Total Leads</span>
-                    <input
-                      type="number"
-                      min={0}
-                      value={liForm.totalLeads}
-                      onChange={(e) => setLiForm((f) => ({ ...f, totalLeads: e.target.value }))}
-                      placeholder="e.g. 18"
-                      className="mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0C1B3A]"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-[10px] font-bold uppercase text-slate-500">Profile Views</span>
-                    <input
-                      type="number"
-                      min={0}
-                      value={liForm.profileViews}
-                      onChange={(e) => setLiForm((f) => ({ ...f, profileViews: e.target.value }))}
-                      placeholder="Optional"
-                      className="mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0C1B3A]"
-                    />
-                  </label>
-                  <label className="block">
-                    <span className="text-[10px] font-bold uppercase text-slate-500">Engagement Rate</span>
-                    <input
-                      type="text"
-                      value={liForm.engagementRate}
-                      onChange={(e) => setLiForm((f) => ({ ...f, engagementRate: e.target.value }))}
-                      placeholder="e.g. 4.2%"
-                      className="mt-0.5 w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs text-[#0C1B3A]"
-                    />
-                  </label>
-                </div>
-                <div className="flex justify-end gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowLiForm(false)}
-                    className="px-3 py-1.5 rounded-lg border border-slate-300 bg-white text-xs font-bold text-slate-600"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    disabled={liSaving}
-                    className="px-3.5 py-1.5 rounded-lg bg-[#0C2D9C] hover:bg-[#102D78] text-white text-xs font-bold disabled:opacity-50"
-                  >
-                    {liSaving ? "Saving to Sheet..." : "Save to Google Sheet"}
-                  </button>
-                </div>
-              </form>
-            )}
+              )}
 
             {linkedin?.analytics?.history && linkedin.analytics.history.length > 0 && (
               <div className="space-y-1.5">
