@@ -1684,16 +1684,6 @@ export default async function handler(req, res) {
             : "Redis ping failed",
         },
         {
-          key: "linkedin",
-          name: "LinkedIn Integration",
-          category: "Social Outreach & Referral Tracking",
-          status: "Connected",
-          health: "Healthy",
-          latencyMs: null,
-          endpoint: linkedinProfileUrl,
-          details: `Profile: ${latestLiProfile?.["Full Name"] || "govenics-sm-manager"} · Connections: ${latestLiAnalytics?.totalConnections ?? "—"} · Posts: ${latestLiAnalytics?.postsCount ?? "—"} · Impressions: ${latestLiAnalytics?.impressions ?? "—"} · Leads: ${combinedLiLeads}`,
-        },
-        {
           key: "google-sheets",
           name: "Google Sheet Integration",
           category: "GOVENICS_TRAFFIC_PROFILE Sync",

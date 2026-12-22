@@ -360,7 +360,6 @@ export default function AdminIntegrationsPage() {
 
   const cms = details.cms;
   const redisInfo = details.redis;
-  const linkedin = details.linkedin;
   const sheets = details.googleSheets;
   const sb = details.supabase;
 
@@ -370,7 +369,7 @@ export default function AdminIntegrationsPage() {
         {/* Live Telemetry Header Bar */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
           <div className="text-xs text-slate-600">
-            <strong className="text-[#102D78]">6 Core Platform Integrations</strong> · Jira, WordPress CMS, Upstash Redis, LinkedIn, Google Sheets &amp; Supabase
+            <strong className="text-[#102D78]">5 Core Platform Integrations</strong> · Jira, WordPress CMS, Upstash Redis, Google Sheets &amp; Supabase
             {checkedAt && (
               <span className="ml-2 text-slate-400">
                 (Live probe: {new Date(checkedAt).toLocaleTimeString()})
@@ -393,9 +392,9 @@ export default function AdminIntegrationsPage() {
               <Plug size={13} className="text-[#2457D6]" /> Core Integrations
             </div>
             <div className="text-2xl font-extrabold text-[#102D78] mt-1 tabular-nums">
-              {integrations.length || 6}
+              {integrations.length || 5}
             </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Jira · CMS · Redis · LinkedIn · Sheets · Supabase</div>
+            <div className="text-[11px] text-slate-400 mt-0.5">Jira · CMS · Redis · Sheets · Supabase</div>
           </div>
 
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
@@ -437,7 +436,7 @@ export default function AdminIntegrationsPage() {
         <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
             <h3 className="text-sm font-bold text-[#102D78] mb-1">Connector Status Overview</h3>
-            <p className="text-[11px] text-slate-400 mb-3">Real-time health distribution across the 6 platform integrations</p>
+            <p className="text-[11px] text-slate-400 mb-3">Real-time health distribution across the 5 platform integrations</p>
             <div className="h-52">
               <ResponsiveContainer width="100%" height="100%">
                 <PieChart>
@@ -833,165 +832,15 @@ export default function AdminIntegrationsPage() {
             </div>
           </div>
 
-          {/* 4. LinkedIn Integration */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5 space-y-4">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] text-[#0A66C2] flex items-center justify-center shrink-0 border border-blue-200">
-                  <svg viewBox="0 0 24 24" className="w-4 h-4 fill-current" aria-hidden="true">
-                    <path d="M19 3a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h14m-.5 15.5v-5.3a3.26 3.26 0 0 0-3.26-3.26c-.85 0-1.84.52-2.28 1.3v-1.11h-2.79v8.37h2.79v-4.93c0-.77.62-1.4 1.39-1.4a1.4 1.4 0 0 1 1.4 1.4v4.93h2.75M6.88 8.56a1.68 1.68 0 0 0 1.68-1.68c0-.93-.75-1.69-1.68-1.69a1.69 1.69 0 0 0-1.69 1.69c0 .93.76 1.68 1.69 1.68m1.39 9.94v-8.37H5.5v8.37h2.77z" />
-                  </svg>
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#102D78]">4. LinkedIn Integration &amp; Analytics</h3>
-                  <a
-                    href={linkedin?.profileUrl || "https://www.linkedin.com/in/govenics-sm-manager/"}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-[11px] text-[#0A66C2] font-semibold hover:underline inline-flex items-center gap-1"
-                  >
-                    <span>{linkedin?.connectedProfile?.fullName || "Govenics SM Manager"}</span>
-                    <ExternalLink size={10} />
-                  </a>
-                  {linkedin?.connectedProfile?.email && (
-                    <div className="text-[10px] text-slate-500 mt-0.5">
-                      OAuth Connected · {linkedin.connectedProfile.email} · ID: <span className="font-mono">{linkedin.connectedProfile.memberId || "—"}</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-              <StatusBadge status="Connected" />
-            </div>
-
-            {/* Primary LinkedIn Analytics KPIs (Connections, Posts, Impressions, Leads, Visits, Outreach) */}
-            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2 text-xs">
-              <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
-                <div className="text-[10px] font-bold uppercase text-slate-400">Total Connections</div>
-                <div className="text-lg font-extrabold text-[#102D78] tabular-nums">
-                  {linkedin?.analytics?.totalConnections != null ? linkedin.analytics.totalConnections.toLocaleString("en-IN") : "—"}
-                </div>
-              </div>
-              <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
-                <div className="text-[10px] font-bold uppercase text-slate-400">Posts Count</div>
-                <div className="text-lg font-extrabold text-[#0A66C2] tabular-nums">
-                  {linkedin?.analytics?.postsCount != null ? linkedin.analytics.postsCount.toLocaleString("en-IN") : "—"}
-                </div>
-              </div>
-              <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
-                <div className="text-[10px] font-bold uppercase text-slate-400">Total Impressions</div>
-                <div className="text-lg font-extrabold text-[#2457D6] tabular-nums">
-                  {linkedin?.analytics?.impressions != null ? linkedin.analytics.impressions.toLocaleString("en-IN") : "—"}
-                </div>
-              </div>
-              <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
-                <div className="text-[10px] font-bold uppercase text-slate-400">LinkedIn Leads</div>
-                <div className="text-lg font-extrabold text-[#102D78] tabular-nums">
-                  {(linkedin?.analytics?.totalLeads ?? linkedin?.totalLeads ?? 0).toLocaleString("en-IN")}
-                </div>
-              </div>
-              <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
-                <div className="text-[10px] font-bold uppercase text-slate-400">Visits (30d)</div>
-                <div className="text-lg font-extrabold text-emerald-700 tabular-nums">
-                  {(linkedin?.visitsLast30d ?? 0).toLocaleString("en-IN")}
-                </div>
-              </div>
-              <div className="p-2.5 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
-                <div className="text-[10px] font-bold uppercase text-slate-400">Outreach Log</div>
-                <div className="text-lg font-extrabold text-[#102D78] tabular-nums">
-                  {(linkedin?.outreachTotal ?? 0).toLocaleString("en-IN")}
-                </div>
-              </div>
-            </div>
-
-            {linkedin?.analytics?.totalConnections == null &&
-              linkedin?.analytics?.postsCount == null &&
-              linkedin?.analytics?.impressions == null && (
-                <div className="text-[11px] px-3 py-2 rounded-lg bg-slate-50 text-slate-600 border border-slate-200 leading-snug">
-                  <strong className="text-[#102D78]">Auto-Sync Status:</strong> Profile &amp; Leads sync automatically via LinkedIn OpenID Connect + Google Sheets. To auto-sync <strong>Followers/Connections, Posts Count &amp; Impressions</strong> from LinkedIn&apos;s API, enable <strong>Community Management API</strong> on your <code>GOVENICSAUTOMATION</code> app for a LinkedIn Company Page.
-                </div>
-              )}
-
-            {linkedin?.analytics?.history && linkedin.analytics.history.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="flex items-center justify-between text-[10px] font-bold uppercase tracking-wider text-slate-400">
-                  <span>LinkedIn Analytics Snapshots (Google Sheet)</span>
-                  {linkedin.analytics.syncedAt && (
-                    <span className="font-normal normal-case text-slate-500">
-                      Last synced: {linkedin.analytics.syncedAt.slice(0, 16).replace("T", " ")}
-                    </span>
-                  )}
-                </div>
-                <div className="h-36 w-full bg-[#F8FAFC] border border-slate-200 rounded-lg p-2">
-                  <ResponsiveContainer width="100%" height="100%">
-                    <BarChart
-                      data={linkedin.analytics.history.map((h, i) => ({
-                        label: h.syncedAt ? h.syncedAt.slice(5, 10) : `#${i + 1}`,
-                        Connections: h.totalConnections ?? 0,
-                        Posts: h.postsCount ?? 0,
-                        Impressions: h.impressions ?? 0,
-                        Leads: h.leads ?? 0,
-                      }))}
-                    >
-                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                      <XAxis dataKey="label" tick={{ fontSize: 10, fill: "#475569" }} />
-                      <YAxis tick={{ fontSize: 10, fill: "#475569" }} />
-                      <Tooltip {...BLUE_TOOLTIP_PROPS} />
-                      <Bar dataKey="Connections" fill="#0C1B3A" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="Impressions" fill="#2457D6" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="Posts" fill="#60A5FA" radius={[4, 4, 0, 0]} />
-                      <Bar dataKey="Leads" fill="#102D78" radius={[4, 4, 0, 0]} />
-                    </BarChart>
-                  </ResponsiveContainer>
-                </div>
-              </div>
-            )}
-
-            {linkedin?.outreachByStatus && linkedin.outreachByStatus.length > 0 && (
-              <div className="flex flex-wrap gap-1.5 text-[11px]">
-                {linkedin.outreachByStatus.map((s) => (
-                  <span key={s.status} className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] font-bold border border-blue-200">
-                    {s.status}: {s.count}
-                  </span>
-                ))}
-              </div>
-            )}
-
-            {linkedin?.recentOutreach && linkedin.recentOutreach.length > 0 && (
-              <div className="space-y-1.5">
-                <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400">Recent LinkedIn Outreach Log</div>
-                <div className="divide-y divide-slate-100 border border-slate-200 rounded-lg overflow-hidden max-h-40 overflow-y-auto">
-                  {linkedin.recentOutreach.slice(0, 5).map((r) => (
-                    <div key={`${r.recordId}-${r.fullName}`} className="px-3 py-1.5 flex items-center justify-between gap-2 text-xs">
-                      <div className="min-w-0">
-                        <a
-                          href={r.linkedinUrl || linkedin.profileUrl}
-                          target="_blank"
-                          rel="noopener noreferrer"
-                          className="font-semibold text-slate-800 hover:text-[#0A66C2] truncate block"
-                        >
-                          {r.fullName || r.recordId}
-                        </a>
-                        <div className="text-[10px] text-slate-500 truncate">{r.company}</div>
-                      </div>
-                      <span className="shrink-0 px-2 py-0.5 rounded bg-slate-100 text-slate-700 text-[10px] font-bold">
-                        {r.status}
-                      </span>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            )}
-          </div>
-
-          {/* 5. Google Sheet Integration */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5 space-y-4">
+          {/* 4. Google Sheet Integration */}
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5 space-y-4 lg:col-span-2">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
                   <FileSpreadsheet size={17} />
                 </div>
                 <div>
-                  <h3 className="text-sm font-bold text-[#102D78]">5. Google Sheet Integration</h3>
+                  <h3 className="text-sm font-bold text-[#102D78]">4. Google Sheet Integration</h3>
                   <a
                     href={sheets?.spreadsheetUrl || "https://docs.google.com/spreadsheets/d/1TxCoTbCSnPo6dCZyHoIb399x4P--ov677WgYDFUeErs/edit?usp=sharing"}
                     target="_blank"
@@ -1071,7 +920,7 @@ export default function AdminIntegrationsPage() {
           </div>
         </div>
 
-        {/* ── 6. SUPABASE INTEGRATION (Full-Width Summary & Table Breakdown) ── */}
+        {/* ── 5. SUPABASE INTEGRATION (Full-Width Summary & Table Breakdown) ── */}
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5 space-y-4">
           <div className="flex flex-wrap items-start justify-between gap-3 border-b border-slate-100 pb-3">
             <div className="flex items-start gap-3">
@@ -1079,7 +928,7 @@ export default function AdminIntegrationsPage() {
                 <Database size={17} />
               </div>
               <div>
-                <h3 className="text-sm font-bold text-[#102D78]">6. Supabase Integration</h3>
+                <h3 className="text-sm font-bold text-[#102D78]">5. Supabase Integration</h3>
                 <div className="text-[11px] text-slate-500">
                   Host: <code className="text-[#2457D6]">{sb?.host || "Not Configured"}</code> · Query Latency:{" "}
                   <strong>{sb?.latencyMs != null ? `${sb.latencyMs}ms` : "—"}</strong>
