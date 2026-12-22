@@ -100,8 +100,18 @@ async function fetchLiveWordpressContent() {
       date: item.date || "",
       modified: item.modified || "",
     });
-    const posts = rawPosts.map((p) => normalize(p, "post"));
-    const pages = rawPages.map((p) => normalize(p, "page"));
+    const isExcludedStudentAssessment = (item) => {
+      const link = String(item.link || "").toLowerCase();
+      const slug = String(item.slug || "").toLowerCase();
+      const title = String(item.title || "").trim();
+      return (
+        link.includes("/student-video-assessment") ||
+        slug.startsWith("student-") ||
+        /^student\s+[0-9a-f-]{8,}/i.test(title)
+      );
+    };
+    const posts = rawPosts.map((p) => normalize(p, "post")).filter((p) => !isExcludedStudentAssessment(p));
+    const pages = rawPages.map((p) => normalize(p, "page")).filter((p) => !isExcludedStudentAssessment(p));
     return {
       connected: posts.length > 0 || pages.length > 0,
       baseUrl,
