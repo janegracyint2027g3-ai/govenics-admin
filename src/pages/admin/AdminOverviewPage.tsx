@@ -32,7 +32,7 @@ const ADMIN_TOOLTIP_PROPS = {
   itemStyle: { color: "#BAE6FD", fontWeight: 600 },
 };
 
-type ChartGroupId = "all" | "compliance" | "traffic" | "conversion" | "governance";
+type ChartGroupId = "kpis" | "compliance" | "traffic" | "conversion" | "governance" | "audit";
 
 function calcDelta(curr: number, prev: number) {
   if (!prev) {
@@ -76,7 +76,7 @@ export default function AdminOverviewPage() {
     complianceItems: any[];
   }>({ compliances: 0, upcoming: 0, missed: 0, analytics: 0, complianceItems: [] });
   const [activeSummaryTab, setActiveSummaryTab] = useState<"compliances" | "upcoming" | "missed" | "analytics" | null>(null);
-  const [activeGroup, setActiveGroup] = useState<ChartGroupId>("all");
+  const [activeSection, setActiveSection] = useState<ChartGroupId>("kpis");
   const [loading, setLoading] = useState(true);
   const [lastRefreshed, setLastRefreshed] = useState<string>("");
 
@@ -525,7 +525,37 @@ export default function AdminOverviewPage() {
 
   const topPageName = connectedTopPages[0]?.name || "—";
   const topSourceName = sources[0]?.name || "—";
-  const showGroup = (g: ChartGroupId) => activeGroup === "all" || activeGroup === g;
+
+  const jumpToSection = (sectionId: ChartGroupId) => {
+    setActiveSection(sectionId);
+    const el = document.getElementById(`section-${sectionId}`);
+    if (el) {
+      el.scrollIntoView({ behavior: "smooth", block: "start" });
+    }
+  };
+
+  useEffect(() => {
+    const ids: ChartGroupId[] = ["kpis", "compliance", "traffic", "conversion", "governance", "audit"];
+    const elements = ids
+      .map((id) => document.getElementById(`section-${id}`))
+      .filter((el): el is HTMLElement => Boolean(el));
+    if (elements.length === 0) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        const visible = entries
+          .filter((e) => e.isIntersecting)
+          .sort((a, b) => a.boundingClientRect.top - b.boundingClientRect.top);
+        if (visible.length > 0) {
+          const hitId = visible[0].target.id.replace("section-", "") as ChartGroupId;
+          setActiveSection(hitId);
+        }
+      },
+      { rootMargin: "-140px 0px -55% 0px", threshold: 0.05 }
+    );
+    elements.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, [loading]);
 
   return (
     <AdminLayout title="Executive Overview">
@@ -755,8 +785,52 @@ export default function AdminOverviewPage() {
           </div>
         </div>
 
+        {/* Sticky Executive Section Jump Banner (ScrollSpy + Direct Smooth Navigation) */}
+        <div className="sticky top-16 z-20 -mx-1 px-1 py-1">
+          <div className="bg-white/95 dark:bg-slate-900/95 backdrop-blur-md rounded-xl border border-blue-200/90 shadow-md px-3.5 py-2.5 flex flex-col xl:flex-row xl:items-center justify-between gap-2.5">
+            <div className="flex flex-wrap items-center gap-1.5">
+              {[
+                { id: "kpis" as const, label: "KPIs" },
+                { id: "compliance" as const, label: "1. Compliance & GRC" },
+                { id: "traffic" as const, label: "2. Traffic & Geo" },
+                { id: "conversion" as const, label: "3. Conversion & Leads" },
+                { id: "governance" as const, label: "4. Users & Governance" },
+                { id: "audit" as const, label: "5. Audit Log" },
+              ].map((tab) => {
+                const isActive = activeSection === tab.id;
+                return (
+                  <button
+                    key={tab.id}
+                    type="button"
+                    onClick={() => jumpToSection(tab.id)}
+                    className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
+                      isActive
+                        ? "bg-gradient-to-r from-[#0C1B3A] via-[#102D78] to-[#2457D6] text-white shadow-xs"
+                        : "bg-[#F5F7FB] text-slate-700 hover:bg-[#EAF1FF] hover:text-[#102D78]"
+                    }`}
+                  >
+                    {tab.label}
+                  </button>
+                );
+              })}
+            </div>
+
+            <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+              <span className="inline-flex items-center gap-1 font-semibold text-[#102D78]">
+                <Sparkles size={13} className="text-[#2457D6]" />
+                Top Source: <strong>{topSourceName}</strong>
+              </span>
+              <span>·</span>
+              <span>Readiness: <strong className="text-[#102D78]">{complianceMetrics.readinessPct}%</strong></span>
+              <button onClick={() => navigate("/system-health")} className="inline-flex items-center gap-1 text-[#2457D6] font-bold hover:underline">
+                <Activity size={13} /> System Health
+              </button>
+            </div>
+          </div>
+        </div>
+
         {/* Improvised Executive KPI Cards (Sparklines + Period Deltas + Derived Ratios) */}
-        <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
+        <div id="section-kpis" className="scroll-mt-36 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-4">
           {kpiCards.map((c) => {
             const Icon = c.icon;
             return (
@@ -797,44 +871,6 @@ export default function AdminOverviewPage() {
               </button>
             );
           })}
-        </div>
-
-        {/* Executive Insights & Chart Group Switcher */}
-        <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-3.5 flex flex-col xl:flex-row xl:items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-1.5">
-            {[
-              { id: "all" as const, label: "All Domains (4 Groups)" },
-              { id: "compliance" as const, label: "1. Compliance & GRC" },
-              { id: "traffic" as const, label: "2. Traffic & Geo" },
-              { id: "conversion" as const, label: "3. Conversion & Leads" },
-              { id: "governance" as const, label: "4. Users & Governance" },
-            ].map((g) => (
-              <button
-                key={g.id}
-                type="button"
-                onClick={() => setActiveGroup(g.id)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all ${
-                  activeGroup === g.id
-                    ? "bg-[#102D78] text-white shadow-xs"
-                    : "bg-[#F5F7FB] text-slate-600 hover:bg-[#EAF1FF] hover:text-[#102D78]"
-                }`}
-              >
-                {g.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
-            <span className="inline-flex items-center gap-1 font-semibold text-[#102D78]">
-              <Sparkles size={13} className="text-[#2457D6]" />
-              Top Source: <strong>{topSourceName}</strong>
-            </span>
-            <span>·</span>
-            <span>Readiness: <strong className="text-[#102D78]">{complianceMetrics.readinessPct}%</strong></span>
-            <button onClick={() => navigate("/system-health")} className="inline-flex items-center gap-1 text-[#2457D6] font-bold hover:underline">
-              <Activity size={13} /> System Health
-            </button>
-          </div>
         </div>
 
         {/* Active Cross-Filter Pill Bar + Interactive Drill-Down Panel */}
@@ -972,8 +1008,7 @@ export default function AdminOverviewPage() {
         {/* ═══════════════════════════════════════════════════════════════════
             GROUP 1: COMPLIANCE & GRC GOVERNANCE INTELLIGENCE
         ═══════════════════════════════════════════════════════════════════ */}
-        {showGroup("compliance") && (
-          <section className="space-y-4">
+        <section id="section-compliance" className="scroll-mt-36 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 rounded-lg bg-[#EAF1FF] text-[#102D78]"><ShieldCheck size={15} /></span>
@@ -1198,13 +1233,11 @@ export default function AdminOverviewPage() {
               </div>
             </div>
           </section>
-        )}
 
         {/* ═══════════════════════════════════════════════════════════════════
             GROUP 2: TRAFFIC, ENGAGEMENT & GEOGRAPHIC INTELLIGENCE
         ═══════════════════════════════════════════════════════════════════ */}
-        {showGroup("traffic") && (
-          <section className="space-y-4">
+        <section id="section-traffic" className="scroll-mt-36 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 rounded-lg bg-[#EAF1FF] text-[#2457D6]"><Globe size={15} /></span>
@@ -1369,13 +1402,11 @@ export default function AdminOverviewPage() {
               </div>
             </div>
           </section>
-        )}
 
         {/* ═══════════════════════════════════════════════════════════════════
             GROUP 3: CONVERSION FUNNEL & LEAD VELOCITY
         ═══════════════════════════════════════════════════════════════════ */}
-        {showGroup("conversion") && (
-          <section className="space-y-4">
+        <section id="section-conversion" className="scroll-mt-36 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 rounded-lg bg-[#EAF1FF] text-[#102D78]"><Target size={15} /></span>
@@ -1546,13 +1577,11 @@ export default function AdminOverviewPage() {
               </div>
             </div>
           </section>
-        )}
 
         {/* ═══════════════════════════════════════════════════════════════════
             GROUP 4: PLATFORM USERS & GOVERNANCE OPERATIONS
         ═══════════════════════════════════════════════════════════════════ */}
-        {showGroup("governance") && (
-          <section className="space-y-4">
+        <section id="section-governance" className="scroll-mt-36 space-y-4">
             <div className="flex items-center justify-between border-b border-slate-200 pb-2">
               <div className="flex items-center gap-2">
                 <span className="p-1.5 rounded-lg bg-[#EAF1FF] text-[#102D78]"><Layers size={15} /></span>
@@ -1629,9 +1658,9 @@ export default function AdminOverviewPage() {
               </div>
             </div>
           </section>
-        )}
 
         {/* Recent Administrative Activities (Connected to Admin Module Chart) */}
+        <div id="section-audit" className="scroll-mt-36">
         <AdminDataTable
           title={selectedAdminModule ? `Recent Administrative Activities · Module: ${selectedAdminModule}` : "Recent Administrative Activities"}
           rows={filteredActivities}
@@ -1647,6 +1676,7 @@ export default function AdminOverviewPage() {
             { key: "created_at", label: "Timestamp", render: (r) => new Date(r.created_at).toLocaleString() },
           ]}
         />
+        </div>
       </div>
     </AdminLayout>
   );
