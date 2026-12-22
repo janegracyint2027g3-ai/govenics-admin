@@ -532,21 +532,25 @@ export default async function handler(req, res) {
       const [
         regRes, adminsRes, leadsRes, consultRes, strategyRes,
         careerRes, partnerRes, trafficRes, behavRes, logsRes, notifsRes,
-        prevLeadsRes, prevTrafficRes,
+        prevLeadsRes, prevTrafficRes, prevConsultRes, prevStrategyRes, prevBehavRes, prevRegRes,
       ] = await Promise.all([
         supabase.from("registrations").select("id, registration_status, created_at"),
         supabase.from("admin_profiles").select("id, status"),
-        supabase.from("leads").select("id, lead_source, status, created_at").gte("created_at", fromIso).lte("created_at", toIso),
+        supabase.from("leads").select("id, full_name, company, lead_source, status, created_at").gte("created_at", fromIso).lte("created_at", toIso),
         supabase.from("consultation_requests").select("id, status, created_at").gte("created_at", fromIso).lte("created_at", toIso),
         supabase.from("strategy_sessions").select("id, booking_status, created_at").gte("created_at", fromIso).lte("created_at", toIso),
         supabase.from("career_applications").select("id, status, created_at"),
         supabase.from("partner_applications").select("id, status, created_at"),
-        supabase.from("traffic_analytics").select("id, visitor_id, session_id, page_path, traffic_source, ip_location, ip_address, created_at").gte("created_at", fromIso).lte("created_at", toIso),
-        supabase.from("behavioral_metrics").select("id, action, category, ip_address, created_at").gte("created_at", fromIso).lte("created_at", toIso),
-        supabase.from("admin_activity_logs").select("activity_id, admin_email, action, module, result, created_at, description").order("created_at", { ascending: false }).limit(12),
+        supabase.from("traffic_analytics").select("id, visitor_id, session_id, page_path, traffic_source, ip_location, ip_address, created_at").gte("created_at", fromIso).lte("created_at", toIso).limit(2000),
+        supabase.from("behavioral_metrics").select("id, action, category, ip_address, created_at").gte("created_at", fromIso).lte("created_at", toIso).limit(2000),
+        supabase.from("admin_activity_logs").select("activity_id, admin_email, action, module, result, created_at, description").order("created_at", { ascending: false }).limit(40),
         supabase.from("admin_notifications").select("*").order("created_at", { ascending: false }).limit(10),
         supabase.from("leads").select("id", { count: "exact", head: true }).gte("created_at", prevFromIso).lt("created_at", prevToIso),
         supabase.from("traffic_analytics").select("id, ip_address").gte("created_at", prevFromIso).lt("created_at", prevToIso),
+        supabase.from("consultation_requests").select("id", { count: "exact", head: true }).gte("created_at", prevFromIso).lt("created_at", prevToIso),
+        supabase.from("strategy_sessions").select("id", { count: "exact", head: true }).gte("created_at", prevFromIso).lt("created_at", prevToIso),
+        supabase.from("behavioral_metrics").select("id, ip_address").gte("created_at", prevFromIso).lt("created_at", prevToIso),
+        supabase.from("registrations").select("id", { count: "exact", head: true }).gte("created_at", prevFromIso).lt("created_at", prevToIso),
       ]);
 
       const regs = regRes.data || [];
@@ -558,6 +562,9 @@ export default async function handler(req, res) {
       const traffic = (trafficRes.data || []).filter((r) => !isLocalhost(r));
       const behav = (behavRes.data || []).filter((r) => !isLocalhost(r));
       const prevTrafficCount = (prevTrafficRes.data || []).filter((r) => !isLocalhost(r)).length;
+      const prevBehavCount = (prevBehavRes.data || []).filter((r) => !isLocalhost(r)).length;
+      const prevConsultsCount = (prevConsultRes.count || 0) + (prevStrategyRes.count || 0);
+      const regsInPeriod = regs.filter((r) => r.created_at && r.created_at >= fromIso && r.created_at <= toIso).length;
 
       // Group daily trends
       const dayBuckets = new Map();
@@ -573,11 +580,35 @@ export default async function handler(req, res) {
       behav.forEach((b) => bump(b.created_at, "cta"));
       leads.forEach((l) => bump(l.created_at, "leads"));
       consults.forEach((c) => bump(c.created_at, "consultations"));
-      regs.forEach((r) => bump(r.created_at, "registrations"));
+      strategies.forEach((s) => bump(s.created_at, "consultations"));
+      regs.forEach((r) => {
+        if (r.created_at && r.created_at >= fromIso && r.created_at <= toIso) {
+          bump(r.created_at, "registrations");
+        }
+      });
+
+      // Day-of-week activity pattern (real Mon-Sun breakdown)
+      const dowNames = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+      const dowBuckets = dowNames.map((day) => ({ day, pageViews: 0, cta: 0, leads: 0 }));
+      traffic.forEach((t) => {
+        const d = new Date(t.created_at);
+        if (!Number.isNaN(d.getTime())) dowBuckets[d.getDay()].pageViews += 1;
+      });
+      behav.forEach((b) => {
+        const d = new Date(b.created_at);
+        if (!Number.isNaN(d.getTime())) dowBuckets[d.getDay()].cta += 1;
+      });
+      leads.forEach((l) => {
+        const d = new Date(l.created_at);
+        if (!Number.isNaN(d.getTime())) dowBuckets[d.getDay()].leads += 1;
+      });
+      // Reorder Mon..Sun
+      const dayOfWeekActivity = [...dowBuckets.slice(1), dowBuckets[0]];
 
       const sourceMap = new Map();
       const geoMap = new Map();
       const pageMap = new Map();
+      const uniqueVisitors = new Set();
       for (const t of traffic) {
         const src = t.traffic_source || "Direct";
         sourceMap.set(src, (sourceMap.get(src) || 0) + 1);
@@ -585,6 +616,7 @@ export default async function handler(req, res) {
         geoMap.set(geo, (geoMap.get(geo) || 0) + 1);
         const pg = t.page_path || "/";
         pageMap.set(pg, (pageMap.get(pg) || 0) + 1);
+        if (t.visitor_id) uniqueVisitors.add(t.visitor_id);
       }
 
       const leadStageMap = new Map();
@@ -596,9 +628,26 @@ export default async function handler(req, res) {
         leadSourceMap.set(ls, (leadSourceMap.get(ls) || 0) + 1);
       }
 
+      // Lightweight normalized records for interactive cross-filtering & drill-down on frontend
+      const trafficRecords = traffic.slice(0, 1500).map((t) => ({
+        date: String(t.created_at || "").slice(0, 10),
+        source: t.traffic_source || "Direct",
+        page: t.page_path || "/",
+        geo: t.ip_location || "Unknown",
+      }));
+      const leadRecords = leads.slice(0, 500).map((l) => ({
+        id: l.id,
+        name: l.full_name || "Lead",
+        company: l.company || "—",
+        source: l.lead_source || "Website",
+        status: l.status || "New",
+        date: String(l.created_at || "").slice(0, 10),
+      }));
+
       return successResponse(res, {
         kpis: {
           totalRegisteredUsers: regs.length,
+          registrationsInPeriod: regsInPeriod,
           verifiedUsers: regs.filter((r) => r.registration_status === "Active" || r.registration_status === "Verified").length,
           activeUsers: regs.filter((r) => r.registration_status !== "Suspended").length,
           suspendedUsers: regs.filter((r) => r.registration_status === "Suspended").length,
@@ -607,18 +656,25 @@ export default async function handler(req, res) {
           totalConsultations: consults.length + strategies.length,
           totalApplications: apps.length,
           websitePageViews: traffic.length,
+          uniqueVisitors: uniqueVisitors.size,
           ctaInteractions: behav.length,
           previousPeriod: {
             leads: prevLeadsRes.count || 0,
             pageViews: prevTrafficCount,
+            cta: prevBehavCount,
+            consultations: prevConsultsCount,
+            registrations: prevRegRes.count || 0,
           },
         },
         trends: Array.from(dayBuckets.values()).sort((a, b) => a.date.localeCompare(b.date)),
-        trafficSources: Array.from(sourceMap.entries()).map(([name, value]) => ({ name, value })),
-        geoDistribution: Array.from(geoMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name, value]) => ({ name, value })),
-        topPages: Array.from(pageMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 8).map(([name, value]) => ({ name, value })),
-        leadConversionStages: Array.from(leadStageMap.entries()).map(([name, value]) => ({ name, value })),
-        leadSources: Array.from(leadSourceMap.entries()).map(([name, value]) => ({ name, value })),
+        dayOfWeekActivity,
+        trafficSources: Array.from(sourceMap.entries()).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value })),
+        geoDistribution: Array.from(geoMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 12).map(([name, value]) => ({ name, value })),
+        topPages: Array.from(pageMap.entries()).sort((a, b) => b[1] - a[1]).slice(0, 10).map(([name, value]) => ({ name, value })),
+        leadConversionStages: Array.from(leadStageMap.entries()).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value })),
+        leadSources: Array.from(leadSourceMap.entries()).sort((a, b) => b[1] - a[1]).map(([name, value]) => ({ name, value })),
+        trafficRecords,
+        leadRecords,
         recentActivities: logsRes.data || [],
         notifications: notifsRes.data || [],
       });
