@@ -612,7 +612,19 @@ export default function AdminIntegrationsPage() {
           {/* Live Jira Compliance Automation Monitoring */}
           {(() => {
             const m = jiraAuto?.metrics || {};
-            const byCategory = Object.entries(m.byCategory || {}).map(([name, value]) => ({ name, value }));
+            const rawCat = m.byCategory;
+            const byCategory = Array.isArray(rawCat)
+              ? rawCat.map((item: any) => ({
+                  name: String(item?.name ?? item?.category ?? "Other"),
+                  value: Number(item?.value ?? item?.count ?? 0) || 0,
+                }))
+              : Object.entries(rawCat || {}).map(([name, val]: [string, any]) => ({
+                  name: String(name),
+                  value:
+                    typeof val === "object" && val !== null
+                      ? Number(val.value ?? val.count ?? 0) || 0
+                      : Number(val) || 0,
+                }));
             const tasks = jiraAuto?.tasks || [];
             return (
               <div className="space-y-4 pt-2 border-t border-slate-100">
