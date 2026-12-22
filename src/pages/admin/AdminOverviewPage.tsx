@@ -13,11 +13,12 @@ import {
 } from "lucide-react";
 import {
   ResponsiveContainer, AreaChart, Area, BarChart, Bar, Line,
-  ComposedChart, RadialBarChart, RadialBar,
+  ComposedChart, RadialBarChart, RadialBar, RadarChart, Radar,
+  PolarGrid, PolarAngleAxis, PolarRadiusAxis,
   XAxis, YAxis, Tooltip, CartesianGrid, PieChart, Pie, Cell, Legend,
 } from "recharts";
 
-const CHART_COLORS = ["#0C1B3A", "#102D78", "#2457D6", "#3B82F6", "#0EA5E9", "#60A5FA", "#6366F1", "#14B8A6"];
+const CHART_COLORS = ["#08142E", "#0C1B3A", "#102D78", "#1D4ED8", "#2457D6", "#3B82F6", "#0EA5E9", "#60A5FA", "#93C5FD"];
 const ADMIN_TOOLTIP = {
   backgroundColor: "#0C1B3A",
   borderColor: "#1E3A8A",
@@ -168,9 +169,9 @@ export default function AdminOverviewPage() {
     const readinessPct = totalC > 0 ? Math.round((completedC / totalC) * 100) : 0;
 
     const statusDist = [
-      { name: "Completed", bucket: "completed" as const, value: completedC, color: "#102D78" },
+      { name: "Completed", bucket: "completed" as const, value: completedC, color: "#0C1B3A" },
       { name: "Upcoming", bucket: "upcoming" as const, value: upcomingC, color: "#2457D6" },
-      { name: "Missed / Overdue", bucket: "missed" as const, value: missedC, color: "#EF4444" },
+      { name: "Missed / Overdue", bucket: "missed" as const, value: missedC, color: "#93C5FD" },
     ].filter((d) => d.value > 0);
 
     // Stacked Category breakdown
@@ -199,7 +200,29 @@ export default function AdminOverviewPage() {
     });
     const byOrg = Array.from(orgMap.values()).sort((a, b) => b.total - a.total).slice(0, 8);
 
-    return { completedC, upcomingC, missedC, totalC, readinessPct, statusDist, byCategory, byOrg };
+    // Compliance Deadline Urgency Horizon (real due date distribution)
+    const urgencyBuckets = [
+      { label: "Overdue >30d", count: 0, bucket: "missed" as const },
+      { label: "Overdue 1-30d", count: 0, bucket: "missed" as const },
+      { label: "Due ≤7d", count: 0, bucket: "upcoming" as const },
+      { label: "Due 8-30d", count: 0, bucket: "upcoming" as const },
+      { label: "Due 31-90d", count: 0, bucket: "upcoming" as const },
+      { label: "Due >90d", count: 0, bucket: "upcoming" as const },
+    ];
+    filteredComplianceItems.forEach((i) => {
+      if (i.bucket === "completed" || !i.dueDate || i.dueDate === "—") return;
+      const ms = new Date(i.dueDate).getTime();
+      if (Number.isNaN(ms)) return;
+      const d = Math.ceil((ms - Date.now()) / 86400000);
+      if (d < -30) urgencyBuckets[0].count += 1;
+      else if (d < 0) urgencyBuckets[1].count += 1;
+      else if (d <= 7) urgencyBuckets[2].count += 1;
+      else if (d <= 30) urgencyBuckets[3].count += 1;
+      else if (d <= 90) urgencyBuckets[4].count += 1;
+      else urgencyBuckets[5].count += 1;
+    });
+
+    return { completedC, upcomingC, missedC, totalC, readinessPct, statusDist, byCategory, byOrg, urgencyBuckets };
   }, [filteredComplianceItems]);
 
   // ── 2. Connected Traffic, Top Pages & Geo Datasets ────────────────────────
@@ -280,11 +303,11 @@ export default function AdminOverviewPage() {
     const cs = Number(kpis.totalConsultations ?? 0);
     const rg = Number(kpis.registrationsInPeriod ?? kpis.totalRegisteredUsers ?? 0);
     const stages = [
-      { stage: "Website Page Views", value: pv, color: "#0C1B3A", to: "/analytics" },
+      { stage: "Website Page Views", value: pv, color: "#08142E", to: "/analytics" },
       { stage: "CTA Interactions", value: cta, color: "#102D78", to: "/analytics" },
       { stage: "Captured Leads", value: ld, color: "#2457D6", to: "/leads" },
       { stage: "Consultations & Bookings", value: cs, color: "#0EA5E9", to: "/consultations" },
-      { stage: "Registered Accounts", value: rg, color: "#14B8A6", to: "/users" },
+      { stage: "Registered Accounts", value: rg, color: "#60A5FA", to: "/users" },
     ];
     const maxVal = Math.max(1, ...stages.map((s) => s.value));
     return stages.map((s, idx) => {
@@ -294,6 +317,52 @@ export default function AdminOverviewPage() {
       return { ...s, rate, barPct };
     });
   }, [kpis]);
+
+  // Analytical Derived Series: Cumulative Growth & Daily Engagement Efficiency %
+  const cumulativeGrowth = useMemo(() => {
+    let cumViews = 0;
+    let cumLeads = 0;
+    let cumRegs = 0;
+    return connectedTrends.map((row: any) => {
+      cumViews += Number(row.pageViews || 0);
+      cumLeads += Number(row.leads || 0);
+      cumRegs += Number(row.registrations || 0);
+      const pv = Number(row.pageViews || 0);
+      const cta = Number(row.cta || 0);
+      const engagementRate = pv > 0 ? Math.min(100, Math.round((cta / pv) * 1000) / 10) : 0;
+      return {
+        date: row.date,
+        cumViews,
+        cumLeads,
+        cumRegs,
+        engagementRate,
+      };
+    });
+  }, [connectedTrends]);
+
+  // Multi-Dimensional Executive Health Radar (6 real normalized 0-100 scores)
+  const executiveRadarData = useMemo(() => {
+    const totalU = Number(kpis.totalRegisteredUsers ?? 0);
+    const verifiedPct = totalU > 0 ? Math.round(((kpis.verifiedUsers ?? 0) / totalU) * 100) : 0;
+    const accountHealthPct = totalU > 0 ? Math.round(((kpis.activeUsers ?? 0) / totalU) * 100) : 100;
+    const scheduleAdherence =
+      complianceMetrics.totalC > 0
+        ? Math.round(((complianceMetrics.totalC - complianceMetrics.missedC) / complianceMetrics.totalC) * 100)
+        : 100;
+    const pv = Number(kpis.websitePageViews ?? 0);
+    const ctaScore = pv > 0 ? Math.min(100, Math.round(((kpis.ctaInteractions ?? 0) / pv) * 100)) : 0;
+    const leadScore = (kpis.ctaInteractions ?? 0) > 0
+      ? Math.min(100, Math.round(((kpis.totalLeads ?? 0) / (kpis.ctaInteractions ?? 1)) * 100))
+      : 0;
+    return [
+      { metric: "Readiness", score: complianceMetrics.readinessPct },
+      { metric: "Schedule", score: scheduleAdherence },
+      { metric: "Verification", score: verifiedPct },
+      { metric: "Acct Health", score: accountHealthPct },
+      { metric: "Engagement", score: ctaScore },
+      { metric: "Lead Capture", score: leadScore },
+    ];
+  }, [kpis, complianceMetrics]);
 
   // ── 4. Platform Users & Admin Governance Datasets (Fixed real KPI keys!) ──
   const userHealthDist = useMemo(() => {
@@ -389,11 +458,11 @@ export default function AdminOverviewPage() {
       delta: consultDelta,
       sub: `Prev period: ${kpis.previousPeriod?.consultations ?? 0}`,
       sparkKey: "consultations",
-      sparkColor: "#6366F1",
+      sparkColor: "#1D4ED8",
       icon: CalendarCheck,
       to: "/consultations",
-      accent: "bg-indigo-600",
-      iconBg: "bg-indigo-50 text-indigo-700",
+      accent: "bg-blue-700",
+      iconBg: "bg-blue-50 text-blue-700",
     },
     {
       label: "Registered Users",
@@ -401,11 +470,11 @@ export default function AdminOverviewPage() {
       delta: regDelta,
       sub: `+${kpis.registrationsInPeriod ?? 0} in period · ${verificationRate}% verified`,
       sparkKey: "registrations",
-      sparkColor: "#14B8A6",
+      sparkColor: "#3B82F6",
       icon: Users,
       to: "/users",
-      accent: "bg-teal-600",
-      iconBg: "bg-teal-50 text-teal-700",
+      accent: "bg-blue-500",
+      iconBg: "bg-blue-50 text-blue-700",
     },
     {
       label: "Verified Users",
@@ -997,9 +1066,9 @@ export default function AdminOverviewPage() {
                       <YAxis dataKey="name" type="category" width={150} tick={{ fontSize: 10 }} />
                       <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                       <Legend />
-                      <Bar dataKey="completed" stackId="a" fill="#102D78" name="Completed" className="cursor-pointer" />
+                      <Bar dataKey="completed" stackId="a" fill="#0C1B3A" name="Completed" className="cursor-pointer" />
                       <Bar dataKey="upcoming" stackId="a" fill="#2457D6" name="Upcoming" className="cursor-pointer" />
-                      <Bar dataKey="missed" stackId="a" fill="#EF4444" radius={[0, 4, 4, 0]} name="Missed" className="cursor-pointer" />
+                      <Bar dataKey="missed" stackId="a" fill="#93C5FD" radius={[0, 4, 4, 0]} name="Missed" className="cursor-pointer" />
                     </BarChart>
                   </ResponsiveContainer>
                 </div>
@@ -1033,9 +1102,9 @@ export default function AdminOverviewPage() {
                         <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
                         <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                         <Legend />
-                        <Bar dataKey="completed" stackId="org" fill="#102D78" name="Completed" className="cursor-pointer" />
-                        <Bar dataKey="upcoming" stackId="org" fill="#3B82F6" name="Upcoming" className="cursor-pointer" />
-                        <Bar dataKey="missed" stackId="org" fill="#EF4444" radius={[4, 4, 0, 0]} name="Missed" className="cursor-pointer" />
+                        <Bar dataKey="completed" stackId="org" fill="#0C1B3A" name="Completed" className="cursor-pointer" />
+                        <Bar dataKey="upcoming" stackId="org" fill="#2457D6" name="Upcoming" className="cursor-pointer" />
+                        <Bar dataKey="missed" stackId="org" fill="#93C5FD" radius={[4, 4, 0, 0]} name="Missed" className="cursor-pointer" />
                       </BarChart>
                     </ResponsiveContainer>
                   ) : (
@@ -1078,6 +1147,52 @@ export default function AdminOverviewPage() {
                       <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                       <Legend />
                     </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* NEW: Compliance Deadline Urgency Horizon */}
+              <div className="col-span-12 lg:col-span-7 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs">
+                <h4 className="text-sm font-extrabold text-[#102D78] mb-1">Deadline Urgency Horizon</h4>
+                <p className="text-[11px] text-slate-500 mb-2">Open obligations grouped by days remaining or overdue (click to filter status)</p>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart
+                      data={complianceMetrics.urgencyBuckets}
+                      onClick={(e: any) => {
+                        const hit = complianceMetrics.urgencyBuckets.find((b) => b.label === e?.activeLabel);
+                        if (hit) {
+                          setSelectedComplianceBucket(selectedComplianceBucket === hit.bucket ? null : hit.bucket);
+                        }
+                      }}
+                    >
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="label" tick={{ fontSize: 10 }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <Tooltip {...ADMIN_TOOLTIP_PROPS} />
+                      <Bar dataKey="count" radius={[6, 6, 0, 0]} name="Obligations" className="cursor-pointer">
+                        {complianceMetrics.urgencyBuckets.map((b, idx) => (
+                          <Cell key={b.label} fill={CHART_COLORS[idx % CHART_COLORS.length]} />
+                        ))}
+                      </Bar>
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* NEW: Executive Domain Health Radar */}
+              <div className="col-span-12 lg:col-span-5 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs">
+                <h4 className="text-sm font-extrabold text-[#102D78] mb-1">Executive Domain Health Radar</h4>
+                <p className="text-[11px] text-slate-500 mb-2">6-axis live performance index (0–100%)</p>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <RadarChart data={executiveRadarData} cx="50%" cy="50%" outerRadius="72%">
+                      <PolarGrid stroke="#CBD5E1" />
+                      <PolarAngleAxis dataKey="metric" tick={{ fontSize: 10, fill: "#102D78", fontWeight: 600 }} />
+                      <PolarRadiusAxis domain={[0, 100]} tick={{ fontSize: 9 }} />
+                      <Radar name="Score (%)" dataKey="score" stroke="#102D78" fill="#2457D6" fillOpacity={0.32} strokeWidth={2} />
+                      <Tooltip {...ADMIN_TOOLTIP_PROPS} formatter={(v: any) => [`${v}%`, "Score"]} />
+                    </RadarChart>
                   </ResponsiveContainer>
                 </div>
               </div>
@@ -1224,8 +1339,31 @@ export default function AdminOverviewPage() {
                       <YAxis allowDecimals={false} tick={{ fontSize: 10 }} />
                       <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                       <Bar dataKey="pageViews" fill="#2457D6" radius={[4, 4, 0, 0]} name="Views" />
-                      <Line type="monotone" dataKey="leads" stroke="#14B8A6" strokeWidth={2.5} dot={{ r: 3 }} name="Leads" />
+                      <Line type="monotone" dataKey="leads" stroke="#0EA5E9" strokeWidth={2.5} dot={{ r: 3 }} name="Leads" />
                     </ComposedChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* NEW: Daily Engagement Intensity Ratio (CTA / Views %) */}
+              <div className="col-span-12 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs">
+                <h4 className="text-sm font-extrabold text-[#102D78] mb-1">Daily Engagement Intensity (CTA-to-View %)</h4>
+                <p className="text-[11px] text-slate-500 mb-2">Synchronized daily engagement efficiency curve</p>
+                <div className="h-48">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <AreaChart data={cumulativeGrowth} syncId="exec-timeline">
+                      <defs>
+                        <linearGradient id="engRateBlue" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#0EA5E9" stopOpacity={0.38} />
+                          <stop offset="95%" stopColor="#0EA5E9" stopOpacity={0.02} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                      <YAxis unit="%" tick={{ fontSize: 11 }} />
+                      <Tooltip {...ADMIN_TOOLTIP_PROPS} formatter={(v: any) => [`${v}%`, "Engagement Rate"]} />
+                      <Area type="monotone" dataKey="engagementRate" stroke="#102D78" strokeWidth={2.2} fill="url(#engRateBlue)" name="Engagement %" />
+                    </AreaChart>
                   </ResponsiveContainer>
                 </div>
               </div>
@@ -1376,6 +1514,33 @@ export default function AdminOverviewPage() {
                       <Tooltip {...ADMIN_TOOLTIP_PROPS} />
                       <Legend />
                     </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              {/* NEW: Cumulative Growth Trajectory */}
+              <div className="col-span-12 bg-white dark:bg-slate-900 rounded-2xl border border-[#E2E8F0] p-5 shadow-2xs">
+                <h4 className="text-sm font-extrabold text-[#102D78] mb-1">Cumulative Platform Growth Trajectory</h4>
+                <p className="text-[11px] text-slate-500 mb-2">Running cumulative Page Views, Leads &amp; Registrations over the selected window</p>
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <ComposedChart data={cumulativeGrowth} syncId="exec-timeline">
+                      <defs>
+                        <linearGradient id="cumViewsBlue" x1="0" y1="0" x2="0" y2="1">
+                          <stop offset="5%" stopColor="#2457D6" stopOpacity={0.32} />
+                          <stop offset="95%" stopColor="#2457D6" stopOpacity={0.03} />
+                        </linearGradient>
+                      </defs>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="date" tick={{ fontSize: 10 }} />
+                      <YAxis yAxisId="left" allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <YAxis yAxisId="right" orientation="right" allowDecimals={false} tick={{ fontSize: 11 }} />
+                      <Tooltip {...ADMIN_TOOLTIP_PROPS} />
+                      <Legend />
+                      <Area yAxisId="left" type="monotone" dataKey="cumViews" stroke="#2457D6" strokeWidth={2.2} fill="url(#cumViewsBlue)" name="Cumulative Views" />
+                      <Line yAxisId="right" type="monotone" dataKey="cumLeads" stroke="#0C1B3A" strokeWidth={2.5} dot={false} name="Cumulative Leads" />
+                      <Line yAxisId="right" type="monotone" dataKey="cumRegs" stroke="#0EA5E9" strokeWidth={2.2} dot={false} name="Cumulative Registrations" />
+                    </ComposedChart>
                   </ResponsiveContainer>
                 </div>
               </div>

@@ -3,6 +3,26 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminDataTable } from "@/components/admin/AdminDataTable";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { Users, ShieldCheck, Clock, UserCheck, UserX, UserPlus, X, Building2 } from "lucide-react";
+import {
+  ResponsiveContainer,
+  AreaChart,
+  Area,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend,
+} from "recharts";
+
+const BLUE_PALETTE = ["#0C1B3A", "#102D78", "#2457D6", "#3B82F6", "#0EA5E9", "#93C5FD"];
+const BLUE_TOOLTIP_PROPS = {
+  contentStyle: { backgroundColor: "#0C1B3A", borderColor: "#1E3A8A", borderRadius: "10px", color: "#FFFFFF", fontSize: "12px" },
+  labelStyle: { color: "#FFFFFF", fontWeight: 700 },
+  itemStyle: { color: "#BAE6FD", fontWeight: 600 },
+};
 
 export default function AdminUsersPage() {
   const { adminFetch, hasPermission } = useAdminAuth();
@@ -92,6 +112,27 @@ export default function AdminUsersPage() {
     );
   }, [drawerUser, loginHistory]);
 
+  const statusChartData = useMemo(() => {
+    const map = new Map<string, number>();
+    users.forEach((u) => {
+      const st = u.registration_status || "Active";
+      map.set(st, (map.get(st) || 0) + 1);
+    });
+    return Array.from(map.entries()).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+  }, [users]);
+
+  const monthlyRegData = useMemo(() => {
+    const map = new Map<string, number>();
+    users.forEach((u) => {
+      const ym = String(u.created_at || "").slice(0, 7);
+      if (ym) map.set(ym, (map.get(ym) || 0) + 1);
+    });
+    return Array.from(map.entries())
+      .sort((a, b) => a[0].localeCompare(b[0]))
+      .slice(-12)
+      .map(([month, registrations]) => ({ month, registrations }));
+  }, [users]);
+
   return (
     <AdminLayout title="User Management">
       <div className="space-y-6">
@@ -111,6 +152,69 @@ export default function AdminUsersPage() {
               </div>
             );
           })}
+        </div>
+
+        {/* Blue-Family Interactive User Intelligence Charts */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+            <h3 className="text-sm font-extrabold text-[#102D78] mb-1">Account Status Distribution</h3>
+            <p className="text-[11px] text-slate-500 mb-3">Click a slice to filter the user table below</p>
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie
+                    data={statusChartData}
+                    dataKey="value"
+                    nameKey="name"
+                    cx="50%"
+                    cy="50%"
+                    innerRadius={40}
+                    outerRadius={72}
+                    paddingAngle={3}
+                    label
+                    onClick={(entry: any) => {
+                      if (entry?.name) {
+                        setStatusFilter(statusFilter === entry.name ? "all" : entry.name);
+                      }
+                    }}
+                  >
+                    {statusChartData.map((entry, idx) => (
+                      <Cell
+                        key={entry.name}
+                        fill={BLUE_PALETTE[idx % BLUE_PALETTE.length]}
+                        opacity={statusFilter !== "all" && statusFilter !== entry.name ? 0.35 : 1}
+                        className="cursor-pointer"
+                      />
+                    ))}
+                  </Pie>
+                  <Tooltip {...BLUE_TOOLTIP_PROPS} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+            <h3 className="text-sm font-extrabold text-[#102D78] mb-1">Monthly User Registration Growth</h3>
+            <p className="text-[11px] text-slate-500 mb-3">Live onboarding velocity across recent months</p>
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <AreaChart data={monthlyRegData}>
+                  <defs>
+                    <linearGradient id="userGrowthBlue" x1="0" y1="0" x2="0" y2="1">
+                      <stop offset="5%" stopColor="#2457D6" stopOpacity={0.38} />
+                      <stop offset="95%" stopColor="#2457D6" stopOpacity={0.03} />
+                    </linearGradient>
+                  </defs>
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="month" tick={{ fontSize: 10 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip {...BLUE_TOOLTIP_PROPS} />
+                  <Area type="monotone" dataKey="registrations" stroke="#102D78" strokeWidth={2.5} fill="url(#userGrowthBlue)" name="New Users" />
+                </AreaChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
         </div>
 
         {/* Multi-Column Filters & Bulk Actions */}

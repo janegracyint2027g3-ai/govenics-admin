@@ -21,7 +21,18 @@ import {
 } from "recharts";
 import { Globe, RefreshCw } from "lucide-react";
 
-const COLORS = ["#102D78", "#2457D6", "#3B82F6", "#60A5FA", "#93C5FD"];
+const COLORS = ["#08142E", "#0C1B3A", "#102D78", "#2457D6", "#3B82F6", "#0EA5E9", "#60A5FA", "#93C5FD"];
+const BLUE_TOOLTIP_PROPS = {
+  contentStyle: {
+    backgroundColor: "#0C1B3A",
+    borderColor: "#1E3A8A",
+    borderRadius: "10px",
+    color: "#FFFFFF",
+    fontSize: "12px",
+  },
+  labelStyle: { color: "#FFFFFF", fontWeight: 700 },
+  itemStyle: { color: "#BAE6FD", fontWeight: 600 },
+};
 
 export default function AdminAnalyticsPage() {
   const { adminFetch } = useAdminAuth();
@@ -125,14 +136,14 @@ export default function AdminAnalyticsPage() {
                 <h3 className="text-sm font-bold text-[#102D78] mb-4">Traffic &amp; Engagement Trends (30d)</h3>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
-                    <AreaChart data={trends}>
+                    <AreaChart data={trends} syncId="analytics-timeline">
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                       <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                       <YAxis tick={{ fontSize: 11 }} />
-                      <Tooltip />
+                      <Tooltip {...BLUE_TOOLTIP_PROPS} />
                       <Legend />
-                      <Area type="monotone" dataKey="pageViews" stroke="#102D78" fill="#2457D6" fillOpacity={0.18} name="Page Views" />
-                      <Area type="monotone" dataKey="cta" stroke="#3B82F6" fill="#3B82F6" fillOpacity={0.12} name="CTA Clicks" />
+                      <Area type="monotone" dataKey="pageViews" stroke="#102D78" fill="#2457D6" fillOpacity={0.22} name="Page Views" />
+                      <Area type="monotone" dataKey="cta" stroke="#0EA5E9" fill="#0EA5E9" fillOpacity={0.16} name="CTA Clicks" />
                     </AreaChart>
                   </ResponsiveContainer>
                 </div>
@@ -159,15 +170,15 @@ export default function AdminAnalyticsPage() {
                 <h3 className="text-sm font-bold text-[#102D78] mb-4">Lead, Consultation &amp; Registration Velocity (30d)</h3>
                 <div className="h-64">
                   <ResponsiveContainer width="100%" height="100%">
-                    <LineChart data={trends}>
+                    <LineChart data={trends} syncId="analytics-timeline">
                       <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                       <XAxis dataKey="date" tick={{ fontSize: 10 }} />
                       <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
-                      <Tooltip />
+                      <Tooltip {...BLUE_TOOLTIP_PROPS} />
                       <Legend />
-                      <Line type="monotone" dataKey="leads" stroke="#102D78" strokeWidth={2.5} dot={{ r: 2.5 }} name="Leads" />
+                      <Line type="monotone" dataKey="leads" stroke="#0C1B3A" strokeWidth={2.5} dot={{ r: 2.5 }} name="Leads" />
                       <Line type="monotone" dataKey="consultations" stroke="#2457D6" strokeWidth={2.5} dot={{ r: 2.5 }} name="Consultations" />
-                      <Line type="monotone" dataKey="registrations" stroke="#10B981" strokeWidth={2} dot={{ r: 2 }} name="Registrations" />
+                      <Line type="monotone" dataKey="registrations" stroke="#0EA5E9" strokeWidth={2} dot={{ r: 2 }} name="Registrations" />
                     </LineChart>
                   </ResponsiveContainer>
                 </div>
@@ -321,7 +332,7 @@ export default function AdminAnalyticsPage() {
                   <Bar dataKey="inbound_leads" fill="#102D78" radius={[4, 4, 0, 0]} name="Inbound Leads" />
                   <Bar dataKey="audit_consultations" fill="#2457D6" radius={[4, 4, 0, 0]} name="Consultations" />
                   <Bar dataKey="strategy_sessions" fill="#60A5FA" radius={[4, 4, 0, 0]} name="Strategy Sessions" />
-                  <Bar dataKey="registrations" fill="#10B981" radius={[4, 4, 0, 0]} name="Registrations" />
+                  <Bar dataKey="registrations" fill="#0EA5E9" radius={[4, 4, 0, 0]} name="Registrations" />
                 </BarChart>
               </ResponsiveContainer>
             </div>

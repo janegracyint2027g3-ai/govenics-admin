@@ -29,7 +29,18 @@ import {
   CartesianGrid,
 } from "recharts";
 
-const PIE_COLORS = ["#102D78", "#2457D6", "#F59E0B", "#EF4444"];
+const PIE_COLORS = ["#0C1B3A", "#102D78", "#2457D6", "#60A5FA", "#93C5FD"];
+const BLUE_TOOLTIP_PROPS = {
+  contentStyle: {
+    backgroundColor: "#0C1B3A",
+    borderColor: "#1E3A8A",
+    borderRadius: "10px",
+    color: "#FFFFFF",
+    fontSize: "12px",
+  },
+  labelStyle: { color: "#FFFFFF", fontWeight: 700 },
+  itemStyle: { color: "#BAE6FD", fontWeight: 600 },
+};
 
 interface IntegrationSummary {
   key: string;
@@ -406,7 +417,7 @@ export default function AdminIntegrationsPage() {
                       <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
                     ))}
                   </Pie>
-                  <Tooltip />
+                  <Tooltip {...BLUE_TOOLTIP_PROPS} />
                 </PieChart>
               </ResponsiveContainer>
             </div>
@@ -422,7 +433,7 @@ export default function AdminIntegrationsPage() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                     <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#334155" }} />
                     <YAxis unit="ms" tick={{ fontSize: 11, fill: "#334155" }} />
-                    <Tooltip formatter={(val: any) => [`${val} ms`, "Latency"]} />
+                    <Tooltip {...BLUE_TOOLTIP_PROPS} formatter={(val: any) => [`${val} ms`, "Latency"]} />
                     <Bar dataKey="latencyMs" fill="#2457D6" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -449,7 +460,7 @@ export default function AdminIntegrationsPage() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                     <XAxis dataKey="name" angle={-20} textAnchor="end" interval={0} tick={{ fontSize: 10, fill: "#334155" }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#334155" }} />
-                    <Tooltip />
+                    <Tooltip {...BLUE_TOOLTIP_PROPS} />
                     <Bar dataKey="rows" fill="#102D78" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -473,7 +484,7 @@ export default function AdminIntegrationsPage() {
                     <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                     <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#334155" }} />
                     <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#334155" }} />
-                    <Tooltip />
+                    <Tooltip {...BLUE_TOOLTIP_PROPS} />
                     <Bar dataKey="keys" fill="#0EA5E9" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
@@ -619,7 +630,7 @@ export default function AdminIntegrationsPage() {
                         <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
                         <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#334155" }} />
                         <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#334155" }} />
-                        <Tooltip />
+                        <Tooltip {...BLUE_TOOLTIP_PROPS} />
                         <Bar dataKey="value" fill="#2457D6" radius={[6, 6, 0, 0]} />
                       </BarChart>
                     </ResponsiveContainer>

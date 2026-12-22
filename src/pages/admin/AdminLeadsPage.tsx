@@ -3,6 +3,26 @@ import { AdminLayout } from "@/components/admin/AdminLayout";
 import { AdminDataTable } from "@/components/admin/AdminDataTable";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import { Target, CheckCircle2, Sparkles, TrendingUp, LayoutGrid, Table2, X } from "lucide-react";
+import {
+  ResponsiveContainer,
+  BarChart,
+  Bar,
+  PieChart,
+  Pie,
+  Cell,
+  XAxis,
+  YAxis,
+  Tooltip,
+  CartesianGrid,
+  Legend,
+} from "recharts";
+
+const BLUE_PALETTE = ["#08142E", "#0C1B3A", "#102D78", "#1D4ED8", "#2457D6", "#3B82F6", "#0EA5E9", "#60A5FA"];
+const BLUE_TOOLTIP_PROPS = {
+  contentStyle: { backgroundColor: "#0C1B3A", borderColor: "#1E3A8A", borderRadius: "10px", color: "#FFFFFF", fontSize: "12px" },
+  labelStyle: { color: "#FFFFFF", fontWeight: 700 },
+  itemStyle: { color: "#BAE6FD", fontWeight: 600 },
+};
 
 const STAGES = ["New", "Contacted", "Qualified", "Proposal", "Negotiation", "Converted", "Lost"];
 
@@ -55,6 +75,24 @@ export default function AdminLeadsPage() {
     [leads, stageFilter]
   );
 
+  const stageChartData = useMemo(() => {
+    const map = new Map<string, number>();
+    leads.forEach((l) => {
+      const s = l.status || "New";
+      map.set(s, (map.get(s) || 0) + 1);
+    });
+    return Array.from(map.entries()).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+  }, [leads]);
+
+  const sourceChartData = useMemo(() => {
+    const map = new Map<string, number>();
+    filtered.forEach((l) => {
+      const src = l.lead_source || "Website";
+      map.set(src, (map.get(src) || 0) + 1);
+    });
+    return Array.from(map.entries()).map(([name, value]) => ({ name, value })).sort((a, b) => b.value - a.value);
+  }, [filtered]);
+
   return (
     <AdminLayout title="Lead Management">
       <div className="space-y-5">
@@ -74,6 +112,60 @@ export default function AdminLeadsPage() {
               </div>
             );
           })}
+        </div>
+
+        {/* Blue-Family Interactive Lead Charts (Click stage bar to filter table/kanban) */}
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+            <h3 className="text-sm font-extrabold text-[#102D78] mb-1">Lead Pipeline by Stage</h3>
+            <p className="text-[11px] text-slate-500 mb-3">Click any stage bar to filter leads below</p>
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <BarChart
+                  data={stageChartData}
+                  onClick={(e: any) => {
+                    if (e?.activeLabel) {
+                      setStageFilter(stageFilter === e.activeLabel ? "all" : String(e.activeLabel));
+                    }
+                  }}
+                >
+                  <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                  <XAxis dataKey="name" tick={{ fontSize: 10 }} />
+                  <YAxis allowDecimals={false} tick={{ fontSize: 11 }} />
+                  <Tooltip {...BLUE_TOOLTIP_PROPS} />
+                  <Bar dataKey="value" radius={[6, 6, 0, 0]} name="Leads" className="cursor-pointer">
+                    {stageChartData.map((entry, idx) => (
+                      <Cell
+                        key={entry.name}
+                        fill={BLUE_PALETTE[idx % BLUE_PALETTE.length]}
+                        opacity={stageFilter !== "all" && stageFilter !== entry.name ? 0.35 : 1}
+                      />
+                    ))}
+                  </Bar>
+                </BarChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
+
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+            <h3 className="text-sm font-extrabold text-[#102D78] mb-1">Lead Source Distribution</h3>
+            <p className="text-[11px] text-slate-500 mb-3">
+              Connected to stage filter ({stageFilter === "all" ? "All Stages" : stageFilter})
+            </p>
+            <div className="h-52">
+              <ResponsiveContainer width="100%" height="100%">
+                <PieChart>
+                  <Pie data={sourceChartData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={40} outerRadius={72} paddingAngle={3} label>
+                    {sourceChartData.map((_, idx) => (
+                      <Cell key={idx} fill={BLUE_PALETTE[idx % BLUE_PALETTE.length]} />
+                    ))}
+                  </Pie>
+                  <Tooltip {...BLUE_TOOLTIP_PROPS} />
+                  <Legend />
+                </PieChart>
+              </ResponsiveContainer>
+            </div>
+          </div>
         </div>
 
         {/* View Toggle & Stage Filter */}
