@@ -28,6 +28,7 @@ import {
   Activity,
   FileSpreadsheet,
   ShieldAlert,
+  ExternalLink,
 } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 
@@ -48,7 +49,7 @@ const NAV_GROUPS = [
     id: "intelligence",
     label: "Intelligence & CMS",
     items: [
-      { to: "/content", label: "Content Management", icon: BookOpen, perm: "content:view" },
+      { to: "https://cms.govenics.com/", label: "Content Management", icon: BookOpen, perm: "content:view", external: true },
       { to: "/knowledge-library", label: "Knowledge Library", icon: Library, perm: "knowledge:view" },
       { to: "/knowledge-graph", label: "Knowledge Graph", icon: Network, perm: "knowledge:view" },
       { to: "/agents", label: "Agents & Workflows", icon: Bot, perm: "agents:view" },
@@ -299,7 +300,25 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
                   <div className="px-1.5 pb-2 space-y-0.5">
                     {visibleItems.map((item) => {
                       const Icon = item.icon;
-                      const active = location.pathname === item.to;
+                      const isExternal = Boolean((item as { external?: boolean }).external);
+                      const active = !isExternal && location.pathname === item.to;
+                      if (isExternal) {
+                        return (
+                          <a
+                            key={item.to}
+                            href={item.to}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            title={collapsed ? item.label : undefined}
+                            onClick={() => setMobileOpen(false)}
+                            className="flex items-center gap-3 px-3 py-1.5 rounded-lg text-xs font-medium transition-all text-blue-100/85 hover:bg-white/10 hover:text-white"
+                          >
+                            <Icon size={15} className="flex-shrink-0" />
+                            {!collapsed && <span className="truncate flex-1">{item.label}</span>}
+                            {!collapsed && <ExternalLink size={11} className="opacity-70 shrink-0" />}
+                          </a>
+                        );
+                      }
                       return (
                         <Link
                           key={item.to}
@@ -399,7 +418,11 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
                           key={m.to}
                           type="button"
                           onClick={() => {
-                            navigate(m.to);
+                            if ((m as { external?: boolean }).external) {
+                              window.open(m.to, "_blank", "noopener,noreferrer");
+                            } else {
+                              navigate(m.to);
+                            }
                             setSearchOpen(false);
                           }}
                           className="w-full flex items-center gap-2.5 px-2.5 py-2 rounded-lg text-left text-xs hover:bg-[#EAF1FF] dark:hover:bg-slate-800 transition-colors"

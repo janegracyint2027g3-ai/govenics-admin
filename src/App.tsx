@@ -10,7 +10,6 @@ import AdminApplicationsPage from "@/pages/admin/AdminApplicationsPage";
 import AdminLeadsPage from "@/pages/admin/AdminLeadsPage";
 import AdminConsultationsPage from "@/pages/admin/AdminConsultationsPage";
 import AdminAnalyticsPage from "@/pages/admin/AdminAnalyticsPage";
-import AdminContentPage from "@/pages/admin/AdminContentPage";
 import AdminKnowledgeLibraryPage from "@/pages/admin/AdminKnowledgeLibraryPage";
 import AdminKnowledgeGraphPage from "@/pages/admin/AdminKnowledgeGraphPage";
 import AdminAgentsPage from "@/pages/admin/AdminAgentsPage";
@@ -39,7 +38,6 @@ export default function App() {
           <Route path="/leads" element={<AdminProtectedRoute><AdminLeadsPage /></AdminProtectedRoute>} />
           <Route path="/consultations" element={<AdminProtectedRoute><AdminConsultationsPage /></AdminProtectedRoute>} />
           <Route path="/analytics" element={<AdminProtectedRoute><AdminAnalyticsPage /></AdminProtectedRoute>} />
-          <Route path="/content" element={<AdminProtectedRoute><AdminContentPage /></AdminProtectedRoute>} />
           <Route path="/knowledge-library" element={<AdminProtectedRoute><AdminKnowledgeLibraryPage /></AdminProtectedRoute>} />
           <Route path="/knowledge-graph" element={<AdminProtectedRoute><AdminKnowledgeGraphPage /></AdminProtectedRoute>} />
           <Route path="/agents" element={<AdminProtectedRoute><AdminAgentsPage /></AdminProtectedRoute>} />

@@ -717,22 +717,12 @@ export default function AdminIntegrationsPage() {
                   <h3 className="text-sm font-bold text-[#102D78]">2. CMS Integration (WordPress)</h3>
                   <div className="flex flex-wrap items-center gap-3 mt-0.5">
                     <a
-                      href={cms?.adminUrl || "https://cms.govenics.com/wp-admin/index.php"}
+                      href="https://cms.govenics.com/"
                       target="_blank"
                       rel="noopener noreferrer"
                       className="text-[11px] font-bold text-[#102D78] hover:text-[#2457D6] hover:underline inline-flex items-center gap-1"
                     >
-                      <span>Open WP Admin</span>
-                      <ExternalLink size={10} />
-                    </a>
-                    <span className="text-slate-300">·</span>
-                    <a
-                      href={cms?.baseUrl || "https://cms.govenics.com/wp-json/wp/v2"}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="text-[11px] text-[#2457D6] hover:underline inline-flex items-center gap-1"
-                    >
-                      <span>REST API</span>
+                      <span>https://cms.govenics.com/</span>
                       <ExternalLink size={10} />
                     </a>
                   </div>
