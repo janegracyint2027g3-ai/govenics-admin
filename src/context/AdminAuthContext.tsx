@@ -34,18 +34,22 @@ export const AdminAuthProvider: React.FC<{ children: React.ReactNode }> = ({ chi
   const [isLoading, setIsLoading] = useState(true);
 
   const adminFetch = useCallback(async <T = any>(path: string, init: RequestInit = {}) => {
-    const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
-    const headers: Record<string, string> = {
-      "Content-Type": "application/json",
-      ...(init.headers as Record<string, string> || {}),
-    };
-    if (token) headers.Authorization = `Bearer ${token}`;
-    const res = await fetch(path, { ...init, credentials: "include", headers });
-    const json = await res.json().catch(() => ({}));
-    if (!res.ok || json.success === false) {
-      return { ok: false, error: json.error || `HTTP ${res.status}` };
+    try {
+      const token = sessionStorage.getItem(ADMIN_TOKEN_KEY);
+      const headers: Record<string, string> = {
+        "Content-Type": "application/json",
+        ...(init.headers as Record<string, string> || {}),
+      };
+      if (token) headers.Authorization = `Bearer ${token}`;
+      const res = await fetch(path, { ...init, credentials: "include", headers });
+      const json = await res.json().catch(() => ({}));
+      if (!res.ok || json.success === false) {
+        return { ok: false, error: json.error || `HTTP ${res.status}` };
+      }
+      return { ok: true, data: json as T };
+    } catch (err: any) {
+      return { ok: false, error: err?.message || "Network request failed" };
     }
-    return { ok: true, data: json as T };
   }, []);
 
   const refreshAdmin = useCallback(async () => {

@@ -1,5 +1,6 @@
 import { BrowserRouter, Routes, Route, Navigate } from "react-router-dom";
 import { AdminAuthProvider, AdminProtectedRoute } from "@/context/AdminAuthContext";
+import { AdminErrorBoundary } from "@/components/admin/AdminErrorBoundary";
 import AdminLoginPage from "@/pages/admin/AdminLoginPage";
 import AuthCallbackPage from "@/pages/AuthCallbackPage";
 import AccessDeniedPage from "@/pages/AccessDeniedPage";
@@ -24,9 +25,10 @@ import AdminReportsPage from "@/pages/admin/AdminReportsPage";
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AdminAuthProvider>
-        <Routes>
+    <AdminErrorBoundary>
+      <BrowserRouter>
+        <AdminAuthProvider>
+          <Routes>
           <Route path="/login" element={<AdminLoginPage />} />
           <Route path="/auth/callback" element={<AuthCallbackPage />} />
           <Route path="/access-denied" element={<AccessDeniedPage />} />
@@ -51,8 +53,9 @@ export default function App() {
           <Route path="/settings" element={<AdminProtectedRoute><AdminSettingsPage /></AdminProtectedRoute>} />
 
           <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </AdminAuthProvider>
-    </BrowserRouter>
+          </Routes>
+        </AdminAuthProvider>
+      </BrowserRouter>
+    </AdminErrorBoundary>
   );
 }
