@@ -737,6 +737,16 @@ export default function AdminIntegrationsPage() {
                       <span>https://cms.govenics.com/</span>
                       <ExternalLink size={10} />
                     </a>
+                    <span className="text-slate-300">·</span>
+                    <a
+                      href="https://cms.govenics.com/wp-admin/"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="text-[11px] font-semibold text-[#2457D6] hover:underline inline-flex items-center gap-1"
+                    >
+                      <span>WP Admin</span>
+                      <ExternalLink size={10} />
+                    </a>
                   </div>
                 </div>
               </div>

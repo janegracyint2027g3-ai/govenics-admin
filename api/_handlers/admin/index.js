@@ -74,7 +74,8 @@ async function fetchWpEndpoint(baseUrl, endpoint, headers = {}) {
 }
 
 async function fetchLiveWordpressContent() {
-  const baseUrl = (process.env.WORDPRESS_API_URL || "https://cms.govenics.com/wp-json/wp/v2").replace(/\/$/, "");
+  // Strictly connect ONLY to https://cms.govenics.com/ (ignore any stale external WORDPRESS_API_URL)
+  const baseUrl = "https://cms.govenics.com/wp-json/wp/v2";
   const username = process.env.WORDPRESS_USERNAME || "";
   const rawPass = process.env.WORDPRESS_APP_PASSWORD || "";
   const headers = {};
@@ -1478,8 +1479,9 @@ export default async function handler(req, res) {
           const draftCount = allItems.length - publishedCount;
           return {
             connected: wp.connected,
-            baseUrl: wp.baseUrl,
-            adminUrl: "https://cms.govenics.com/wp-admin/index.php",
+            siteUrl: "https://cms.govenics.com/",
+            baseUrl: "https://cms.govenics.com/wp-json/wp/v2",
+            adminUrl: "https://cms.govenics.com/wp-admin/",
             latencyMs,
             totalPosts: (wp.posts || []).length,
             totalPages: (wp.pages || []).length,
