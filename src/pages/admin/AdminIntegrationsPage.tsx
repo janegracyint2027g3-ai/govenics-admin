@@ -678,35 +678,97 @@ export default function AdminIntegrationsPage() {
                 )}
 
                 {tasks.length > 0 && (
-                  <div className="overflow-x-auto border border-slate-200 rounded-lg">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
+                  <div className="overflow-x-auto border border-slate-200 rounded-xl bg-white shadow-2xs">
+                    <table className="w-full text-left text-xs border-collapse">
+                      <thead className="bg-[#F8FAFC] text-[#475569] border-b border-slate-200 text-[10px] uppercase tracking-wider">
                         <tr>
-                          <th className="px-3 py-2 font-semibold">Jira Key</th>
-                          <th className="px-3 py-2 font-semibold">Type</th>
-                          <th className="px-3 py-2 font-semibold">Organization</th>
-                          <th className="px-3 py-2 font-semibold">Category</th>
-                          <th className="px-3 py-2 font-semibold">Compliance / Notice</th>
-                          <th className="px-3 py-2 font-semibold">Due Date</th>
-                          <th className="px-3 py-2 font-semibold">Status</th>
+                          <th className="px-3.5 py-2.5 font-extrabold whitespace-nowrap">Jira Key</th>
+                          <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">Type</th>
+                          <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">Organization</th>
+                          <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">Category</th>
+                          <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">Roles (R / A)</th>
+                          <th className="px-3 py-2.5 font-extrabold">Compliance / Notice</th>
+                          <th className="px-3 py-2.5 font-extrabold whitespace-nowrap">Due Date</th>
+                          <th className="px-3.5 py-2.5 font-extrabold whitespace-nowrap text-right">Status</th>
                         </tr>
                       </thead>
                       <tbody className="divide-y divide-slate-100">
-                        {tasks.slice(0, 10).map((t: any) => (
-                          <tr key={t.id} className="hover:bg-slate-50/70">
-                            <td className="px-3 py-2 font-mono font-bold text-[#2457D6]">{t.jira_issue_key}</td>
-                            <td className="px-3 py-2">{t.issue_type}</td>
-                            <td className="px-3 py-2">{t.company_name || t.company_id}</td>
-                            <td className="px-3 py-2">{t.compliance_category}</td>
-                            <td className="px-3 py-2 font-medium text-slate-800">{t.compliance_name}</td>
-                            <td className="px-3 py-2">{t.due_date || "—"}</td>
-                            <td className="px-3 py-2">
-                              <span className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] font-semibold text-[11px]">
-                                {t.status}
-                              </span>
-                            </td>
-                          </tr>
-                        ))}
+                        {tasks.slice(0, 12).map((t: any) => {
+                          const rawCat = String(t.compliance_category || "");
+                          const rawName = String(t.compliance_name || "");
+                          const roleMatch =
+                            rawName.match(/^\[([^\]]+)\]/) ||
+                            rawCat.match(/^\[([^\]]+)\]/) ||
+                            rawCat.match(/\|\s*(R:[^|]+)$/i);
+                          const roleBadge = roleMatch ? roleMatch[1].trim() : null;
+                          const cleanCat = rawCat
+                            .replace(/^\[[^\]]+\]\s*/i, "")
+                            .replace(/\s*\|\s*R:.*$/i, "")
+                            .trim();
+                          const cleanName = rawName.replace(/^\[[^\]]+\]\s*/i, "").trim();
+                          const stLower = String(t.status || "").toLowerCase();
+                          const statusCls =
+                            stLower.includes("done") || stLower.includes("complete")
+                              ? "bg-emerald-50 text-emerald-700 border-emerald-200"
+                              : stLower.includes("review")
+                                ? "bg-amber-50 text-amber-800 border-amber-200"
+                                : stLower.includes("progress")
+                                  ? "bg-sky-50 text-sky-800 border-sky-200"
+                                  : "bg-[#EAF1FF] text-[#0C2D9C] border-blue-200";
+                          return (
+                            <tr key={t.id} className="hover:bg-[#F4F8FF]/70 transition-colors">
+                              <td className="px-3.5 py-2.5 align-middle whitespace-nowrap">
+                                <a
+                                  href={`${jiraState?.jiraUrl || "https://isiwebadmin26.atlassian.net"}/browse/${t.jira_issue_key}`}
+                                  target="_blank"
+                                  rel="noopener noreferrer"
+                                  className="font-mono font-extrabold text-[#0C2D9C] hover:text-[#2457D6] hover:underline"
+                                >
+                                  {t.jira_issue_key}
+                                </a>
+                              </td>
+                              <td className="px-3 py-2.5 align-middle whitespace-nowrap">
+                                <span
+                                  className={`inline-flex items-center px-2 py-0.5 rounded-md text-[10px] font-bold border ${
+                                    String(t.issue_type || "").toLowerCase() === "task"
+                                      ? "bg-[#0C1B3A] text-white border-[#0C1B3A]"
+                                      : "bg-slate-100 text-slate-700 border-slate-200"
+                                  }`}
+                                >
+                                  {t.issue_type || "Task"}
+                                </span>
+                              </td>
+                              <td className="px-3 py-2.5 align-middle whitespace-nowrap font-semibold text-[#0C1B3A]">
+                                {t.company_name || t.company_id}
+                              </td>
+                              <td className="px-3 py-2.5 align-middle whitespace-nowrap text-slate-700 font-medium">
+                                {cleanCat || "Compliance"}
+                              </td>
+                              <td className="px-3 py-2.5 align-middle whitespace-nowrap">
+                                {roleBadge ? (
+                                  <span className="inline-flex items-center px-2 py-0.5 rounded-md bg-blue-50 text-[#0C2D9C] border border-blue-200 text-[10px] font-extrabold">
+                                    {roleBadge}
+                                  </span>
+                                ) : (
+                                  <span className="text-slate-400">—</span>
+                                )}
+                              </td>
+                              <td className="px-3 py-2.5 align-middle font-semibold text-slate-800 min-w-[260px] leading-snug">
+                                {cleanName || "—"}
+                              </td>
+                              <td className="px-3 py-2.5 align-middle whitespace-nowrap tabular-nums text-slate-600 font-medium">
+                                {t.due_date || "—"}
+                              </td>
+                              <td className="px-3.5 py-2.5 align-middle whitespace-nowrap text-right">
+                                <span
+                                  className={`inline-flex items-center px-2.5 py-0.5 rounded-full border font-bold text-[11px] whitespace-nowrap ${statusCls}`}
+                                >
+                                  {t.status || "Open"}
+                                </span>
+                              </td>
+                            </tr>
+                          );
+                        })}
                       </tbody>
                     </table>
                   </div>
