@@ -9,6 +9,7 @@ import bcrypt from "bcryptjs";
 import { setCorsHeaders, handleOptions, successResponse, errorResponse } from "../../_lib/cors.js";
 import { getSupabaseAdmin, getSupabaseConfig } from "../../_lib/supabase.js";
 import { redis } from "../../_lib/redis.js";
+import { runComplianceWorklistAgents } from "../../_lib/complianceWorklistAgents.js";
 import { retryPendingSyncJobs } from "../../_lib/dualStorageService.js";
 import {
   ADMIN_JWT_EXPIRY_SECONDS,
@@ -1086,6 +1087,139 @@ export default async function handler(req, res) {
         automationJobs: jobsRes.data || [],
         executionLogs: execRes.data || [],
       });
+    }
+
+    // ── 10a-1. Target Users & Organizations for Multi-Agent Worklist Generator ──
+    if (pathname === "/api/admin/agents/target-users" && req.method === "GET") {
+      const auth = await verifyAdminRequest(req, "agents:view");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+
+      const targets = [];
+      const seenKeys = new Set();
+
+      // 1. Scan live Redis users + companies (authoritative source for govenics-compliance)
+      try {
+        const userKeys = typeof redis.keys === "function" ? await redis.keys("govenics:user:*").catch(() => []) : [];
+        for (const uk of userKeys.slice(0, 60)) {
+          if (uk.includes(":email:") || uk.includes(":preferred:")) continue;
+          const uRaw = await redis.get(uk).catch(() => null);
+          if (!uRaw) continue;
+          const u = typeof uRaw === "string" ? JSON.parse(uRaw) : uRaw;
+          if (!u || !u.userId) continue;
+          const cid = u.companyId || u.userId;
+          let comp = null;
+          const cRaw = await redis.get(`govenics:company:${cid}`).catch(() => null);
+          if (cRaw) comp = typeof cRaw === "string" ? JSON.parse(cRaw) : cRaw;
+
+          const dedupKey = `${u.email || u.userId}::${cid}`.toLowerCase();
+          if (seenKeys.has(dedupKey)) continue;
+          seenKeys.add(dedupKey);
+
+          targets.push({
+            userId: u.userId,
+            fullName: u.fullName || u.preferredUserId || u.email || "User",
+            email: u.email || "",
+            designation: u.designation || "CCO",
+            companyId: cid,
+            companyName: comp?.companyName || u.companyName || "GOVENICS Organization",
+            industrySector: comp?.industrySector || u.industry || "Healthcare & Pharmaceuticals",
+            subIndustry: comp?.subIndustry || "",
+            country: comp?.country || "India",
+            state: comp?.state || "Tamil Nadu",
+            city: comp?.city || "",
+            employeeCount: Number(comp?.employeeCount) || 50,
+            businessRegistrationType: comp?.businessRegistrationType || "Private Limited Company (Pvt Ltd)",
+          });
+        }
+      } catch {
+        // non-blocking
+      }
+
+      // 2. Fallback / supplement from Supabase registered_users if Redis scan returned few records
+      try {
+        const { data: regUsers } = await supabase
+          .from("registered_users")
+          .select("*")
+          .order("created_at", { ascending: false })
+          .limit(40);
+        for (const ru of regUsers || []) {
+          const email = ru.business_email || ru.email || "";
+          const cid = ru.company_id || ru.user_id || ru.id;
+          const dedupKey = `${email || ru.id}::${cid}`.toLowerCase();
+          if (seenKeys.has(dedupKey)) continue;
+          seenKeys.add(dedupKey);
+          targets.push({
+            userId: ru.user_id || ru.id,
+            fullName: ru.full_name || email || "Registered User",
+            email,
+            designation: ru.designation || "CCO",
+            companyId: cid,
+            companyName: ru.company_name || "Enterprise Organization",
+            industrySector: ru.industry_sector || "Healthcare & Pharmaceuticals",
+            subIndustry: ru.sub_industry || "",
+            country: ru.country || "India",
+            state: ru.state_region || ru.state || "Tamil Nadu",
+            city: ru.city || "",
+            employeeCount: Number(ru.employee_count) || 50,
+            businessRegistrationType: ru.registration_type || "Private Limited Company (Pvt Ltd)",
+          });
+        }
+      } catch {
+        // non-blocking
+      }
+
+      return successResponse(res, { targets });
+    }
+
+    // ── 10a-2. Run 5-Agent Compliance Worklist Generator -> Compliance App + Jira GV ──
+    if (pathname === "/api/admin/agents/generate-worklist" && req.method === "POST") {
+      const auth = await verifyAdminRequest(req, "agents:execute");
+      if (!auth.ok) return errorResponse(res, auth.status, auth.error);
+
+      try {
+        const body = req.body || {};
+        if (!body.companyName && !body.userId) {
+          return errorResponse(res, 400, "Please select a target user/organization.");
+        }
+
+        const { url: sbUrl, secretKey: sbKey } = getSupabaseConfig();
+        const result = await runComplianceWorklistAgents({
+          redis,
+          supabaseUrl: sbUrl,
+          supabaseServiceKey: sbKey,
+          targetUser: {
+            userId: body.userId || `usr-${Date.now()}`,
+            companyId: body.companyId || body.userId || `org-${Date.now()}`,
+            fullName: body.fullName || "Compliance Owner",
+            email: body.email || "",
+            companyName: body.companyName || "GOVENICS Organization",
+            industrySector: body.industrySector || "Healthcare & Pharmaceuticals",
+            subIndustry: body.subIndustry || "",
+            country: body.country || "India",
+            state: body.state || "Tamil Nadu",
+            city: body.city || "",
+            employeeCount: Number(body.employeeCount) || 50,
+            businessRegistrationType: body.businessRegistrationType || "Private Limited Company (Pvt Ltd)",
+          },
+          targetRole: body.targetRole || "CCO",
+          jiraAssigneeEmail: body.jiraAssigneeEmail || "janegracy.int2027g3@gmail.com",
+          actorEmail: auth.admin.email,
+        });
+
+        await logAdminActivity({
+          adminId: auth.admin.id,
+          adminEmail: auth.admin.email,
+          action: "MULTI_AGENT_WORKLIST_GENERATED",
+          module: "agents",
+          result: "success",
+          ipAddress: ip,
+          description: `Generated ${result.worklist.length} role-scoped compliances for ${result.targetUser.fullName} (${result.targetUser.role}) @ ${result.companyName} (${result.targetUser.location}) -> Jira created: ${result.jiraSummary.createdCount}`,
+        });
+
+        return successResponse(res, result);
+      } catch (err) {
+        return errorResponse(res, 500, err?.message || "Failed to execute multi-agent compliance worklist generator.");
+      }
     }
 
     // ── 10b. Automation Monitor (Moved from Compliance App) ─────────────────
