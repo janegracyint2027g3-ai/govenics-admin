@@ -50,8 +50,10 @@ export default function AdminAgentsPage() {
   const [jobs, setJobs] = useState<any[]>([]);
   const [logs, setLogs] = useState<any[]>([]);
   const [targets, setTargets] = useState<any[]>([]);
+  const [templates, setTemplates] = useState<Array<{ id: string; name: string; description: string }>>([]);
   const [selectedTargetIdx, setSelectedTargetIdx] = useState<number>(0);
   const [agentForm, setAgentForm] = useState({
+    templateId: "auto",
     targetRole: "CCO",
     industrySector: "Healthcare & Pharmaceuticals",
     country: "India",
@@ -80,6 +82,7 @@ export default function AdminAgentsPage() {
     if (tRes.ok && Array.isArray(tRes.data?.targets)) {
       const list = tRes.data.targets;
       setTargets(list);
+      if (Array.isArray(tRes.data?.templates)) setTemplates(tRes.data.templates);
       if (list.length > 0) {
         const first = list[0];
         setAgentForm((prev) => ({
@@ -137,6 +140,7 @@ export default function AdminAgentsPage() {
           employeeCount: Number(agentForm.employeeCount) || 50,
           businessRegistrationType: agentForm.businessRegistrationType,
           targetRole: agentForm.targetRole,
+          templateId: agentForm.templateId,
           jiraAssigneeEmail: agentForm.jiraAssigneeEmail,
         }),
       });
@@ -217,7 +221,7 @@ export default function AdminAgentsPage() {
           <form onSubmit={handleRunWorklistAgents} className="p-5 space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
               <label className="space-y-1 lg:col-span-2">
-                <span className="font-bold text-slate-700">Target User &amp; Organization *</span>
+                <span className="font-bold text-slate-700">Target User &amp; Organization (Setup Status) *</span>
                 <select
                   value={selectedTargetIdx}
                   onChange={(e) => handleSelectTarget(Number(e.target.value))}
@@ -228,10 +232,29 @@ export default function AdminAgentsPage() {
                   ) : (
                     targets.map((t, idx) => (
                       <option key={`${t.userId}-${idx}`} value={idx}>
+                        {t.setupCompleted ? "[Setup Completed ✓] " : "[Setup Pending] "}
                         {t.fullName} ({t.companyName}) — {t.state || t.country} · {t.industrySector}
                       </option>
                     ))
                   )}
+                </select>
+              </label>
+
+              <label className="space-y-1 lg:col-span-2">
+                <span className="font-bold text-slate-700">Compliance Worklist Template *</span>
+                <select
+                  value={agentForm.templateId}
+                  onChange={(e) => setAgentForm((f) => ({ ...f, templateId: e.target.value }))}
+                  className="w-full px-3 py-2 rounded-xl border border-slate-300 bg-white font-bold text-[#0C2D9C]"
+                >
+                  {(templates.length > 0
+                    ? templates
+                    : [{ id: "auto", name: "Auto-Match from Organization Setup Profile", description: "" }]
+                  ).map((tpl) => (
+                    <option key={tpl.id} value={tpl.id}>
+                      {tpl.name}
+                    </option>
+                  ))}
                 </select>
               </label>
 

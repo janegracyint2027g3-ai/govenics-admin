@@ -9,7 +9,7 @@ import bcrypt from "bcryptjs";
 import { setCorsHeaders, handleOptions, successResponse, errorResponse } from "../../_lib/cors.js";
 import { getSupabaseAdmin, getSupabaseConfig } from "../../_lib/supabase.js";
 import { redis } from "../../_lib/redis.js";
-import { runComplianceWorklistAgents } from "../../_lib/complianceWorklistAgents.js";
+import { runComplianceWorklistAgents, COMPLIANCE_WORKLIST_TEMPLATES } from "../../_lib/complianceWorklistAgents.js";
 import { retryPendingSyncJobs } from "../../_lib/dualStorageService.js";
 import {
   ADMIN_JWT_EXPIRY_SECONDS,
@@ -1108,12 +1108,20 @@ export default async function handler(req, res) {
           if (!u || !u.userId) continue;
           const cid = u.companyId || u.userId;
           let comp = null;
-          const cRaw = await redis.get(`govenics:company:${cid}`).catch(() => null);
+          let setupState = null;
+          const [cRaw, sRaw] = await Promise.all([
+            redis.get(`govenics:company:${cid}`).catch(() => null),
+            redis.get(`gov:setup:centre:${cid}`).catch(() => null),
+          ]);
           if (cRaw) comp = typeof cRaw === "string" ? JSON.parse(cRaw) : cRaw;
+          if (sRaw) setupState = typeof sRaw === "string" ? JSON.parse(sRaw) : sRaw;
 
           const dedupKey = `${u.email || u.userId}::${cid}`.toLowerCase();
           if (seenKeys.has(dedupKey)) continue;
           seenKeys.add(dedupKey);
+
+          const setupCfg = setupState?.orgConfig || {};
+          const setupCompleted = Boolean(setupState?.signedOffAt || setupState?.discoveryActivatedAt || Number(setupState?.readinessScore) >= 70);
 
           targets.push({
             userId: u.userId,
@@ -1121,14 +1129,18 @@ export default async function handler(req, res) {
             email: u.email || "",
             designation: u.designation || "CCO",
             companyId: cid,
-            companyName: comp?.companyName || u.companyName || "GOVENICS Organization",
-            industrySector: comp?.industrySector || u.industry || "Healthcare & Pharmaceuticals",
-            subIndustry: comp?.subIndustry || "",
-            country: comp?.country || "India",
-            state: comp?.state || "Tamil Nadu",
-            city: comp?.city || "",
-            employeeCount: Number(comp?.employeeCount) || 50,
-            businessRegistrationType: comp?.businessRegistrationType || "Private Limited Company (Pvt Ltd)",
+            companyName: setupCfg.legalName || comp?.companyName || u.companyName || "GOVENICS Organization",
+            industrySector: setupCfg.industrySector || comp?.industrySector || u.industry || "Healthcare & Pharmaceuticals",
+            subIndustry: setupCfg.subIndustry || comp?.subIndustry || "",
+            country: setupCfg.country || comp?.country || "India",
+            state: setupCfg.state || comp?.state || "Tamil Nadu",
+            city: setupCfg.city || comp?.city || "",
+            employeeCount: Number(setupCfg.employeeCount || comp?.employeeCount) || 50,
+            businessRegistrationType: setupCfg.registrationType || comp?.businessRegistrationType || "Private Limited Company (Pvt Ltd)",
+            setupCompleted,
+            setupSignedOffAt: setupState?.signedOffAt || setupState?.discoveryActivatedAt || null,
+            setupReadinessScore: Number(setupState?.readinessScore) || 0,
+            configuredRolesCount: Array.isArray(setupState?.rolesRaci) ? setupState.rolesRaci.length : 0,
           });
         }
       } catch {
@@ -1168,7 +1180,10 @@ export default async function handler(req, res) {
         // non-blocking
       }
 
-      return successResponse(res, { targets });
+      // Sort Setup-Completed organizations first so Admin immediately sees ready users
+      targets.sort((a, b) => Number(Boolean(b.setupCompleted)) - Number(Boolean(a.setupCompleted)));
+
+      return successResponse(res, { targets, templates: COMPLIANCE_WORKLIST_TEMPLATES });
     }
 
     // ── 10a-2. Run 5-Agent Compliance Worklist Generator -> Compliance App + Jira GV ──
@@ -1202,6 +1217,7 @@ export default async function handler(req, res) {
             businessRegistrationType: body.businessRegistrationType || "Private Limited Company (Pvt Ltd)",
           },
           targetRole: body.targetRole || "CCO",
+          templateId: body.templateId || "auto",
           jiraAssigneeEmail: body.jiraAssigneeEmail || "janegracy.int2027g3@gmail.com",
           actorEmail: auth.admin.email,
         });

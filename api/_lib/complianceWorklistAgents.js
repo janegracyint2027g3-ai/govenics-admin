@@ -13,8 +13,37 @@ function addDaysIso(days) {
   return d.toISOString().slice(0, 10);
 }
 
+// ── WORKLIST TEMPLATES (Admin selectable or auto-matched from Setup Profile) ──
+export const COMPLIANCE_WORKLIST_TEMPLATES = [
+  {
+    id: "auto",
+    name: "Auto-Match from Organization Setup Profile",
+    description: "Automatically selects sector + state + headcount statutes from the user's completed Setup Centre.",
+  },
+  {
+    id: "healthcare-complete",
+    name: "Healthcare Complete Statutory & Clinical Pack",
+    description: "State CEA, BMW Rules, IPC/HAI, NDPS Pharmacy, Fire NOC, SPCB, EPF/ESIC, GST/TDS & DPDP.",
+  },
+  {
+    id: "manufacturing-factory",
+    name: "Manufacturing & Factory Statutory Pack",
+    description: "Factories Act / DISH, SPCB CTO, Hazardous Waste, Fire NOC, EPF/ESIC/POSH, GST/TDS & MCA.",
+  },
+  {
+    id: "corporate-finance-hr",
+    name: "Corporate, Finance, Tax & HR Core Pack",
+    description: "MCA MGT-7/AOC-4, GST GSTR-1/3B, TDS 24Q/26Q, State PT, EPF/ESIC, POSH, State S&E & LWF.",
+  },
+  {
+    id: "it-cyber-privacy",
+    name: "IT, Cybersecurity & Data Privacy Pack",
+    description: "DPDP Act 2023, CERT-In 6-Hour Incident Readiness, ISO 27001 VAPT, State S&E & GST/TDS.",
+  },
+];
+
 // ── AGENT 1: Organization, Industry & Threshold Analyzer ──────────────────────
-function runProfileAnalyzerAgent(input) {
+function runProfileAnalyzerAgent(input, templateId = "auto") {
   const industryRaw = `${input.industrySector || ""} ${input.subIndustry || ""} ${input.companyName || ""}`.toLowerCase();
   const entityRaw = String(input.businessRegistrationType || "Private Limited Company").toLowerCase();
   const employees = Number(input.employeeCount) || 0;
@@ -23,7 +52,11 @@ function runProfileAnalyzerAgent(input) {
   const city = String(input.city || "").trim();
 
   let sectorMode = "enterprise";
-  if (/health|hospital|clinic|diagnost|lab|pharma|medical|physio/.test(industryRaw)) sectorMode = "healthcare";
+  if (templateId === "healthcare-complete") sectorMode = "healthcare";
+  else if (templateId === "manufacturing-factory") sectorMode = "manufacturing";
+  else if (templateId === "it-cyber-privacy") sectorMode = "it-tech";
+  else if (templateId === "corporate-finance-hr") sectorMode = "enterprise";
+  else if (/health|hospital|clinic|diagnost|lab|pharma|medical|physio/.test(industryRaw)) sectorMode = "healthcare";
   else if (/manufactur|factory|industrial|chemical|firework|textile|auto|machin|engineer|steel|cement/.test(industryRaw)) sectorMode = "manufacturing";
   else if (/it|software|saas|tech|digital|data|cloud|cyber|gcc/.test(industryRaw)) sectorMode = "it-tech";
   else if (/bank|nbfc|bfsi|financ|insur|fintech/.test(industryRaw)) sectorMode = "bfsi";
@@ -288,15 +321,18 @@ export async function runComplianceWorklistAgents({
   supabaseServiceKey,
   targetUser,
   targetRole,
+  templateId = "auto",
   jiraAssigneeEmail,
   actorEmail,
 }) {
   const companyId = targetUser.companyId || targetUser.userId;
   const companyName = targetUser.companyName || "GOVENICS Organization";
   const nowIso = new Date().toISOString();
+  const chosenTemplate =
+    COMPLIANCE_WORKLIST_TEMPLATES.find((t) => t.id === templateId) || COMPLIANCE_WORKLIST_TEMPLATES[0];
 
-  // Agent 1: Profile & Threshold Analysis
-  const agent1 = runProfileAnalyzerAgent(targetUser);
+  // Agent 1: Profile & Threshold Analysis (respecting selected Worklist Template)
+  const agent1 = runProfileAnalyzerAgent(targetUser, chosenTemplate.id);
 
   // Agent 2: Jurisdiction & Location Regulatory Pack
   const agent2 = runJurisdictionAgent(agent1, targetRole);
@@ -337,6 +373,8 @@ export async function runComplianceWorklistAgents({
         status: nextStatus,
         dueDate: prev?.dueDate || item.dueDate,
         generatedByAdminAgent: true,
+        templateIdUsed: chosenTemplate.id,
+        templateName: chosenTemplate.name,
         updatedAt: nowIso,
         history: [
           {
@@ -469,6 +507,7 @@ export async function runComplianceWorklistAgents({
 
   return {
     generatedAt: nowIso,
+    templateUsed: chosenTemplate,
     companyId,
     companyName,
     targetUser: {
