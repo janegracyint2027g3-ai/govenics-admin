@@ -248,21 +248,61 @@ function runSectorRoleAgent(profile, jurisdictionResult, targetRole, targetUserN
     );
   }
 
-  // Sector-Specific Obligations
+  // Sector-Specific Obligations (Comprehensive verified statutory libraries across 9+ categories)
   if (sectorMode === "healthcare") {
     sectorObligations.push(
-      mk("AGT-HC-BMW", "Biomedical Waste Daily Bar-Coded Manifest & Annual Form IV Return", "ehs", "EHS & Clinical Safety", "Bio-Medical Waste Management Rules, 2016", "Rule 4, 8 & Form IV", "CPCB / SPCB", "Monthly", 11, "Critical", "ISO 14001:2015", "CBWTF bar-coded manifest & Form IV filing", "FO (EHS)"),
-      mk("AGT-HC-IPC", "Hospital Infection Prevention & Control (IPC / HAI) Monthly Audit", "quality-management", "Clinical Governance", "NABH 5th Ed. & Clinical Establishments Standards", "HIC Chapter", "Hospital IPC Committee / NABH", "Monthly", 14, "Critical", "ISO 9001:2015", "HAI surveillance dashboard & hand-hygiene audit", "FO (Clinical)"),
-      mk("AGT-HC-PHARM", "Hospital Pharmacy & Narcotic Drugs (NDPS) Stock Register Audit", "licensing-permits", "Clinical Governance", "Drugs & Cosmetics Act, 1940 & NDPS Act, 1985", "Schedule H/H1/X & Form 20/21", "State Drugs Control Administration", "Monthly", 16, "Critical", "ISO 13485:2016", "Valid Drug Licence & Schedule H1/NDPS register", "FO (Clinical)")
+      // 1. Hospital Licensing & Regulatory
+      mk("AGT-HC-PCPNDT", "PCPNDT Act Ultrasound Registration & Monthly Form F Filing (5th of Month)", "licensing-permits", "Hospital Licensing & Regulatory", "PC & PNDT Act, 1994 & Rules 1996", "Sec. 18 & Rule 9 (Form F)", "District Appropriate Authority (PCPNDT)", "Monthly", 6, "Critical", "ISO 37301:2021", "PCPNDT Certificate, Form F monthly online receipt & signage photo", "FO (Clinical)"),
+      mk("AGT-HC-MTP", "MTP Act Approved Centre Registration & Confidential Form III Register", "licensing-permits", "Hospital Licensing & Regulatory", "Medical Termination of Pregnancy Act, 1971 (Amended 2021)", "Sec. 4 & Rule 5", "District Level Committee / CMO", "Quarterly", 20, "High", "ISO 37301:2021", "MTP Approval Certificate & sealed Form III register audit", "FO (Clinical)"),
+
+      // 2. Clinical Governance & Patient Safety
+      mk("AGT-HC-NABH", "NABH 5th Ed. Clinical Quality Indicators & Mortality/Morbidity Review", "quality-management", "Clinical Governance & Patient Safety", "NABH 5th Edition Accreditation Standards", "CQI Chapter & Clinical Audit", "NABH / Hospital Quality Committee", "Monthly", 12, "Critical", "ISO 9001:2015", "Monthly CQI dashboard, M&M committee minutes & CAPA log", "FO (Clinical)"),
+      mk("AGT-HC-CONSENT", "Informed Consent, Patient Rights Charter & Grievance Redressal Audit", "quality-management", "Clinical Governance & Patient Safety", "Clinical Establishments Standards & Consumer Protection Act 2019", "PRE Chapter / Patient Charter", "Hospital Ethics & Grievance Committee", "Monthly", 15, "High", "ISO 9001:2015", "Sampled signed informed consent audit & grievance closure log", "FO (Clinical)"),
+      mk("AGT-HC-CRED", "Clinician Credentialing & Medical / Nursing / Physiotherapy Council Renewal", "quality-management", "Clinical Governance & Patient Safety", "NMC Act 2019, INC Act & NCAHP Act 2021 (Allied Healthcare)", "Practitioner Registration & Privileging", "State Medical / Nursing / Physiotherapy Council", "Quarterly", 22, "Critical", "ISO 9001:2015", "Verified active council registration certificates & privilege matrix", "FO (Clinical)"),
+      mk("AGT-HC-CODEBLUE", "Emergency Triage, Code Blue & Crash Cart Daily Readiness Audit", "quality-management", "Clinical Governance & Patient Safety", "NABH COP Chapter & Emergency Care Guidelines", "COP.2 / Code Blue Protocol", "Clinical Governance Committee", "Monthly", 9, "Critical", "ISO 9001:2015", "Signed crash cart seal checklist & Code Blue drill log", "FO (Clinical)"),
+
+      // 3. Infection Prevention & Control (IPC)
+      mk("AGT-HC-IPC", "Hospital-Acquired Infection (HAI) Surveillance & Monthly IPC Committee Audit", "infection-control", "Infection Prevention & Control", "NABH 5th Ed. HIC Standards & ICMR IPC Guidelines", "HIC.1–HIC.8 (CLABSI/CAUTI/SSI/VAP)", "Hospital IPC Committee / NABH", "Monthly", 14, "Critical", "ISO 9001:2015", "Monthly HAI surveillance rates & hand-hygiene compliance audit", "FO (Clinical)"),
+      mk("AGT-HC-CSSD", "CSSD Autoclave Biological / Chemical Sterilization Validation Log", "infection-control", "Infection Prevention & Control", "NABH HIC Standards & CDC Sterilization Guidelines", "HIC.6 Sterilization Assurance", "IPC Officer & CSSD Lead", "Weekly", 5, "High", "ISO 13485:2016", "Autoclave spore test reports, Bowie-Dick strips & batch recall log", "FO (Clinical)"),
+      mk("AGT-HC-IMMUN", "Healthcare Worker Hepatitis-B Immunization & Needle-Stick Injury (PEP) Log", "infection-control", "Infection Prevention & Control", "BMW Rules 2016 Rule 4(m) & OSHA/ICMR Occupational Safety", "Rule 4(m) Immunization & PEP", "Occupational Health & IPC Team", "Quarterly", 24, "High", "ISO 45001:2018", "Staff Hep-B vaccination register & NSI post-exposure prophylaxis log", "FO (EHS)"),
+
+      // 4. Biomedical Waste & Environmental
+      mk("AGT-HC-BMW", "Biomedical Waste Daily Bar-Coded Manifest & Monthly CBWTF Reconciliation", "ehs", "Biomedical Waste & Environmental", "Bio-Medical Waste Management Rules, 2016 (Amended 2018/2019)", "Rule 4, 8 & Bar-Code System", "CPCB / State PCB", "Monthly", 11, "Critical", "ISO 14001:2015", "CBWTF bar-coded manifest & daily segregation audit", "FO (EHS)"),
+      mk("AGT-HC-BMW-IV", "Biomedical Waste Annual Report (Form IV) & Public Website Disclosure", "ehs", "Biomedical Waste & Environmental", "Bio-Medical Waste Management Rules, 2016", "Rule 13 (Form IV — Due June 30)", "State Pollution Control Board (SPCB)", "Annual", 28, "Critical", "ISO 14001:2015", "Filed Form IV acknowledgement & hospital website publication proof", "FO (EHS)"),
+
+      // 5. Pharmacy & Controlled Drugs
+      mk("AGT-HC-PHARM", "Hospital Pharmacy Retail/Wholesale License (Form 20/21) & Schedule H1 Audit", "pharmacy-drugs", "Pharmacy & Controlled Drugs", "Drugs & Cosmetics Act, 1940 & Rules, 1945", "Form 20/21 & Schedule H1 Register", "State Drugs Control Administration", "Monthly", 16, "Critical", "ISO 13485:2016", "Valid Drug Licence & Schedule H1 dispensing register", "FO (Clinical)"),
+      mk("AGT-HC-NDPS", "Narcotic & Psychotropic Drugs (NDPS) Double-Lock Custody & Stock Audit", "pharmacy-drugs", "Pharmacy & Controlled Drugs", "NDPS Act, 1985 & State NDPS Rules", "Essential Narcotic Drugs (END) Register", "State Drugs Controller / Excise", "Monthly", 13, "Critical", "ISO 13485:2016", "Signed NDPS shift-handover ledger & empty ampoule destruction log", "FO (Clinical)"),
+      mk("AGT-HC-COLD", "Cold-Chain Vaccine & High-Alert Medication (LASA) Temperature Monitoring", "pharmacy-drugs", "Pharmacy & Controlled Drugs", "NABH MOM Chapter & CDSCO Good Storage Practices", "MOM.3 Cold-Chain 2°C–8°C", "Chief Pharmacist", "Monthly", 10, "High", "ISO 13485:2016", "Calibrated data-logger temperature charts & near-expiry audit", "FO (Clinical)"),
+
+      // 6. Medical Equipment & Radiation Safety
+      mk("AGT-HC-AERB", "AERB e-LORA Radiation Facility License, TLD Badges & RSO Compliance", "medical-equipment", "Medical Equipment & Radiation Safety", "Atomic Energy (Radiation Protection) Rules, 2004", "AERB e-LORA License & TLD Dosimetry", "Atomic Energy Regulatory Board (AERB)", "Quarterly", 17, "Critical", "ISO 45001:2018", "Valid AERB e-LORA licence, QA test report & quarterly TLD dose report", "FO (EHS)"),
+      mk("AGT-HC-CALIB", "Biomedical Equipment Preventive Maintenance & NABL-Traceable Calibration", "medical-equipment", "Medical Equipment & Radiation Safety", "NABH FMS Chapter & Legal Metrology / ISO 13485", "FMS.5 Biomedical Asset Calibration", "Biomedical Engineering Lead", "Quarterly", 21, "High", "ISO 13485:2016", "NABL calibration certificates (ventilators, monitors, physio modalities) & PPM log", "FO (EHS)"),
+      mk("AGT-HC-MGPS", "Medical Gas Pipeline (MGPS) & PESO Liquid Medical Oxygen Storage Compliance", "medical-equipment", "Medical Equipment & Radiation Safety", "Static & Mobile Pressure Vessels (Unfired) Rules, 2016", "PESO LMO License & MGPS Pressure Check", "PESO / Chief Controller of Explosives", "Quarterly", 19, "Critical", "ISO 45001:2018", "Valid PESO LMO licence, manifold alarm test & cylinder hydro-test log", "FO (EHS)"),
+
+      // 7. Medical Records & Data Privacy
+      mk("AGT-HC-MRD", "Medical Records Retention (3-Year IPD / Medico-Legal Archive) & Audit", "data-privacy", "Medical Records & Data Privacy", "Indian Medical Council (Professional Conduct) Regulations, 2002", "Reg. 1.3.1 (3-Year IPD / Permanent MLC)", "Medical Records Dept. / NMC", "Quarterly", 23, "High", "ISO/IEC 27001:2022", "MRD completeness audit, MLC register & 72-hour record release log", "FO (IT)"),
+      mk("AGT-HC-ABDM", "ABDM / HFR / HPR Digital Health Integration & Telemedicine Guidelines Audit", "data-privacy", "Medical Records & Data Privacy", "Telemedicine Practice Guidelines 2020 & ABDM Health Data Policy", "HFR / HPR Registry & Consent Artefacts", "National Health Authority (NHA)", "Quarterly", 26, "Medium", "ISO/IEC 27001:2022", "Active HFR/HPR registration & telemedicine consent log", "FO (IT)"),
+
+      // 8. Fire, Building & Infrastructure Safety
+      mk("AGT-HC-CEIG", "Electrical Safety (CEIG / DG Set Approval) & Hospital Lift License Renewal", "facility-safety", "Fire & Infrastructure Safety", "Central Electricity Authority (Safety) Regulations & State Lift Act", "Annual CEIG & Lift Fitness Certificate", "Chief Electrical Inspector (CEIG)", "Annual", 27, "Critical", "ISO 45001:2018", "Valid CEIG inspection certificate, earthing test & lift fitness permit", "FO (EHS)"),
+      mk("AGT-HC-MOCK", "Hospital Disaster Management Plan & Bi-Annual Code Red Evacuation Drill", "facility-safety", "Fire & Infrastructure Safety", "NDMA Hospital Safety Guidelines & NBC Part IV", "Bi-Annual Mock Drill & Fire Audit", "Hospital Safety Committee / Fire Dept.", "Half-Yearly", 18, "High", "ISO 22301:2019", "Signed mock drill report, evacuation timings & corrective action tracker", "FO (EHS)"),
+
+      // 9. Blood Bank & Transfusion Safety
+      mk("AGT-HC-BLOOD", "Blood Centre License (Form 28-C), TTI Screening & Haemovigilance (HvPI)", "blood-bank", "Blood Bank & Transfusion Safety", "Drugs & Cosmetics Rules 1945 (Part XII-B) & NBTC Guidelines", "Form 28-C & Monthly HvPI Reporting", "CDSCO / State FDA & SBTC", "Monthly", 15, "Critical", "ISO 15189:2022", "Valid Form 28-C licence, 100% TTI screening log & HvPI submission", "FO (Clinical)")
     );
   } else if (sectorMode === "manufacturing") {
     sectorObligations.push(
-      mk("AGT-MFG-HAZ", "Hazardous & Other Wastes Manifest (Form 10) & Annual Return (Form 4)", "ehs", "EHS & Facilities", "Hazardous & Other Wastes Rules, 2016", "Rule 6 & 19", "CPCB / SPCB", "Quarterly", 15, "Critical", "ISO 14001:2015", "Form 10 manifests & Form 4 return", "FO (EHS)"),
-      mk("AGT-MFG-SAFE", "Machinery Guarding, Pressure Vessel & Safety Officer Audit", "operations-production", "Operations & EHS", "Factories Act, 1948", "Sec. 21, 31 & 40B", "Chief Inspector of Factories (DISH)", "Quarterly", 19, "Critical", "ISO 45001:2018", "Competent Person Form 8 & safety audit report", "FO (EHS)")
+      mk("AGT-MFG-HAZ", "Hazardous & Other Wastes Manifest (Form 10) & Annual Return (Form 4)", "ehs", "EHS & Pollution Control", "Hazardous & Other Wastes Rules, 2016", "Rule 6 & 19", "CPCB / SPCB", "Quarterly", 15, "Critical", "ISO 14001:2015", "Form 10 manifests & Form 4 return", "FO (EHS)"),
+      mk("AGT-MFG-ENV", "Annual Environmental Statement (Form V) & Ambient Air / Stack Monitoring", "ehs", "EHS & Pollution Control", "Environment (Protection) Rules, 1986", "Rule 14 (Form V — Due Sep 30)", "State Pollution Control Board", "Annual", 25, "High", "ISO 14001:2015", "NABL stack/ambient monitoring report & Form V filing receipt", "FO (EHS)"),
+      mk("AGT-MFG-SAFE", "Machinery Guarding, Lifting Tackles (Form 11) & Pressure Vessel Audit", "operations-production", "Factory & Industrial Safety", "Factories Act, 1948", "Sec. 21, 29, 31 & 40B", "Chief Inspector of Factories (DISH)", "Quarterly", 19, "Critical", "ISO 45001:2018", "Competent Person Form 8/11 certificates & safety committee minutes", "FO (EHS)"),
+      mk("AGT-MFG-BOILER", "Industrial Boiler Inspection & IBR Certificate Renewal", "operations-production", "Factory & Industrial Safety", "Boilers Act, 1923 & Indian Boiler Regulations (IBR)", "Sec. 8 Annual Boiler Inspection", "Directorate of Boilers", "Annual", 22, "Critical", "ISO 45001:2018", "Valid IBR boiler fitness certificate & qualified operator licence", "FO (EHS)"),
+      mk("AGT-MFG-METRO", "Legal Metrology Packaged Commodities & Weighbridge Verification", "quality-management", "Quality & Product Standards", "Legal Metrology Act, 2009 & Packaged Commodities Rules, 2011", "LMPC Registration & Stamping", "Controller of Legal Metrology", "Annual", 24, "High", "ISO 9001:2015", "LMPC certificate & stamped weighing instrument verification", "FO")
     );
   } else if (sectorMode === "it-tech") {
     sectorObligations.push(
-      mk("AGT-IT-SOC", "Information Security VAPT, Access Review & ISO 27001 Control Audit", "it-cybersecurity", "IT & Cybersecurity", "IT Act 2000 Sec. 43A & ISO/IEC 27001:2022", "Annex A.5 / A.8", "CERT-In / InfoSec Audit", "Quarterly", 18, "Critical", "ISO/IEC 27001:2022", "VAPT closure report & quarterly RBAC access review", "FO (IT)")
+      mk("AGT-IT-SOC", "Information Security VAPT, Access Review & ISO 27001 Control Audit", "it-cybersecurity", "IT & Cybersecurity", "IT Act 2000 Sec. 43A & ISO/IEC 27001:2022", "Annex A.5 / A.8", "CERT-In / InfoSec Audit", "Quarterly", 18, "Critical", "ISO/IEC 27001:2022", "VAPT closure report & quarterly RBAC access review", "FO (IT)"),
+      mk("AGT-IT-BCP", "Business Continuity (BCP) & Disaster Recovery (DR) Failover Drill", "it-cybersecurity", "IT & Cybersecurity", "ISO 22301:2019 & CERT-In Resilience Guidelines", "BCP/DR RTO-RPO Test", "CISO / IT Governance", "Half-Yearly", 24, "High", "ISO 22301:2019", "Signed DR failover test report & backup verification log", "FO (IT)")
     );
   } else if (sectorMode === "bfsi") {
     sectorObligations.push(
@@ -280,11 +320,15 @@ function runSectorRoleAgent(profile, jurisdictionResult, targetRole, targetUserN
 
   const scoped = combined.filter((ob) => {
     if (!isSpecialist) return true;
-    if (/EHS|SAFETY/.test(roleUpper)) return ob.functionKey === "ehs" || ob.functionKey === "operations-production" || ob.functionKey === "licensing-permits";
+    if (/EHS|SAFETY/.test(roleUpper)) {
+      return ["ehs", "operations-production", "licensing-permits", "facility-safety", "medical-equipment", "infection-control"].includes(ob.functionKey);
+    }
     if (/HR|LABOUR/.test(roleUpper)) return ob.functionKey === "labour-hr";
-    if (/FINANCE|TAX/.test(roleUpper)) return ob.functionKey === "taxation-gst" || ob.functionKey === "finance-accounting" || ob.functionKey === "corporate-governance";
-    if (/CLINICAL|PHYSIO|DOCTOR|NURSE|PHARM|LAB/.test(roleUpper)) return ob.functionKey === "licensing-permits" || ob.functionKey === "quality-management" || ob.functionKey === "ehs" || ob.functionKey === "data-privacy";
-    if (/IT|CYBER|PRIVACY/.test(roleUpper)) return ob.functionKey === "data-privacy" || ob.functionKey === "it-cybersecurity";
+    if (/FINANCE|TAX/.test(roleUpper)) return ["taxation-gst", "finance-accounting", "corporate-governance"].includes(ob.functionKey);
+    if (/CLINICAL|PHYSIO|DOCTOR|NURSE|PHARM|LAB/.test(roleUpper)) {
+      return ["licensing-permits", "quality-management", "infection-control", "ehs", "pharmacy-drugs", "medical-equipment", "data-privacy", "facility-safety", "blood-bank"].includes(ob.functionKey);
+    }
+    if (/IT|CYBER|PRIVACY/.test(roleUpper)) return ["data-privacy", "it-cybersecurity"].includes(ob.functionKey);
     return true;
   });
 
@@ -421,7 +465,7 @@ export async function runComplianceWorklistAgents({
     }
 
     const period = nowIso.slice(0, 7);
-    for (const [dept, items] of Array.from(byDept.entries()).slice(0, 6)) {
+    for (const [dept, items] of Array.from(byDept.entries()).slice(0, 12)) {
       const first = items[0];
       const roleCategory = `[R: ${first.responsibleRole} · A: ${first.accountableRole}] ${dept}`;
       try {
