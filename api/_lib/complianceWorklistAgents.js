@@ -272,23 +272,19 @@ function runSectorRoleAgent(profile, jurisdictionResult, targetRole, targetUserN
 
   const combined = [...jurisdictionResult.obligations, ...sectorObligations];
 
-  // Role-based filtering: executive/governance roles (CCO, CEO, CM, BOD, IA, LEG, DH) receive cross-functional oversight;
-  // specialist functional roles (FO (EHS), FO (HR), FO (Finance), FO (Clinical), FO (IT)) receive their exact domain + critical items.
+  // Strict Role & Department Scoping:
+  // Specialist roles (Clinical/Physio/Doctor/Nurse/EHS/HR/Finance/IT) receive ONLY obligations relevant to their role & department
   const roleUpper = String(targetRole || "CCO").toUpperCase();
   const isSpecialist =
-    roleUpper.includes("EHS") ||
-    roleUpper.includes("HR") ||
-    roleUpper.includes("FINANCE") ||
-    roleUpper.includes("CLINICAL") ||
-    roleUpper.includes("IT");
+    /EHS|SAFETY|HR|LABOUR|FINANCE|TAX|CLINICAL|PHYSIO|DOCTOR|NURSE|PHARM|LAB|IT|CYBER|PRIVACY/.test(roleUpper);
 
   const scoped = combined.filter((ob) => {
     if (!isSpecialist) return true;
-    if (roleUpper.includes("EHS")) return ob.functionKey === "ehs" || ob.functionKey === "operations-production" || ob.functionKey === "licensing-permits";
-    if (roleUpper.includes("HR")) return ob.functionKey === "labour-hr";
-    if (roleUpper.includes("FINANCE")) return ob.functionKey === "taxation-gst" || ob.functionKey === "finance-accounting" || ob.functionKey === "corporate-governance";
-    if (roleUpper.includes("CLINICAL")) return ob.functionKey === "licensing-permits" || ob.functionKey === "quality-management" || ob.functionKey === "ehs";
-    if (roleUpper.includes("IT")) return ob.functionKey === "data-privacy" || ob.functionKey === "it-cybersecurity";
+    if (/EHS|SAFETY/.test(roleUpper)) return ob.functionKey === "ehs" || ob.functionKey === "operations-production" || ob.functionKey === "licensing-permits";
+    if (/HR|LABOUR/.test(roleUpper)) return ob.functionKey === "labour-hr";
+    if (/FINANCE|TAX/.test(roleUpper)) return ob.functionKey === "taxation-gst" || ob.functionKey === "finance-accounting" || ob.functionKey === "corporate-governance";
+    if (/CLINICAL|PHYSIO|DOCTOR|NURSE|PHARM|LAB/.test(roleUpper)) return ob.functionKey === "licensing-permits" || ob.functionKey === "quality-management" || ob.functionKey === "ehs" || ob.functionKey === "data-privacy";
+    if (/IT|CYBER|PRIVACY/.test(roleUpper)) return ob.functionKey === "data-privacy" || ob.functionKey === "it-cybersecurity";
     return true;
   });
 
