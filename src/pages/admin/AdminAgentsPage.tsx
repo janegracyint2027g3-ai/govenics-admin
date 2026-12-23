@@ -65,6 +65,7 @@ export default function AdminAgentsPage() {
   });
   const [runningAgents, setRunningAgents] = useState(false);
   const [agentResult, setAgentResult] = useState<any>(null);
+  const [selectedAgentCategory, setSelectedAgentCategory] = useState<string>("all");
   const [loading, setLoading] = useState(true);
   const [msg, setMsg] = useState<string | null>(null);
 
@@ -146,6 +147,7 @@ export default function AdminAgentsPage() {
       });
       if (r.ok && r.data) {
         setAgentResult(r.data);
+        setSelectedAgentCategory("all");
         setMsg(
           `5-Agent Pipeline Completed: ${r.data.worklist?.length || 0} obligations generated for ${r.data.targetUser?.fullName} (${r.data.targetUser?.role}) -> Workflow synced & Jira GV updated (${r.data.jiraSummary?.createdCount || 0} created, ${r.data.jiraSummary?.skippedCount || 0} linked).`
         );
@@ -382,65 +384,193 @@ export default function AdminAgentsPage() {
                 ))}
               </div>
 
-              {/* Generated Worklist Preview Table */}
-              <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
-                <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
-                  <span className="font-extrabold text-[#0C1B3A]">
-                    Generated Worklist ({agentResult.worklist?.length || 0} Obligations · Role: {agentResult.targetUser?.role} · {agentResult.targetUser?.location})
-                  </span>
-                  <span className="text-[11px] font-bold text-[#2457D6]">
-                    Jira GV: {agentResult.jiraSummary?.createdCount || 0} Created · {agentResult.jiraSummary?.skippedCount || 0} Linked
-                  </span>
-                </div>
-                <div className="overflow-x-auto max-h-72 overflow-y-auto">
-                  <table className="w-full text-left text-xs border-collapse">
-                    <thead className="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500 border-b border-slate-200 sticky top-0">
-                      <tr>
-                        <th className="py-2 px-3">Obligation</th>
-                        <th className="py-2 px-3">Jurisdiction</th>
-                        <th className="py-2 px-3">Role (R / A)</th>
-                        <th className="py-2 px-3">Due Date</th>
-                        <th className="py-2 px-3">Risk</th>
-                        <th className="py-2 px-3">Jira Issue</th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-slate-100">
-                      {(agentResult.worklist || []).map((w: any) => (
-                        <tr key={w.templateId} className="hover:bg-blue-50/40">
-                          <td className="py-2 px-3">
-                            <div className="font-bold text-[#0C1B3A]">{w.complianceName}</div>
-                            <div className="text-[10px] text-slate-500">{w.actAndRule} · {w.authority}</div>
-                          </td>
-                          <td className="py-2 px-3 whitespace-nowrap text-[11px] font-semibold text-[#102D78]">{w.jurisdiction}</td>
-                          <td className="py-2 px-3 whitespace-nowrap text-[11px] font-bold text-[#2457D6]">
-                            R: {w.responsibleRole} · A: {w.accountableRole}
-                          </td>
-                          <td className="py-2 px-3 whitespace-nowrap tabular-nums text-[11px]">{w.dueDate}</td>
-                          <td className="py-2 px-3 whitespace-nowrap">
-                            <span className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] text-[10px] font-extrabold">
-                              {w.riskClassification}
-                            </span>
-                          </td>
-                          <td className="py-2 px-3 whitespace-nowrap">
-                            {w.jiraIssueKey ? (
-                              <a
-                                href={`https://isiwebadmin26.atlassian.net/browse/${w.jiraIssueKey}`}
-                                target="_blank"
-                                rel="noopener noreferrer"
-                                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0C2D9C] text-white text-[10px] font-extrabold hover:bg-[#2457D6]"
-                              >
-                                {w.jiraIssueKey} <ExternalLink size={9} />
-                              </a>
-                            ) : (
-                              <span className="text-[10px] text-slate-400">Synced to Workflow</span>
-                            )}
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </div>
+              {/* Categorized & Grouped Compliance Cards (Matching GOVENICS Function-Wise Card Design) */}
+              {(() => {
+                const list: any[] = Array.isArray(agentResult.worklist) ? agentResult.worklist : [];
+                const groupMap = new Map<
+                  string,
+                  { name: string; items: any[]; toDo: number; inProg: number; inReview: number; done: number; owner: string; reviewer: string }
+                >();
+                for (const w of list) {
+                  const cat = String(w.department || "Statutory Compliance");
+                  const cur = groupMap.get(cat) || {
+                    name: cat,
+                    items: [] as any[],
+                    toDo: 0,
+                    inProg: 0,
+                    inReview: 0,
+                    done: 0,
+                    owner: w.responsibleRole || "FO",
+                    reviewer: w.accountableRole || "CCO",
+                  };
+                  cur.items.push(w);
+                  if (w.status === "Completed") cur.done += 1;
+                  else if (w.status === "In Review") cur.inReview += 1;
+                  else if (w.status === "In Progress") cur.inProg += 1;
+                  else cur.toDo += 1;
+                  groupMap.set(cat, cur);
+                }
+                const groups = Array.from(groupMap.values()).sort((a, b) => b.items.length - a.items.length);
+                const visibleItems =
+                  selectedAgentCategory === "all"
+                    ? list
+                    : list.filter((w) => String(w.department || "Statutory Compliance") === selectedAgentCategory);
+
+                return (
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap items-center justify-between gap-2">
+                      <div>
+                        <h3 className="text-sm font-black text-[#0C1B3A]">
+                          Categorized Compliance Worklist ({groups.length} Categories · {list.length} Obligations)
+                        </h3>
+                        <p className="text-[11px] text-slate-500">
+                          Click any category card to filter obligations below · Synced to Compliance Workflows &amp; Jira Project GV.
+                        </p>
+                      </div>
+                      {selectedAgentCategory !== "all" && (
+                        <button
+                          type="button"
+                          onClick={() => setSelectedAgentCategory("all")}
+                          className="px-3 py-1 rounded-lg bg-[#EAF1FF] text-[#0C2D9C] text-[11px] font-extrabold border border-blue-200"
+                        >
+                          Show All Categories ({list.length})
+                        </button>
+                      )}
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3.5">
+                      {groups.map((g) => {
+                        const pct = g.items.length > 0 ? Math.round((g.done / g.items.length) * 100) : 0;
+                        const active = selectedAgentCategory === g.name;
+                        return (
+                          <div
+                            key={g.name}
+                            onClick={() => setSelectedAgentCategory(active ? "all" : g.name)}
+                            className={`cursor-pointer bg-white rounded-2xl p-4 border transition-all flex flex-col justify-between gap-3 ${
+                              active
+                                ? "border-[#0C2D9C] ring-2 ring-[#0C2D9C]/20 shadow-sm"
+                                : "border-slate-200 hover:border-[#0C2D9C] shadow-2xs"
+                            }`}
+                          >
+                            <div className="flex items-start justify-between gap-2">
+                              <div className="flex items-start gap-2.5 min-w-0">
+                                <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] border border-blue-200 text-[#0C2D9C] flex items-center justify-center shrink-0">
+                                  <ShieldCheck size={17} />
+                                </div>
+                                <div className="min-w-0">
+                                  <div className="text-xs font-black text-[#0C1B3A] truncate">{g.name}</div>
+                                  <div className="text-[10px] text-slate-500">{g.items.length} applicable rules</div>
+                                </div>
+                              </div>
+                              <div className="text-right shrink-0">
+                                <div className="text-sm font-black text-[#0C2D9C] tabular-nums">{pct}%</div>
+                                <div className="text-[8px] font-extrabold uppercase text-slate-400">COMPLETE</div>
+                              </div>
+                            </div>
+
+                            <div className="w-full h-1.5 rounded-full bg-slate-100 overflow-hidden">
+                              <div className="h-full rounded-full bg-[#2457D6]" style={{ width: `${pct}%` }} />
+                            </div>
+
+                            <div className="grid grid-cols-4 gap-1.5 text-center">
+                              <div className="py-1 rounded-lg bg-slate-50 border border-slate-200">
+                                <div className="text-[11px] font-black text-[#0C1B3A] tabular-nums">{g.toDo}</div>
+                                <div className="text-[8px] font-bold text-slate-500">To Do</div>
+                              </div>
+                              <div className="py-1 rounded-lg bg-blue-50/70 border border-blue-200">
+                                <div className="text-[11px] font-black text-[#0C2D9C] tabular-nums">{g.inProg}</div>
+                                <div className="text-[8px] font-bold text-[#0C2D9C]">In Prog</div>
+                              </div>
+                              <div className="py-1 rounded-lg bg-amber-50/70 border border-amber-200">
+                                <div className="text-[11px] font-black text-amber-800 tabular-nums">{g.inReview}</div>
+                                <div className="text-[8px] font-bold text-amber-700">In Review</div>
+                              </div>
+                              <div className="py-1 rounded-lg bg-emerald-50/70 border border-emerald-200">
+                                <div className="text-[11px] font-black text-emerald-800 tabular-nums">{g.done}</div>
+                                <div className="text-[8px] font-bold text-emerald-700">Done</div>
+                              </div>
+                            </div>
+
+                            <div className="pt-2 border-t border-slate-100 flex items-center justify-between text-[10px]">
+                              <span className="text-slate-500">
+                                Owner: <strong className="text-[#0C1B3A]">{g.owner}</strong> · Reviewer:{" "}
+                                <strong className="text-[#0C1B3A]">{g.reviewer}</strong>
+                              </span>
+                              <span className="font-extrabold text-[#0C2D9C]">{active ? "Filtered ✓" : "Filter →"}</span>
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+
+                    {/* Categorized Obligations Table */}
+                    <div className="bg-white border border-slate-200 rounded-xl overflow-hidden">
+                      <div className="px-4 py-2.5 bg-slate-50 border-b border-slate-200 flex items-center justify-between text-xs">
+                        <span className="font-extrabold text-[#0C1B3A]">
+                          {selectedAgentCategory === "all" ? "All Categorized Obligations" : selectedAgentCategory} ({visibleItems.length}) · Role: {agentResult.targetUser?.role} · {agentResult.targetUser?.location}
+                        </span>
+                        <span className="text-[11px] font-bold text-[#2457D6]">
+                          Jira GV: {agentResult.jiraSummary?.createdCount || 0} Created · {agentResult.jiraSummary?.skippedCount || 0} Linked
+                        </span>
+                      </div>
+                      <div className="overflow-x-auto max-h-72 overflow-y-auto">
+                        <table className="w-full text-left text-xs border-collapse">
+                          <thead className="bg-slate-50 text-[10px] font-extrabold uppercase text-slate-500 border-b border-slate-200 sticky top-0">
+                            <tr>
+                              <th className="py-2 px-3">Category</th>
+                              <th className="py-2 px-3">Obligation</th>
+                              <th className="py-2 px-3">Jurisdiction</th>
+                              <th className="py-2 px-3">Role (R / A)</th>
+                              <th className="py-2 px-3">Due Date</th>
+                              <th className="py-2 px-3">Risk</th>
+                              <th className="py-2 px-3">Jira Issue</th>
+                            </tr>
+                          </thead>
+                          <tbody className="divide-y divide-slate-100">
+                            {visibleItems.map((w: any) => (
+                              <tr key={w.templateId} className="hover:bg-blue-50/40">
+                                <td className="py-2 px-3 whitespace-nowrap">
+                                  <span className="px-2 py-0.5 rounded-md bg-slate-100 text-[#0C1B3A] text-[10px] font-extrabold">
+                                    {w.department}
+                                  </span>
+                                </td>
+                                <td className="py-2 px-3">
+                                  <div className="font-bold text-[#0C1B3A]">{w.complianceName}</div>
+                                  <div className="text-[10px] text-slate-500">{w.actAndRule} · {w.authority}</div>
+                                </td>
+                                <td className="py-2 px-3 whitespace-nowrap text-[11px] font-semibold text-[#102D78]">{w.jurisdiction}</td>
+                                <td className="py-2 px-3 whitespace-nowrap text-[11px] font-bold text-[#2457D6]">
+                                  R: {w.responsibleRole} · A: {w.accountableRole}
+                                </td>
+                                <td className="py-2 px-3 whitespace-nowrap tabular-nums text-[11px]">{w.dueDate}</td>
+                                <td className="py-2 px-3 whitespace-nowrap">
+                                  <span className="px-2 py-0.5 rounded-full bg-[#EAF1FF] text-[#102D78] text-[10px] font-extrabold">
+                                    {w.riskClassification}
+                                  </span>
+                                </td>
+                                <td className="py-2 px-3 whitespace-nowrap">
+                                  {w.jiraIssueKey ? (
+                                    <a
+                                      href={`https://isiwebadmin26.atlassian.net/browse/${w.jiraIssueKey}`}
+                                      target="_blank"
+                                      rel="noopener noreferrer"
+                                      className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-[#0C2D9C] text-white text-[10px] font-extrabold hover:bg-[#2457D6]"
+                                    >
+                                      {w.jiraIssueKey} <ExternalLink size={9} />
+                                    </a>
+                                  ) : (
+                                    <span className="text-[10px] text-slate-400">Synced to Workflow</span>
+                                  )}
+                                </td>
+                              </tr>
+                            ))}
+                          </tbody>
+                        </table>
+                      </div>
+                    </div>
+                  </div>
+                );
+              })()}
             </div>
           )}
         </div>
