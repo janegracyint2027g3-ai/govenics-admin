@@ -42,7 +42,11 @@ export default function App() {
           <Route path="/knowledge-graph" element={<AdminProtectedRoute><AdminKnowledgeGraphPage /></AdminProtectedRoute>} />
           <Route path="/agents" element={<AdminProtectedRoute><AdminAgentsPage /></AdminProtectedRoute>} />
           <Route path="/roles" element={<AdminProtectedRoute><AdminRolesPage /></AdminProtectedRoute>} />
-          <Route path="/integrations" element={<AdminProtectedRoute><AdminIntegrationsPage /></AdminProtectedRoute>} />
+          <Route path="/integrations" element={<AdminProtectedRoute><AdminIntegrationsPage section="overview" /></AdminProtectedRoute>} />
+          <Route path="/integrations/database" element={<AdminProtectedRoute><AdminIntegrationsPage section="database" /></AdminProtectedRoute>} />
+          <Route path="/integrations/communication" element={<AdminProtectedRoute><AdminIntegrationsPage section="communication" /></AdminProtectedRoute>} />
+          <Route path="/integrations/cms" element={<AdminProtectedRoute><AdminIntegrationsPage section="cms" /></AdminProtectedRoute>} />
+          <Route path="/integrations/workflow" element={<AdminProtectedRoute><AdminIntegrationsPage section="workflow" /></AdminProtectedRoute>} />
           <Route path="/audit-logs" element={<AdminProtectedRoute><AdminAuditLogsPage /></AdminProtectedRoute>} />
           <Route path="/security" element={<AdminProtectedRoute><AdminSecurityPage /></AdminProtectedRoute>} />
           <Route path="/system-health" element={<AdminProtectedRoute><AdminSystemHealthPage /></AdminProtectedRoute>} />

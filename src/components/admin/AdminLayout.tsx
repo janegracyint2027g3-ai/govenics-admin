@@ -29,6 +29,10 @@ import {
   FileSpreadsheet,
   ShieldAlert,
   ExternalLink,
+  Database,
+  Mail,
+  Globe,
+  GitBranch,
 } from "lucide-react";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 
@@ -56,11 +60,21 @@ const NAV_GROUPS = [
     ],
   },
   {
+    id: "integrations",
+    label: "Integrations",
+    items: [
+      { to: "/integrations", label: "Integrations Overview", icon: Plug, perm: "integrations:view" },
+      { to: "/integrations/database", label: "Database Integration", icon: Database, perm: "integrations:view" },
+      { to: "/integrations/communication", label: "Communication Integration", icon: Mail, perm: "integrations:view" },
+      { to: "/integrations/cms", label: "CMS Integration", icon: Globe, perm: "integrations:view" },
+      { to: "/integrations/workflow", label: "Workflow Integration (Jira)", icon: GitBranch, perm: "integrations:view" },
+    ],
+  },
+  {
     id: "governance",
     label: "Governance & Security",
     items: [
       { to: "/roles", label: "Roles & Permissions", icon: Shield, perm: "roles:view" },
-      { to: "/integrations", label: "Integrations", icon: Plug, perm: "integrations:view" },
       { to: "/audit-logs", label: "Activity & Audit Logs", icon: ClipboardList, perm: "audit_logs:view" },
       { to: "/security", label: "Security Monitoring", icon: ShieldAlert, perm: "audit_logs:view" },
     ],
@@ -157,6 +171,7 @@ export const AdminLayout: React.FC<AdminLayoutProps> = ({ title, children, onGlo
   const [openGroups, setOpenGroups] = useState<Record<string, boolean>>(() => ({
     core: activeGroupId === "core",
     intelligence: activeGroupId === "intelligence",
+    integrations: activeGroupId === "integrations",
     governance: activeGroupId === "governance",
     system: activeGroupId === "system",
   }));

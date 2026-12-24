@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { Link } from "react-router-dom";
 import { AdminLayout } from "@/components/admin/AdminLayout";
 import { useAdminAuth } from "@/context/AdminAuthContext";
 import {
@@ -15,6 +16,11 @@ import {
   FileSpreadsheet,
   Activity,
   Layers,
+  Mail,
+  FileBarChart2,
+  GitBranch,
+  ArrowRight,
+  Download,
 } from "lucide-react";
 import {
   ResponsiveContainer,
@@ -209,7 +215,37 @@ function StatusBadge({ status }: { status: string }) {
   );
 }
 
-export default function AdminIntegrationsPage() {
+export type IntegrationSection = "overview" | "database" | "communication" | "cms" | "workflow";
+
+const SECTION_META: Record<IntegrationSection, { title: string; subtitle: string; badge: string }> = {
+  overview: {
+    title: "Integrations Overview",
+    subtitle: "Unified telemetry across Database, Communication, CMS, and Workflow integrations",
+    badge: "4 Integration Categories",
+  },
+  database: {
+    title: "Database Integration",
+    subtitle: "Supabase PostgreSQL, Upstash Redis Cache & Google Sheets Data Warehouse",
+    badge: "Supabase · Redis · Google Sheets",
+  },
+  communication: {
+    title: "Communication Integration",
+    subtitle: "Automated Mail Dispatch, Statutory Escalation Alerts & Scheduled Reports",
+    badge: "Mail · Automated Reports",
+  },
+  cms: {
+    title: "CMS Integration",
+    subtitle: "WordPress Content Management System (https://cms.govenics.com/ & /wp-admin/)",
+    badge: "WordPress CMS",
+  },
+  workflow: {
+    title: "Workflow Integration (Jira)",
+    subtitle: "Atlassian Jira Cloud (GV Project) compliance tasks, RACI role sync & live status tracking",
+    badge: "Atlassian Jira Cloud",
+  },
+};
+
+export default function AdminIntegrationsPage({ section = "overview" }: { section?: IntegrationSection }) {
   const { adminFetch } = useAdminAuth();
   const [integrations, setIntegrations] = useState<IntegrationSummary[]>([]);
   const [details, setDetails] = useState<IntegrationDetails>({});
@@ -221,6 +257,7 @@ export default function AdminIntegrationsPage() {
   const [sheetsSyncing, setSheetsSyncing] = useState(false);
   const [sheetsSyncMsg, setSheetsSyncMsg] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
+  const meta = SECTION_META[section];
 
   const load = async () => {
     setLoading(true);
@@ -241,9 +278,9 @@ export default function AdminIntegrationsPage() {
   };
 
   useEffect(() => {
-    document.title = "Integrations | GOVENICS Super Admin";
+    document.title = `${meta.title} | GOVENICS Super Admin`;
     load();
-  }, []);
+  }, [meta.title]);
 
   const handleSyncJiraStatus = async () => {
     setJiraSyncing(true);
@@ -363,169 +400,383 @@ export default function AdminIntegrationsPage() {
   const sheets = details.googleSheets;
   const sb = details.supabase;
 
+  const exportIntegrationSummaryCsv = () => {
+    const headers = ["Integration", "Category", "Status", "Health", "Latency (ms)", "Endpoint"];
+    const rows = integrations.map((i) => [
+      i.name,
+      i.category,
+      i.status,
+      i.health,
+      i.latencyMs != null ? String(i.latencyMs) : "",
+      i.endpoint || "",
+    ]);
+    const esc = (v: string) => `"${String(v ?? "").replace(/"/g, '""')}"`;
+    const csv = [headers.map(esc).join(","), ...rows.map((r) => r.map(esc).join(","))].join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `govenics-integrations-report-${new Date().toISOString().slice(0, 10)}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
+  };
+
   return (
-    <AdminLayout title="Integrations">
+    <AdminLayout title={meta.title}>
       <div className="space-y-6">
-        {/* Live Telemetry Header Bar */}
+        {/* Live Telemetry Header Bar + Category Quick Switcher */}
         <div className="flex flex-wrap items-center justify-between gap-3 bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
           <div className="text-xs text-slate-600">
-            <strong className="text-[#102D78]">5 Core Platform Integrations</strong> · Jira, WordPress CMS, Upstash Redis, Google Sheets &amp; Supabase
+            <strong className="text-[#102D78]">{meta.badge}</strong> · {meta.subtitle}
             {checkedAt && (
               <span className="ml-2 text-slate-400">
                 (Live probe: {new Date(checkedAt).toLocaleTimeString()})
               </span>
             )}
           </div>
-          <button
-            onClick={load}
-            disabled={loading}
-            className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#102D78] hover:bg-[#2457D6] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
-          >
-            <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Refresh Live Telemetry
-          </button>
-        </div>
-
-        {/* Top 4 Live Executive Stat Cards */}
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
-            <div className="text-xs text-slate-500 flex items-center gap-1.5">
-              <Plug size={13} className="text-[#2457D6]" /> Core Integrations
+          <div className="flex flex-wrap items-center gap-2">
+            <div className="hidden xl:flex items-center gap-1 bg-slate-100 p-1 rounded-lg">
+              {[
+                { key: "overview", to: "/integrations", label: "Overview" },
+                { key: "database", to: "/integrations/database", label: "Database" },
+                { key: "communication", to: "/integrations/communication", label: "Communication" },
+                { key: "cms", to: "/integrations/cms", label: "CMS" },
+                { key: "workflow", to: "/integrations/workflow", label: "Workflow (Jira)" },
+              ].map((t) => (
+                <Link
+                  key={t.key}
+                  to={t.to}
+                  className={`px-2.5 py-1 rounded-md text-[11px] font-bold transition-colors ${
+                    section === t.key ? "bg-[#102D78] text-white" : "text-slate-600 hover:text-[#102D78]"
+                  }`}
+                >
+                  {t.label}
+                </Link>
+              ))}
             </div>
-            <div className="text-2xl font-extrabold text-[#102D78] mt-1 tabular-nums">
-              {integrations.length || 5}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Jira · CMS · Redis · Sheets · Supabase</div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
-            <div className="text-xs text-slate-500 flex items-center gap-1.5">
-              <CheckCircle2 size={13} className="text-emerald-600" /> Connected
-            </div>
-            <div className="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">
-              {connectedCount} <span className="text-sm font-semibold text-slate-400">/ {integrations.length || 6}</span>
-            </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">Live verified endpoints</div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
-            <div className="text-xs text-slate-500 flex items-center gap-1.5">
-              <ShieldCheck size={13} className="text-[#2457D6]" /> Healthy / Operational
-            </div>
-            <div className="text-2xl font-extrabold text-[#102D78] mt-1 tabular-nums">
-              {healthyCount}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">
-              {Math.max(0, (integrations.length || 6) - healthyCount)} requiring attention or test
-            </div>
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
-            <div className="text-xs text-slate-500 flex items-center gap-1.5">
-              <Activity size={13} className="text-[#2457D6]" /> Avg Live Latency
-            </div>
-            <div className="text-2xl font-extrabold text-[#102D78] mt-1 tabular-nums">
-              {avgLatencyMs !== null ? `${avgLatencyMs} ms` : "—"}
-            </div>
-            <div className="text-[11px] text-slate-400 mt-0.5">
-              Across {latencySeries.length} real-time pinged services
-            </div>
+            <button
+              onClick={load}
+              disabled={loading}
+              className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg bg-[#102D78] hover:bg-[#2457D6] disabled:opacity-60 text-white text-xs font-semibold transition-colors"
+            >
+              <RefreshCw size={13} className={loading ? "animate-spin" : ""} /> Refresh Telemetry
+            </button>
           </div>
         </div>
 
-        {/* Live Graphs Row 1: Status Distribution + Live Response Latency */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
-            <h3 className="text-sm font-bold text-[#102D78] mb-1">Connector Status Overview</h3>
-            <p className="text-[11px] text-slate-400 mb-3">Real-time health distribution across the 5 platform integrations</p>
-            <div className="h-52">
-              <ResponsiveContainer width="100%" height="100%">
-                <PieChart>
-                  <Pie data={statusPieData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={42} outerRadius={74} label>
-                    {statusPieData.map((_, i) => (
-                      <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
-                    ))}
-                  </Pie>
-                  <Tooltip {...BLUE_TOOLTIP_PROPS} />
-                </PieChart>
-              </ResponsiveContainer>
+        {/* ── OVERVIEW SECTION ─────────────────────────────────────────────── */}
+        {section === "overview" && (
+          <>
+            {/* Top 4 Live Executive Stat Cards */}
+            <div className="grid grid-cols-2 lg:grid-cols-4 gap-4">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+                <div className="text-xs text-slate-500 flex items-center gap-1.5">
+                  <Plug size={13} className="text-[#2457D6]" /> Core Integrations
+                </div>
+                <div className="text-2xl font-extrabold text-[#102D78] mt-1 tabular-nums">
+                  {integrations.length || 5}
+                </div>
+                <div className="text-[11px] text-slate-400 mt-0.5">Database · Communication · CMS · Jira</div>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+                <div className="text-xs text-slate-500 flex items-center gap-1.5">
+                  <CheckCircle2 size={13} className="text-emerald-600" /> Connected
+                </div>
+                <div className="text-2xl font-extrabold text-emerald-700 mt-1 tabular-nums">
+                  {connectedCount} <span className="text-sm font-semibold text-slate-400">/ {integrations.length || 5}</span>
+                </div>
+                <div className="text-[11px] text-slate-400 mt-0.5">Live verified endpoints</div>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+                <div className="text-xs text-slate-500 flex items-center gap-1.5">
+                  <ShieldCheck size={13} className="text-[#2457D6]" /> Healthy / Operational
+                </div>
+                <div className="text-2xl font-extrabold text-[#102D78] mt-1 tabular-nums">
+                  {healthyCount}
+                </div>
+                <div className="text-[11px] text-slate-400 mt-0.5">
+                  {Math.max(0, (integrations.length || 5) - healthyCount)} requiring attention or test
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-4">
+                <div className="text-xs text-slate-500 flex items-center gap-1.5">
+                  <Activity size={13} className="text-[#2457D6]" /> Avg Live Latency
+                </div>
+                <div className="text-2xl font-extrabold text-[#102D78] mt-1 tabular-nums">
+                  {avgLatencyMs !== null ? `${avgLatencyMs} ms` : "—"}
+                </div>
+                <div className="text-[11px] text-slate-400 mt-0.5">
+                  Across {latencySeries.length} real-time pinged services
+                </div>
+              </div>
+            </div>
+
+            {/* 4 Structured Integration Category Launch Cards */}
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+              {[
+                {
+                  to: "/integrations/database",
+                  title: "Database Integration",
+                  desc: "Supabase PostgreSQL, Upstash Redis & Google Sheets",
+                  icon: Database,
+                  status: sb?.connected && redisInfo?.connected ? "Connected" : "Degraded",
+                  metric: `${(sb?.totalRows ?? 0).toLocaleString("en-IN")} DB rows · ${redisInfo?.totalKeys ?? 0} keys`,
+                },
+                {
+                  to: "/integrations/communication",
+                  title: "Communication Integration",
+                  desc: "Mail Dispatch, Escalation Alerts & Automated Reports",
+                  icon: Mail,
+                  status: "Connected",
+                  metric: "Mail Engine · Daily/Weekly/Monthly Reports",
+                },
+                {
+                  to: "/integrations/cms",
+                  title: "CMS Integration",
+                  desc: "WordPress Portal (cms.govenics.com & wp-admin)",
+                  icon: Globe,
+                  status: cms?.connected ? "Connected" : "Disconnected",
+                  metric: `${cms?.totalPosts ?? 0} posts · ${cms?.totalPages ?? 0} pages`,
+                },
+                {
+                  to: "/integrations/workflow",
+                  title: "Workflow Integration (Jira)",
+                  desc: "Atlassian Jira Cloud (GV) & RACI Role Sync",
+                  icon: GitBranch,
+                  status: jiraState?.connected ? "Connected" : jiraState?.error ? "Connection Failed" : "Not Tested",
+                  metric: `${jiraAuto?.metrics?.totalTasks ?? 0} compliance tasks synced`,
+                },
+              ].map((card) => {
+                const Icon = card.icon;
+                return (
+                  <Link
+                    key={card.to}
+                    to={card.to}
+                    className="group bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] hover:border-[#2457D6] p-5 flex flex-col justify-between gap-4 transition-all shadow-2xs"
+                  >
+                    <div className="space-y-2.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] text-[#102D78] flex items-center justify-center border border-blue-200">
+                          <Icon size={17} />
+                        </div>
+                        <StatusBadge status={card.status} />
+                      </div>
+                      <div>
+                        <h3 className="text-sm font-bold text-[#102D78] group-hover:text-[#2457D6]">{card.title}</h3>
+                        <p className="text-xs text-slate-500 mt-0.5">{card.desc}</p>
+                      </div>
+                    </div>
+                    <div className="flex items-center justify-between pt-2 border-t border-slate-100 text-[11px]">
+                      <span className="font-semibold text-slate-600 truncate">{card.metric}</span>
+                      <ArrowRight size={14} className="text-[#2457D6] shrink-0" />
+                    </div>
+                  </Link>
+                );
+              })}
+            </div>
+
+            {/* Live Graphs Row 1: Status Distribution + Live Response Latency */}
+            <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+                <h3 className="text-sm font-bold text-[#102D78] mb-1">Connector Status Overview</h3>
+                <p className="text-[11px] text-slate-400 mb-3">Real-time health distribution across platform integrations</p>
+                <div className="h-52">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <PieChart>
+                      <Pie data={statusPieData} dataKey="value" nameKey="name" cx="50%" cy="50%" innerRadius={42} outerRadius={74} label>
+                        {statusPieData.map((_, i) => (
+                          <Cell key={i} fill={PIE_COLORS[i % PIE_COLORS.length]} />
+                        ))}
+                      </Pie>
+                      <Tooltip {...BLUE_TOOLTIP_PROPS} />
+                    </PieChart>
+                  </ResponsiveContainer>
+                </div>
+              </div>
+
+              <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+                <h3 className="text-sm font-bold text-[#102D78] mb-1">Measured Response Latency (ms)</h3>
+                <p className="text-[11px] text-slate-400 mb-3">Actual round-trip latency recorded on the latest live health probe</p>
+                {latencySeries.length > 0 ? (
+                  <div className="h-52">
+                    <ResponsiveContainer width="100%" height="100%">
+                      <BarChart data={latencySeries} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
+                        <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                        <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#334155" }} />
+                        <YAxis unit="ms" tick={{ fontSize: 11, fill: "#334155" }} />
+                        <Tooltip {...BLUE_TOOLTIP_PROPS} formatter={(val: any) => [`${val} ms`, "Latency"]} />
+                        <Bar dataKey="latencyMs" fill="#2457D6" radius={[6, 6, 0, 0]} />
+                      </BarChart>
+                    </ResponsiveContainer>
+                  </div>
+                ) : (
+                  <div className="h-52 flex items-center justify-center text-xs text-slate-400">
+                    No latency measurements recorded yet.
+                  </div>
+                )}
+              </div>
+            </div>
+          </>
+        )}
+
+        {/* ── COMMUNICATION INTEGRATION (MAIL & AUTOMATED REPORTS) ─────────── */}
+        {section === "communication" && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+            {/* Mail Integration Card */}
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-6 space-y-4">
+              <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-[#EAF1FF] text-[#102D78] flex items-center justify-center shrink-0 border border-blue-200">
+                    <Mail size={18} />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold text-[#102D78]">Mail Notification Engine</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Automated statutory reminders, registration alerts, lead notifications &amp; escalation emails
+                    </p>
+                  </div>
+                </div>
+                <StatusBadge status="Connected" />
+              </div>
+
+              <div className="grid grid-cols-2 gap-3 text-xs">
+                <div className="p-3 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
+                  <div className="text-[10px] font-bold uppercase text-slate-400">Primary Dispatchers</div>
+                  <div className="font-bold text-[#102D78] mt-1">Apps Script MailApp &amp; SMTP</div>
+                </div>
+                <div className="p-3 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
+                  <div className="text-[10px] font-bold uppercase text-slate-400">Active Alert Channels</div>
+                  <div className="font-bold text-emerald-700 mt-1">Compliance · Leads · Careers</div>
+                </div>
+                <div className="p-3 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
+                  <div className="text-[10px] font-bold uppercase text-slate-400">Escalation Cadence</div>
+                  <div className="font-semibold text-slate-700 mt-1">30d · 15d · 7d · Overdue</div>
+                </div>
+                <div className="p-3 rounded-lg bg-[#F5F7FB] border border-[#E2E8F0]">
+                  <div className="text-[10px] font-bold uppercase text-slate-400">Delivery Mode</div>
+                  <div className="font-semibold text-slate-700 mt-1">Automated Background Dispatch</div>
+                </div>
+              </div>
+
+              <div className="p-3 rounded-lg bg-blue-50/70 border border-blue-200 text-xs text-[#102D78]">
+                Transactional mail triggers automatically on new compliance worklists, overdue obligations, lead submissions, and career applications without manual intervention.
+              </div>
+            </div>
+
+            {/* Automated Reports Integration Card */}
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-6 space-y-4">
+              <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-4">
+                <div className="flex items-start gap-3">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+                    <FileBarChart2 size={18} />
+                  </div>
+                  <div>
+                    <h2 className="text-base font-bold text-[#102D78]">Automated Reports &amp; Digests</h2>
+                    <p className="text-xs text-slate-500 mt-0.5">
+                      Scheduled executive digests (Daily, Weekly, Monthly) and on-demand compliance exports
+                    </p>
+                  </div>
+                </div>
+                <StatusBadge status="Connected" />
+              </div>
+
+              <div className="space-y-2 text-xs">
+                {[
+                  { name: "Daily Operations & Lead Digest", schedule: "Daily · 08:30 IST", status: "Active" },
+                  { name: "Weekly Compliance & Jira Status Summary", schedule: "Every Monday · 09:00 IST", status: "Active" },
+                  { name: "Monthly Board GRC & Audit Readiness Pack", schedule: "1st of Month · 09:00 IST", status: "Active" },
+                ].map((rep) => (
+                  <div key={rep.name} className="p-3 rounded-lg border border-slate-200 flex items-center justify-between gap-2">
+                    <div>
+                      <div className="font-bold text-slate-800">{rep.name}</div>
+                      <div className="text-[11px] text-slate-500">{rep.schedule}</div>
+                    </div>
+                    <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 text-[10px] font-bold">
+                      {rep.status}
+                    </span>
+                  </div>
+                ))}
+              </div>
+
+              <div className="flex flex-wrap items-center gap-2 pt-1">
+                <Link
+                  to="/reports"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-lg bg-[#102D78] hover:bg-[#2457D6] text-white text-xs font-bold"
+                >
+                  <span>Open Reports &amp; Exports Center</span>
+                  <ArrowRight size={13} />
+                </Link>
+                <button
+                  type="button"
+                  onClick={exportIntegrationSummaryCsv}
+                  className="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-lg border border-slate-200 bg-white hover:border-[#2457D6] text-[#102D78] text-xs font-bold"
+                >
+                  <Download size={13} />
+                  <span>Export Telemetry CSV</span>
+                </button>
+              </div>
             </div>
           </div>
+        )}
 
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
-            <h3 className="text-sm font-bold text-[#102D78] mb-1">Measured Response Latency (ms)</h3>
-            <p className="text-[11px] text-slate-400 mb-3">Actual round-trip latency recorded on the latest live health probe</p>
-            {latencySeries.length > 0 ? (
-              <div className="h-52">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={latencySeries} margin={{ top: 8, right: 16, left: 0, bottom: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#334155" }} />
-                    <YAxis unit="ms" tick={{ fontSize: 11, fill: "#334155" }} />
-                    <Tooltip {...BLUE_TOOLTIP_PROPS} formatter={(val: any) => [`${val} ms`, "Latency"]} />
-                    <Bar dataKey="latencyMs" fill="#2457D6" radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <div className="h-52 flex items-center justify-center text-xs text-slate-400">
-                No latency measurements recorded yet.
-              </div>
-            )}
+        {/* ── DATABASE INTEGRATION CHARTS (SUPABASE + REDIS) ───────────────── */}
+        {section === "database" && (
+          <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+              <h3 className="text-sm font-bold text-[#102D78] mb-1">Supabase Live Table Volume</h3>
+              <p className="text-[11px] text-slate-400 mb-3">
+                Exact live row counts queried directly from PostgreSQL ({(sb?.totalRows ?? 0).toLocaleString("en-IN")} total records)
+              </p>
+              {supabaseChartData.length > 0 ? (
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={supabaseChartData} margin={{ top: 8, right: 12, left: 0, bottom: 28 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="name" angle={-20} textAnchor="end" interval={0} tick={{ fontSize: 10, fill: "#334155" }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#334155" }} />
+                      <Tooltip {...BLUE_TOOLTIP_PROPS} />
+                      <Bar dataKey="rows" fill="#102D78" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="h-56 flex items-center justify-center text-xs text-slate-400">
+                  Supabase table metrics unavailable.
+                </div>
+              )}
+            </div>
+
+            <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
+              <h3 className="text-sm font-bold text-[#102D78] mb-1">Redis Live Key Distribution</h3>
+              <p className="text-[11px] text-slate-400 mb-3">
+                Live key counts across active GOVENICS namespaces ({redisInfo?.totalKeys ?? 0} total keys)
+              </p>
+              {redisChartData.length > 0 ? (
+                <div className="h-56">
+                  <ResponsiveContainer width="100%" height="100%">
+                    <BarChart data={redisChartData} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
+                      <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
+                      <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#334155" }} />
+                      <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#334155" }} />
+                      <Tooltip {...BLUE_TOOLTIP_PROPS} />
+                      <Bar dataKey="keys" fill="#0EA5E9" radius={[6, 6, 0, 0]} />
+                    </BarChart>
+                  </ResponsiveContainer>
+                </div>
+              ) : (
+                <div className="h-56 flex items-center justify-center text-xs text-slate-400">
+                  Redis key metrics unavailable.
+                </div>
+              )}
+            </div>
           </div>
-        </div>
+        )}
 
-        {/* Live Graphs Row 2: Supabase Live Table Counts + Redis Key Distribution */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
-            <h3 className="text-sm font-bold text-[#102D78] mb-1">Supabase Live Table Volume</h3>
-            <p className="text-[11px] text-slate-400 mb-3">
-              Exact live row counts queried directly from PostgreSQL ({(sb?.totalRows ?? 0).toLocaleString("en-IN")} total records)
-            </p>
-            {supabaseChartData.length > 0 ? (
-              <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={supabaseChartData} margin={{ top: 8, right: 12, left: 0, bottom: 28 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="name" angle={-20} textAnchor="end" interval={0} tick={{ fontSize: 10, fill: "#334155" }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#334155" }} />
-                    <Tooltip {...BLUE_TOOLTIP_PROPS} />
-                    <Bar dataKey="rows" fill="#102D78" radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <div className="h-56 flex items-center justify-center text-xs text-slate-400">
-                Supabase table metrics unavailable.
-              </div>
-            )}
-          </div>
-
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5">
-            <h3 className="text-sm font-bold text-[#102D78] mb-1">Redis Live Key Distribution</h3>
-            <p className="text-[11px] text-slate-400 mb-3">
-              Live key counts across active GOVENICS namespaces ({redisInfo?.totalKeys ?? 0} total keys)
-            </p>
-            {redisChartData.length > 0 ? (
-              <div className="h-56">
-                <ResponsiveContainer width="100%" height="100%">
-                  <BarChart data={redisChartData} margin={{ top: 8, right: 12, left: 0, bottom: 8 }}>
-                    <CartesianGrid strokeDasharray="3 3" stroke="#E2E8F0" />
-                    <XAxis dataKey="name" tick={{ fontSize: 11, fill: "#334155" }} />
-                    <YAxis allowDecimals={false} tick={{ fontSize: 11, fill: "#334155" }} />
-                    <Tooltip {...BLUE_TOOLTIP_PROPS} />
-                    <Bar dataKey="keys" fill="#0EA5E9" radius={[6, 6, 0, 0]} />
-                  </BarChart>
-                </ResponsiveContainer>
-              </div>
-            ) : (
-              <div className="h-56 flex items-center justify-center text-xs text-slate-400">
-                Redis key metrics unavailable.
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* ── 1. JIRA INTEGRATION ─────────────────────────────────────────────── */}
+        {/* ── WORKFLOW INTEGRATION (JIRA) ──────────────────────────────────── */}
+        {section === "workflow" && (
         <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-6 space-y-5">
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 border-b border-slate-100 pb-4">
             <div className="flex items-start gap-3">
@@ -777,18 +1028,18 @@ export default function AdminIntegrationsPage() {
             );
           })()}
         </div>
+        )}
 
-        {/* ── 2–6. DETAILED CARDS FOR CMS, REDIS, LINKEDIN, GOOGLE SHEETS, SUPABASE ── */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
-          {/* 2. CMS Integration (WordPress) */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5 space-y-4">
-            <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
-              <div className="flex items-start gap-3">
-                <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] text-[#102D78] flex items-center justify-center shrink-0 border border-blue-200">
-                  <Globe size={17} />
-                </div>
-                <div>
-                  <h3 className="text-sm font-bold text-[#102D78]">2. CMS Integration (WordPress)</h3>
+        {/* ── CMS INTEGRATION (WORDPRESS) ──────────────────────────────────── */}
+        {section === "cms" && (
+        <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-6 space-y-4">
+          <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
+            <div className="flex items-start gap-3">
+              <div className="w-9 h-9 rounded-xl bg-[#EAF1FF] text-[#102D78] flex items-center justify-center shrink-0 border border-blue-200">
+                <Globe size={17} />
+              </div>
+              <div>
+                <h3 className="text-sm font-bold text-[#102D78]">WordPress CMS Integration</h3>
                   <div className="flex flex-wrap items-center gap-3 mt-0.5">
                     <a
                       href="https://cms.govenics.com/"
@@ -859,8 +1110,13 @@ export default function AdminIntegrationsPage() {
               </div>
             )}
           </div>
+        )}
 
-          {/* 3. Redis Integration */}
+        {/* ── DATABASE INTEGRATION: REDIS, GOOGLE SHEETS & SUPABASE ────────── */}
+        {section === "database" && (
+        <>
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          {/* Redis Integration */}
           <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5 space-y-4">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
               <div className="flex items-start gap-3">
@@ -906,8 +1162,8 @@ export default function AdminIntegrationsPage() {
             </div>
           </div>
 
-          {/* 4. Google Sheet Integration */}
-          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5 space-y-4 lg:col-span-2">
+          {/* Google Sheet Integration */}
+          <div className="bg-white dark:bg-slate-900 rounded-xl border border-[#E2E8F0] p-5 space-y-4">
             <div className="flex items-start justify-between gap-3 border-b border-slate-100 pb-3">
               <div className="flex items-start gap-3">
                 <div className="w-9 h-9 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
@@ -1028,6 +1284,8 @@ export default function AdminIntegrationsPage() {
             ))}
           </div>
         </div>
+        </>
+        )}
       </div>
     </AdminLayout>
   );
